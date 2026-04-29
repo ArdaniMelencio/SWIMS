@@ -1,0 +1,17 @@
+# UI & GUI
+PySide6>=6.5.0
+
+# Database & Auth
+psycopg[binary]>=3.1         # PostgreSQL driver (or use sqlalchemy if preferred)
+bcrypt>=4.1.0                # Secure password hashing
+PyJWT>=2.8.0                 # JWT token handling
+
+# Network & Discovery
+zeroconf>=0.32.0             # mDNS service discovery for server auto-find
+
+# Optional but recommended
+Flask>=3.0.0                 # For API server (or use FastAPI instead)
+flask-cors>=4.0.0            # CORS support (if using Flask)
+
+# Development/Testing
+pytest>=7.4.0                # For unit tests
