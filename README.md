@@ -5,8 +5,8 @@ SWIMS: A Scalable Warehouse Inventory Management System
 To start developing, follow these commands
 
 ### Index
-1. [[# Git|Git Tutorial]]
-2. [[# Python|Python Tutorial]]
+1. [Git Tutorial](#Git)
+2. [Python Tutorial](#Python)
 
 ### Git
 1. Create Directory
