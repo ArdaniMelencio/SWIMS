@@ -2,9 +2,12 @@
 PySide6>=6.5.0
 
 # Database & Auth
-psycopg[binary]>=3.1         # PostgreSQL driver (or use sqlalchemy if preferred)
+SQLAlchemy>=2.0.49           # SQLAlchemy  + Postgres
+psycopg>=3.3.4               # Postgresql Adapter
+cryptography>=47.0.0         # For database auth encryption
 bcrypt>=4.1.0                # Secure password hashing
 PyJWT>=2.8.0                 # JWT token handling
+
 
 # Network & Discovery
 zeroconf>=0.32.0             # mDNS service discovery for server auto-find
