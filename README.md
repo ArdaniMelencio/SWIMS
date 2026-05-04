@@ -100,9 +100,10 @@ pip install -r requirements.txt
 SWIMS/
 ├─ .git/                # Git data (auto‑generated)
 ├─ .venv/               # Virtual environment (ignored)
-├─ src/
-│   ├─ backend/         # Backend code
-│   └─ frontend/        # Front‑end code
+├─ backend/             # Backend code
+│  ├─ api/
+│  ├─ db/       
+├─ frontend/            # Front‑end code
 ├─ requirements.txt     # Python dependencies
 ├─ README.md            # ← you’re reading this!
 └─ docs/                # Additional documentation
