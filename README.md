@@ -1,47 +1,122 @@
-# SWIMS
-SWIMS: A Scalable Warehouse Inventory Management System
+# SWIMS 🚀  
+**SWIMS – A Scalable Warehouse Inventory Management System**
 
-## For Developers
-To start developing, follow these commands
+[![GitHub license](https://img.shields.io/github/license/ArdaniMelencio/SWIMS)](https://github.com/ArdaniMelencio/SWIMS/blob/main/LICENSE)  
+[![GitHub stars](https://img.shields.io/github/stars/ArdaniMelencio/SWIMS?style=social)](https://github.com/ArdaniMelencio/SWIMS/stargazers)  
+[![GitHub issues](https://img.shields.io/github/issues/ArdaniMelencio/SWIMS)](https://github.com/ArdaniMelencio/SWIMS/issues)
 
-### Index
-1. [Git Tutorial](#Git)
-2. [Python Tutorial](#Python)
+---  
 
-### Git
-1. Create Directory
+## 📖 For Developers  
+
+### 📚 Table of Contents  
+
+
+
+---  
+
+## 📁 Git Tutorial <a id="git-tutorial"></a>
+
+> **Note** – All commands are meant to be run from a terminal (PowerShell, Bash, Zsh, etc.).
+
+### 1️⃣ Create the project directory  
+
 ```bash
-mkdir /path/to/SWIMS     # create a folder
-cd /path/to/SWIMS        # enter it
+mkdir -p /path/to/SWIMS   # 👈 make the folder (‑p creates parents if needed)
+cd /path/to/SWIMS          # change into it
 ```
-2. Initialize git
+
+### 2️⃣ Initialise the repository  
+
 ```bash
 git init
-git branch -M main
+git branch -M main        # rename the default branch to `main`
 ```
-3. Connect to this repo
+
+### 3️⃣ Connect to the remote  
+
 ```bash
 git remote add origin https://github.com/ArdaniMelencio/SWIMS
-git pull origin main
+git pull origin main      # fetch the initial commit(s)
 ```
 
-Once connected to the repository, make sure to separate into a features/{branch} when developing.
+### 4️⃣ Branching strategy  
 
-For developing backend: `features/backend/{featuretype}` 
-For developing frontend: `features/frontend/{featuretype}`
+| Area          | Recommended branch pattern          |
+|---------------|--------------------------------------|
+| **Backend**   | `features/backend/<feature-type>`    |
+| **Frontend**  | `features/frontend/<feature-type>`   |
 
-### Python
-1. Create virtualenv on directory
+> **Tip** – Keep your feature branches short and focused; merge back to `main` via PR.
+
+### 5️⃣ Visual workflow (Mermaid)  
+
+```mermaid
+flowchart TD
+    A[Create repo folder] --> B[git init]
+    B --> C[git branch -M main]
+    C --> D[git remote add origin]
+    D --> E[git pull origin main]
+    E --> F{Start working}
+    F -->|Backend| G[features/backend/...]
+    F -->|Frontend| H[features/frontend/...]
+    G & H --> I[Commit → PR → Merge]
+    style A fill:#f9f,stroke:#333,stroke-width:2px
+    style I fill:#9f9,stroke:#333,stroke-width:2px
+```
+
+---  
+
+## 🐍 Python Tutorial <a id="python-tutorial"></a>
+
+### 1️⃣ Create a virtual environment  
+
 ```bash
 cd /path/to/SWIMS
-python3 -m venv .venv
+python3 -m venv .venv      # creates a hidden .venv folder
 ```
-2. Install requirements
+
+### 2️⃣ Activate it  
+
+| OS | Activation command |
+|----|-------------------|
+| **Windows** | `.venv\Scripts\activate.bat` |
+| **Unix / macOS** | `source .venv/bin/activate` |
+
+### 3️⃣ Ensure *pip* & install dependencies  
+
 ```bash
-# Windows
-.venv/Scripts/activate.bat
-# Unix
-source .venv/bin/activate
-python -m ensurepip     # if pip isn't installed yet
+python -m ensurepip   # only needed the first time
 pip install -r requirements.txt
 ```
+
+> **Warning** – Do **not** commit the virtual‑environment folder (`.venv`). It’s listed in `.gitignore` by default.
+
+---  
+
+## 🗂️ Project Layout  
+
+```
+SWIMS/
+├─ .git/                # Git data (auto‑generated)
+├─ .venv/               # Virtual environment (ignored)
+├─ src/
+│   ├─ backend/         # Backend code
+│   └─ frontend/        # Front‑end code
+├─ requirements.txt     # Python dependencies
+├─ README.md            # ← you’re reading this!
+└─ docs/                # Additional documentation
+```
+
+---  
+
+## ❓ FAQ & Tips <a id="faq--tips"></a>
+
+| Question | Answer |
+|----------|--------|
+| **Do I need to run `git pull` after `git init`?** | Yes – it pulls the starter files from the remote so you’re not working on an empty repo. |
+| **Can I use `conda` instead of `venv`?** | Absolutely – just replace the venv section with your preferred Conda commands. |
+| **Where do I put new scripts?** | Place them under `src/backend/` or `src/frontend/` based on the stack they belong to. |
+| **How do I push my feature branch?** | ```bash<br>git checkout -b features/backend/my-feature<br>git add .<br>git commit -m "feat: …"<br>git push -u origin HEAD<br>``` |
+
+---  
