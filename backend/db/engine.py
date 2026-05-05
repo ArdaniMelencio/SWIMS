@@ -1,15 +1,55 @@
-# Create database using login auth
-from sqlalchemy import create_engine
+# Default modules
+from typing import Optional
+
+# Shared modules
+from shared.log_handler import log
+
+# Installed dependencies for database engine
+from sqlalchemy import create_engine, Engine
 from sqlalchemy.orm import sessionmaker
 from cryptography.fernet import Fernet
-import bcrypt, json
+import json
 
-def launch_engine(CONFIG_URL):
+# Global engine
+engine : Optional[Engine] = None
+
+@log
+def launch_engine(CONFIG_URL, use_memory: bool = False):
+    """Launches the SQLAlchemy engine on the CONFIG_URL location, uses memory depending on sys.argv
     
-    with open(CONFIG_URL, 'r') as file:
-        data = json.loads(file.read())
+    Arguments:
+     - CONFIG_URL = standard URL for database configuration
+     - use_memory = runtime check to decide whether to use sqlite or postgresql
+    """
     
-    fernet = Fernet(data['db_key'])
-    DB_URL = f"postgresql+psycopg://{data['username']}:{fernet.decrypt(data['db_pw'])}@localhost/SWIMS_DB"
+    global engine
     
-    return create_engine(DB_URL)
+    if use_memory:
+        DB_URL = "sqlite+pysqlite:///:memory:"
+        engine = create_engine(DB_URL)    
+    else:
+        with open(CONFIG_URL, 'r') as file:
+            data = json.loads(file.read())
+
+        fernet = Fernet(data['db_key'])
+        DB_URL = f"postgresql+psycopg://{data['username']}:{fernet.decrypt(data['db_pw']).decode('utf-8')}@localhost/SWIMS_DB"
+        
+        engine = create_engine(
+            DB_URL,
+            pool_size=25,
+            max_overflow=10,
+            pool_pre_ping=True,
+            future=True,
+        )
+
+    
+@log
+def get_engine() -> Engine:
+    """Getter function for SQLAlchemy Engine
+    
+    Returns:
+     - engine: Optional[Engine]"""
+     
+    if engine == None:
+        raise RuntimeError("Database engine is not initialized. Call `launch_engine()` first.")
+    return engine
