@@ -8,7 +8,7 @@ def setup_logger(name="inventory.logs"):
     if not logger.handlers:
         handler = logging.StreamHandler()
         formatter = logging.Formatter(
-            "%(asctime)s | %(levelname)s | %(message)s"
+            "\033[33m%(asctime)s\033[0m | %(levelname)s | %(message)s"
         )
         handler.setFormatter(formatter)
         logger.addHandler(handler)
@@ -17,13 +17,18 @@ def setup_logger(name="inventory.logs"):
 
 LOG = setup_logger()
 
+def set_level(debug_mode: bool = False):
+    
+    if debug_mode:
+        LOG.setLevel(logging.INFO)
+    else:
+        LOG.setLevel(logging.WARN)
+
 def log(function):
     """decorator function for logging"""
     @wraps(function)
     def wrapper(*args, **kwargs):
         user = kwargs.get("user", "null")
-        LOG.info(f"[{user}] Calling function: {function.__name__}({args[1:] if args else ''}, {kwargs})")
-        
         try: 
             attempt = function(*args, **kwargs)
             LOG.info(f"[{user}] Called function: {function.__name__}")
