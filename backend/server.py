@@ -80,7 +80,20 @@ def require_login():
 
 if __name__ == "__main__":
     
+    global use_memory
+    use_memory = False
+    
+    if len(sys.argv) > 1:
+        if '--memory' in sys.argv:
+            use_memory = True
+        if '--debug' in sys.argv:
+            set_level(debug_mode=True)
+    
     if not first_start():
         require_login()
     
-    launch_engine(CONFIG_URL)
+    launch_engine(CONFIG_URL, use_memory=use_memory)
+    
+    print(get_engine())
+    
+    from backend.db import models
