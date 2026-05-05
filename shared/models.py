@@ -1,10 +1,6 @@
 """Shared module class for employee roles, enables transmitting raw class data into the requests"""
 from dataclasses import dataclass
-from enum import Enum
-
-class Roles(Enum):
-    ADMIN = "admin"
-    STAFF = "staff"
+from shared.types import *
 
 @dataclass
 class Employee:
