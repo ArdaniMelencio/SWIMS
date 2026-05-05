@@ -1,27 +1,26 @@
 # Backend Modules
-from backend.db.engine import launch_engine
+from backend.db.engine import launch_engine, get_engine
 
 # Shared Modules
-from shared.log_handler import log 
+from shared.log_handler import log, set_level
 from shared.authentication import requires
-import shared.log_handler
 
 # File path
 from pathlib import Path
-import os, time
+import os, time, sys
 
 # Auth and Encryption
 from cryptography.fernet import Fernet
-import bcrypt
-import getpass
-import json
+import bcrypt, getpass, json
 
 SWIMS_URL  = Path.home() / ".SWIMS"
 CONFIG_URL = SWIMS_URL / "config"
     
 @log
-def first_start():    
-
+def first_start() -> bool:    
+    """Checks if server has been previously launched. 
+    If no directories are found via CONFIG_URL, start first setup
+    """
     # Create directory
     if not os.path.exists(SWIMS_URL):
         os.makedirs(SWIMS_URL)
@@ -62,9 +61,10 @@ def first_start():
             config_file.write(json.dumps(jsonify, indent=4))
             
         return True
+    return False
         
 def require_login():
-    
+    """Runs authentication for the server, force exits when failed"""
     print("SWIMS -- Server Activation Auth")
     input_name = input("Enter name: ")
     input_pass = getpass.getpass("Enter password: ")
