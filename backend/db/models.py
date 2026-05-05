@@ -1,28 +1,24 @@
 # Base imports
+from dataclasses import dataclass
 from datetime import datetime
-from enum import Flag
 
 # Shared modules
 from shared.types import *
 
 # Dependencies
-from sqlalchemy import Integer, String, Float, DateTime, ForeignKey, func, true
-from sqlalchemy.orm import MappedClassProtocol, MappedCollection, declarative_base, relationship, Mapped, mapped_column
+from sqlalchemy import Integer, String, Float, DateTime, ForeignKey, func
+from sqlalchemy.orm import declarative_base, relationship, Mapped, mapped_column
 
 Base = declarative_base()
 
+@dataclass
 class Customer(Base):
     """ORM Class for Customers
     
     Definition:
      - The literal customer for each order produced within the inventory system
      - #Link to docs here later#
-     
-    Arguments:
-     - customer_id (int) - Surrogate key
-     - customer_name (str) - Customer name
-     - contact_number (int) - Customer's contact number, must be valid
-     - physical_address (str) - Customer's delivery address"""
+    """
      
     __tablename__ = "customer"
     customer_id         : Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -33,8 +29,13 @@ class Customer(Base):
     order = relationship("Order", back_populates="customer")
     
 
+@dataclass
 class Employee(Base):
-    """ORM Class for Employees"""
+    """ORM Class for Employees
+    
+    Definition:
+     - # TO BE ADDED #
+    """
     __tablename__ = "employee"
     employee_id         : Mapped[str] = mapped_column(String, primary_key=True)
     employee_name       : Mapped[str] = mapped_column(String, nullable=False)
@@ -45,6 +46,7 @@ class Employee(Base):
     employee_status     : Mapped[str] = mapped_column(String, nullable=True)
     roleID              : Mapped[int] = mapped_column(Integer, nullable=False)
     
+@dataclass
 class Role(Base):
     """ORM Class for Role ID"""
     __tablename__ = "role"
@@ -54,16 +56,28 @@ class Role(Base):
     
     role_permission = relationship("RolePermission", back_populates="role")
     
+@dataclass
 class Permission(Base):
-    """ORM Class for Permissions"""    
+    """ORM Class for Permissions
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+       
     __tablename__ = "permission"
     permission_id       : Mapped[int] = mapped_column(Integer, primary_key=True)
     permission_name     : Mapped[str] = mapped_column(String(30), nullable=False)
     
     role_permission = relationship("RolePermission", back_populates="permission")
 
+@dataclass
 class RolePermission(Base):
-    """ORM Class for Junction Table of Roles and Permissions"""
+    """ORM Class for Junction Table of Roles and Permissions
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "role_permission"
     role_permission_id  : Mapped[int] = mapped_column(Integer, primary_key=True)
     role_id             : Mapped[int] = mapped_column(
@@ -86,39 +100,79 @@ class RolePermission(Base):
     role = relationship("Role", back_populates="role_permission")
     permission = relationship("Permission", back_populates="role_permission")
 
+@dataclass
 class Product(Base):
-    """ORM Class for Customers"""
+    """ORM Class for Customers
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "product"
     stock_keeping_unit  : Mapped[str] = mapped_column(String(30), primary_key=True)
     description         : Mapped[str] = mapped_column(String(300), nullable=False)
     category            : Mapped[str] = mapped_column(String, nullable=True)
     unit_price          : Mapped[float] = mapped_column(Float, nullable=False)
     
+@dataclass
 class Warehouse(Base):
+    """ORM Class for Warehouses
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "warehouse"
     warehouse_id        : Mapped[int] = mapped_column(Integer, primary_key=True)
     warehouse_address   : Mapped[str] = mapped_column(String(100), nullable=False) 
     
     inventory = relationship("Inventory", back_populates="warehouse")
     
+@dataclass
 class Platform(Base):
+    """ORM Class for Platforms
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "platform"
     platform_id         : Mapped[int] = mapped_column(Integer, primary_key=True)
     platform_name       : Mapped[str] = mapped_column(String(20), nullable=False)
     
+@dataclass
 class BundleInstance(Base):
+    """ORM Class for Instances of Bundles
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "bundle_instance"
     bundle_id           : Mapped[int] = mapped_column(Integer, primary_key=True)
     bundle_name         : Mapped[str] = mapped_column(String(30), nullable=False)
     bundle_price        : Mapped[float] = mapped_column(Float, nullable=False)
     
+@dataclass
 class Supplier(Base):
+    """ORM Class for Suppliers
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "supplier"
     supplier_id         : Mapped[int] = mapped_column(Integer, primary_key=True)
     location            : Mapped[str] = mapped_column(String, nullable=False)
     
-# With foreign starts here
+@dataclass
 class Inventory(Base):
+    """ORM Class for Inventories
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "inventory"
     inventory_id        : Mapped[int] = mapped_column(Integer, primary_key=True)
     physical_stock      : Mapped[int] = mapped_column(Integer, nullable=False)
@@ -144,7 +198,14 @@ class Inventory(Base):
     warehouse = relationship("Warehouse", back_populates="inventory")
     product   = relationship("Product")
     
+@dataclass
 class Order(Base):
+    """ORM Class for Orders
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "order"
     order_id            : Mapped[int] = mapped_column(Integer, primary_key=True)
     platform_order_id   : Mapped[int] = mapped_column(String, nullable=True)
@@ -174,7 +235,14 @@ class Order(Base):
     order_item = relationship("OrderItem", back_populates="order")
 
 
+@dataclass
 class OrderItem(Base):
+    """ORM Class for junction table Order Item
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "order_item"
     order_item_id       : Mapped[int] = mapped_column(Integer, primary_key=True)
     product_quantity    : Mapped[int] = mapped_column(Integer, nullable=False)
@@ -214,7 +282,14 @@ class OrderItem(Base):
     bundle = relationship("BundleInstance")
     
     
+@dataclass
 class ProductBundle(Base):
+    """ORM Class for junction table Product Bundle
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "product_bundle"
     product_bundle_id   : Mapped[int] = mapped_column(Integer, primary_key=True)
     bundle_quantity     : Mapped[int] = mapped_column(Integer, nullable=False)
@@ -241,7 +316,14 @@ class ProductBundle(Base):
     product = relationship("Product")
     
 
+@dataclass
 class Batch(Base):
+    """ORM Class for Batches
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "batch"
     batch_id            : Mapped[int] = mapped_column(Integer, primary_key=True)
     quantity_received   : Mapped[int] = mapped_column(Integer, nullable=False)
@@ -280,7 +362,14 @@ class Batch(Base):
     employee        = relationship("Employee")
     
     
+@dataclass
 class Acknowledgement(Base):
+    """ORM Class for junction table Acknowledgement
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "acknowledgement"
     acknowledgement_id  : Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     placed_order        : Mapped[str] = mapped_column(String, nullable=False, index=True)
@@ -297,7 +386,14 @@ class Acknowledgement(Base):
     
     supplier = relationship("Supplier")
 
+@dataclass
 class Transaction(Base):
+    """ORM Class for Transactions
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "transaction"
     transaction_id      : Mapped[int] = mapped_column(Integer, primary_key=True)
     transaction_quantity: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -355,7 +451,14 @@ class Transaction(Base):
     order = relationship("Order")
     warehouse = relationship("Warehouse")
     
+@dataclass
 class StockCount(Base):
+    """ORM Class for Stock counting
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "stock_count"
     stock_count_id      : Mapped[int] = mapped_column(Integer, primary_key=True)
     system_quantity     : Mapped[int] = mapped_column(Integer, nullable=False)
@@ -406,7 +509,14 @@ class StockCount(Base):
     product   = relationship("Product")
     
     
+@dataclass
 class Fulfillment(Base):
+    """ORM Class for Fulfillments
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "fulfillment"
     waybill_number      : Mapped[str] = mapped_column(String, primary_key=True)
     courier_name        : Mapped[str] = mapped_column(String, nullable=True)
@@ -445,7 +555,14 @@ class Fulfillment(Base):
     warehouse = relationship("Warehouse")
     
 
+@dataclass
 class ReturnToSeller(Base):
+    """ORM Class for RTS table
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "return_to_seller"
     rts_id              : Mapped[int] = mapped_column(Integer, primary_key=True)
     reason_of_return    : Mapped[str] = mapped_column(String(300), nullable=True)
@@ -474,7 +591,14 @@ class ReturnToSeller(Base):
     fulfillment = relationship("Fulfillment")
     order       = relationship("Order")
     
+@dataclass
 class AuditLog(Base):
+    """ORM Class for Audit logs
+    
+    Definition:
+     - # TO BE ADDED #
+    """
+    
     __tablename__ = "audit_log"
     log_id              : Mapped[int] = mapped_column(Integer, primary_key=True)
     user_agent          : Mapped[str] = mapped_column(String, nullable=False)
