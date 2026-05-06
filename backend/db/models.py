@@ -7,12 +7,28 @@ from shared.types import *
 
 # Dependencies
 from sqlalchemy import Integer, String, Float, DateTime, ForeignKey, func
-from sqlalchemy.orm import declarative_base, relationship, Mapped, mapped_column
+from sqlalchemy.orm import MappedCollection, declarative_base, relationship, Mapped, mapped_column
 
 Base = declarative_base()
 
+class TimestampMixin:
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=func.now(),
+        server_onupdate=func.now()
+    )
+    
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=func.now(),
+        onupdate=func.now()
+    )
+    
+class StatusMixin:
+    status : Mapped[str] = mapped_column(String, nullable=True)
+
 @dataclass
-class Customer(Base):
+class Customer(TimestampMixin, Base):
     """ORM Class for Customers
     
     Definition:
@@ -23,14 +39,14 @@ class Customer(Base):
     __tablename__ = "customer"
     customer_id         : Mapped[int] = mapped_column(Integer, primary_key=True)
     customer_name       : Mapped[str] = mapped_column(String, nullable=False)
+    customer_address    : Mapped[str] = mapped_column(String, nullable=False)
     contact_number      : Mapped[int] = mapped_column(Integer, nullable=False)
-    physical_address    : Mapped[str] = mapped_column(String, nullable=False)
     
     order = relationship("Order", back_populates="customer")
     
 
 @dataclass
-class Employee(Base):
+class Employee(TimestampMixin, StatusMixin, Base):
     """ORM Class for Employees
     
     Definition:
@@ -43,12 +59,15 @@ class Employee(Base):
     number              : Mapped[int] = mapped_column(Integer, nullable=False)
     created_at          : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     last_login          : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    employee_status     : Mapped[str] = mapped_column(String, nullable=True)
     roleID              : Mapped[int] = mapped_column(Integer, nullable=False)
     
 @dataclass
-class Role(Base):
-    """ORM Class for Role ID"""
+class Role(TimestampMixin, Base):
+    """ORM Class for junction Role ID
+    
+    Definition:
+     - # TO BE ADDED #
+    """
     __tablename__ = "role"
     role_id             : Mapped[int] = mapped_column(Integer, primary_key=True)
     role_name           : Mapped[str] = mapped_column(String(20), nullable=False)
@@ -57,7 +76,7 @@ class Role(Base):
     role_permission = relationship("RolePermission", back_populates="role")
     
 @dataclass
-class Permission(Base):
+class Permission(TimestampMixin, Base):
     """ORM Class for Permissions
     
     Definition:
@@ -71,7 +90,7 @@ class Permission(Base):
     role_permission = relationship("RolePermission", back_populates="permission")
 
 @dataclass
-class RolePermission(Base):
+class RolePermission(TimestampMixin, Base):
     """ORM Class for Junction Table of Roles and Permissions
     
     Definition:
@@ -79,13 +98,14 @@ class RolePermission(Base):
     """
     
     __tablename__ = "role_permission"
-    role_permission_id  : Mapped[int] = mapped_column(Integer, primary_key=True)
+    
     role_id             : Mapped[int] = mapped_column(
         Integer,
         ForeignKey(
             "role.role_id",
             ondelete="RESTRICT"
         ),
+        primary_key=True,
         nullable=False
     )
     permission_id       : Mapped[int] = mapped_column(
@@ -94,6 +114,7 @@ class RolePermission(Base):
             "permission.permission_id",
             ondelete="RESTRICT"
         ),
+        primary_key=True,
         nullable=False
     )
 
@@ -101,7 +122,7 @@ class RolePermission(Base):
     permission = relationship("Permission", back_populates="role_permission")
 
 @dataclass
-class Product(Base):
+class Product(TimestampMixin, StatusMixin, Base):
     """ORM Class for Customers
     
     Definition:
@@ -115,7 +136,7 @@ class Product(Base):
     unit_price          : Mapped[float] = mapped_column(Float, nullable=False)
     
 @dataclass
-class Warehouse(Base):
+class Warehouse(TimestampMixin, StatusMixin, Base):
     """ORM Class for Warehouses
     
     Definition:
@@ -125,11 +146,12 @@ class Warehouse(Base):
     __tablename__ = "warehouse"
     warehouse_id        : Mapped[int] = mapped_column(Integer, primary_key=True)
     warehouse_address   : Mapped[str] = mapped_column(String(100), nullable=False) 
+    total_capacity      : Mapped[int] = mapped_column(Integer, nullable=False)
     
     inventory = relationship("Inventory", back_populates="warehouse")
     
 @dataclass
-class Platform(Base):
+class Platform(TimestampMixin, StatusMixin, Base):
     """ORM Class for Platforms
     
     Definition:
@@ -139,9 +161,11 @@ class Platform(Base):
     __tablename__ = "platform"
     platform_id         : Mapped[int] = mapped_column(Integer, primary_key=True)
     platform_name       : Mapped[str] = mapped_column(String(20), nullable=False)
+    commission_rate     : Mapped[float] = mapped_column(Float, nullable=False)
+    
     
 @dataclass
-class BundleInstance(Base):
+class BundleInstance(TimestampMixin, StatusMixin, Base):
     """ORM Class for Instances of Bundles
     
     Definition:
@@ -154,7 +178,7 @@ class BundleInstance(Base):
     bundle_price        : Mapped[float] = mapped_column(Float, nullable=False)
     
 @dataclass
-class Supplier(Base):
+class Supplier(TimestampMixin, Base):
     """ORM Class for Suppliers
     
     Definition:
@@ -166,7 +190,7 @@ class Supplier(Base):
     location            : Mapped[str] = mapped_column(String, nullable=False)
     
 @dataclass
-class Inventory(Base):
+class Inventory(TimestampMixin, StatusMixin, Base):
     """ORM Class for Inventories
     
     Definition:
@@ -199,7 +223,7 @@ class Inventory(Base):
     product   = relationship("Product")
     
 @dataclass
-class Order(Base):
+class Order(TimestampMixin, StatusMixin, Base):
     """ORM Class for Orders
     
     Definition:
@@ -209,7 +233,8 @@ class Order(Base):
     __tablename__ = "order"
     order_id            : Mapped[int] = mapped_column(Integer, primary_key=True)
     platform_order_id   : Mapped[int] = mapped_column(String, nullable=True)
-    order_status        : Mapped[str] = mapped_column(nullable=False)
+    shipping_fee        : Mapped[float] = mapped_column(Float, nullable=False)
+    total_amount        : Mapped[float] = mapped_column(Float, nullable=False)
     order_date          : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     platform_id         : Mapped[int] = mapped_column(
         Integer,
@@ -236,7 +261,7 @@ class Order(Base):
 
 
 @dataclass
-class OrderItem(Base):
+class OrderItem(TimestampMixin, Base):
     """ORM Class for junction table Order Item
     
     Definition:
@@ -283,7 +308,7 @@ class OrderItem(Base):
     
     
 @dataclass
-class ProductBundle(Base):
+class ProductBundle(TimestampMixin, Base):
     """ORM Class for junction table Product Bundle
     
     Definition:
@@ -317,7 +342,7 @@ class ProductBundle(Base):
     
 
 @dataclass
-class Batch(Base):
+class Batch(TimestampMixin, Base):
     """ORM Class for Batches
     
     Definition:
@@ -363,7 +388,7 @@ class Batch(Base):
     
     
 @dataclass
-class Acknowledgement(Base):
+class Acknowledgement(TimestampMixin, StatusMixin, Base):
     """ORM Class for junction table Acknowledgement
     
     Definition:
@@ -387,7 +412,7 @@ class Acknowledgement(Base):
     supplier = relationship("Supplier")
 
 @dataclass
-class Transaction(Base):
+class Transaction(TimestampMixin, Base):
     """ORM Class for Transactions
     
     Definition:
@@ -452,7 +477,7 @@ class Transaction(Base):
     warehouse = relationship("Warehouse")
     
 @dataclass
-class StockCount(Base):
+class StockCount(TimestampMixin, Base):
     """ORM Class for Stock counting
     
     Definition:
@@ -510,7 +535,7 @@ class StockCount(Base):
     
     
 @dataclass
-class Fulfillment(Base):
+class Fulfillment(TimestampMixin, StatusMixin, Base):
     """ORM Class for Fulfillments
     
     Definition:
@@ -556,7 +581,7 @@ class Fulfillment(Base):
     
 
 @dataclass
-class ReturnToSeller(Base):
+class ReturnToSeller(TimestampMixin, StatusMixin, Base):
     """ORM Class for RTS table
     
     Definition:
@@ -566,7 +591,6 @@ class ReturnToSeller(Base):
     __tablename__ = "return_to_seller"
     rts_id              : Mapped[int] = mapped_column(Integer, primary_key=True)
     reason_of_return    : Mapped[str] = mapped_column(String(300), nullable=True)
-    status              : Mapped[str] = mapped_column(String, nullable=False)
     call_date           : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     received_date       : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     waybill_number      : Mapped[str] = mapped_column(
@@ -592,7 +616,7 @@ class ReturnToSeller(Base):
     order       = relationship("Order")
     
 @dataclass
-class AuditLog(Base):
+class AuditLog(TimestampMixin, Base):
     """ORM Class for Audit logs
     
     Definition:
