@@ -145,17 +145,52 @@ def view_inventory():
         )
         
         print()
-        print("┌────────────────────┬─────────────┬─────────────┐ ")
-        print("|        SKU         │    price    | amount sold |")
         print("┌────────────────────┬─────────────┬─────────────┐")
         print("│        SKU         │    price    │ amount sold │")
         print("├────────────────────┼─────────────┼─────────────┤")
         for result in results:
-            print(f"|{result.stock_keeping_unit if result.status=="Active" else result.stock_keeping_unit+"[INACTIVE]":^20}|{result.unit_price:^13}|{result.total_sold:^13}|")
             print(f"│{result.stock_keeping_unit if result.status=="Active" else result.stock_keeping_unit+"[INACTIVE]":^20}│{result.unit_price:^13.2f}│{result.total_sold:^13}│")
         print("└────────────────────┴─────────────┴─────────────┘")
         
+        # Hard CRUD
+    
+        results = session.query(
+            Product.stock_keeping_unit,
+            Product.product_name,
+            func.sum(OrderItem.product_quantity).label("total_sold"),
             
+            # Compare to avg
+            func.avg(func.sum(OrderItem.product_quantity)).over().label("avg_sold"),
+            
+            # Difference
+            (
+                func.sum(OrderItem.product_quantity) - 
+                func.avg(func.sum(OrderItem.product_quantity)).over()
+            ).label("diff_avg"),
+            
+            # Percentage 
+            (
+                func.sum(OrderItem.product_quantity) / 
+                func.nullif(func.avg(func.sum(OrderItem.product_quantity)).over(), 1)
+            ).label("ratio_to_avg"),
+        ).join(
+            Product
+        ).group_by(
+            Product.stock_keeping_unit, Product.product_name
+        ).order_by(
+            func.sum(OrderItem.product_quantity).desc()
+        ).all()
+        
+        avg = results[0].avg_sold
+        print()
+        print(f"Average Sold: {avg}")
+        print("┌────────────────────┬────────────────────┬────────────────────┐")
+        print("│        SKU         │   Diff from Avg    │   Ratio from Avg   │")
+        print("├────────────────────┼────────────────────┼────────────────────┤")
+        for result in results:
+            print(f"│{result.stock_keeping_unit:^20}│{result.diff_avg:^20}│{result.ratio_to_avg:^20.2f}│")
+        print("└────────────────────┴────────────────────┴────────────────────┘")
+
 def add_product():
     """
     SQL QUERY:
