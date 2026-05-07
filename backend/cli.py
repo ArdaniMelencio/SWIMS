@@ -102,15 +102,18 @@ def employee_menu():
     pass
 
 def view_inventory():
-    """
-    SQL QUERY:
-    SELECT * FROM product"""
     
     print("\n--- INVENTORY ---\n")
     with get_session() as session:
-        products = session.query(Product).all()
         
         # Easy CRUD
+        products = session.query(Product).all()
+        # ================================================================= #
+        # SQL EQUIVALENT QUERY                                              #
+        # ================================================================= #
+        # SELECT * FROM product                                             #
+        # ================================================================= #
+
         print("┌────────────────────┬────────────────────────┬─────────────────────────────────────┬───────────┬────────┐")
         print("│         SKU        │          name          │             description             │ category  │ price  │")
         print("├────────────────────┼────────────────────────┼─────────────────────────────────────┼───────────┼────────┤")
@@ -143,6 +146,19 @@ def view_inventory():
         ).order_by(
             func.sum(OrderItem.product_quantity).desc()
         )
+        # ================================================================= #
+        # SQL EQUIVALENT QUERY                                              #
+        # ================================================================= #
+        # SELECT                                                            #
+        #   product.stock_keeping_unit,                                     #
+        #   product.status,                                                 #
+        #   product.unit_price,                                             #
+        #   SUM(order_item.product_quantity) AS total_sold                  #
+        # FROM product                                                      #
+        # JOIN order_item ON product.id = order_item.product_id             #
+        # GROUP BY product.stock_keeping_unit, product.product_name         #
+        # ORDER BY SUM(order_item.product_quantity) DESC;                   #
+        # ================================================================= #
         
         print()
         print("┌────────────────────┬─────────────┬─────────────┐")
@@ -153,7 +169,6 @@ def view_inventory():
         print("└────────────────────┴─────────────┴─────────────┘")
         
         # Hard CRUD
-    
         results = session.query(
             Product.stock_keeping_unit,
             Product.product_name,
@@ -180,6 +195,36 @@ def view_inventory():
         ).order_by(
             func.sum(OrderItem.product_quantity).desc()
         ).all()
+        # ================================================================= #
+        # SQL EQUIVALENT QUERY                                              #
+        # ================================================================= #
+        # SELECT                                                            #
+        #     product.stock_keeping_unit,                                   #
+        #     product.product_name,                                         #
+        #     SUM(order_item.product_quantity) AS total_sold,               #
+        #                                                                   #
+        #     -- Window function: average (same query, no subquery!)        #
+        #     AVG(SUM(order_item.product_quantity)) OVER() AS avg_sold,     #
+        #                                                                   #
+        #     -- Difference from average                                    #
+        #     SUM(order_item.product_quantity) -                            #
+        #     AVG(SUM(order_item.product_quantity)) OVER() AS diff_avg,     #
+        #                                                                   #
+        #     -- Ratio to average                                           #
+        #     SUM(order_item.product_quantity) /                            #
+        #     NULLIF(AVG(SUM(order_item.product_quantity)) OVER(), 1)       #
+        #          AS ratio_to_avg                                          #
+        #                                                                   #
+        # FROM product                                                      #             
+        # JOIN order_item ON product.id = order_item.product_id             #                                                      
+        #                                                                   # 
+        # GROUP BY                                                          #          
+        #     product.stock_keeping_unit,                                   #                                 
+        #     product.product_name                                          #                         
+        #                                                                   # 
+        # ORDER BY                                                          #          
+        #     SUM(order_item.product_quantity) DESC;                        #
+        # ================================================================= #
         
         avg = results[0].avg_sold
         print()
