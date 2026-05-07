@@ -107,13 +107,14 @@ def view_inventory():
     SELECT * FROM product"""
     
     print("\n--- INVENTORY ---\n")
-    print("┌───────────────────┬────────────────────────┬─────────────────────────────────────┬───────────┬────────┐")
-    print("│        SKU        |          name          |             description             | category  | price  |")
-    print("├───────────────────┼────────────────────────┼─────────────────────────────────────┼───────────┼────────┤")
     with get_session() as session:
         products = session.query(Product).all()
         
         # Easy CRUD
+        print("┌────────────────────┬────────────────────────┬─────────────────────────────────────┬───────────┬────────┐")
+        print("│         SKU        │          name          │             description             │ category  │ price  │")
+        print("├────────────────────┼────────────────────────┼─────────────────────────────────────┼───────────┼────────┤")
+        
         for product in products:
             if len(product.product_name) < 24:
                 prod_name = product.product_name 
@@ -126,8 +127,8 @@ def view_inventory():
             else:
                 description = "None"
             
-            print(f"|{product.stock_keeping_unit if product.status == "Active" else product.stock_keeping_unit+"[INACTIVE]":^19}|{prod_name:^24}|{description:^37}|{product.category:^11}|{product.unit_price:^8}|")
-        print("└───────────────────┴────────────────────────┴─────────────────────────────────────┴───────────┴────────┘")
+            print(f"│{product.stock_keeping_unit if product.status == "Active" else product.stock_keeping_unit+"[INACTIVE]":^20}│{prod_name:^24}│{description:^37}│{product.category:^11}│{product.unit_price:^8.2f}│")
+        print("└────────────────────┴────────────────────────┴─────────────────────────────────────┴───────────┴────────┘")
             
         # Medium CRUD
         results = session.query(
@@ -146,9 +147,12 @@ def view_inventory():
         print()
         print("┌────────────────────┬─────────────┬─────────────┐ ")
         print("|        SKU         │    price    | amount sold |")
+        print("┌────────────────────┬─────────────┬─────────────┐")
+        print("│        SKU         │    price    │ amount sold │")
         print("├────────────────────┼─────────────┼─────────────┤")
         for result in results:
             print(f"|{result.stock_keeping_unit if result.status=="Active" else result.stock_keeping_unit+"[INACTIVE]":^20}|{result.unit_price:^13}|{result.total_sold:^13}|")
+            print(f"│{result.stock_keeping_unit if result.status=="Active" else result.stock_keeping_unit+"[INACTIVE]":^20}│{result.unit_price:^13.2f}│{result.total_sold:^13}│")
         print("└────────────────────┴─────────────┴─────────────┘")
         
             
