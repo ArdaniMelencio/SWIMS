@@ -102,18 +102,22 @@ def employee_menu():
     pass
 
 def view_inventory():
-    """
-    SQL QUERY:
-    SELECT * FROM product"""
     
     print("\n--- INVENTORY ---\n")
-    print("┌───────────────────┬────────────────────────┬─────────────────────────────────────┬───────────┬────────┐")
-    print("│        SKU        |          name          |             description             | category  | price  |")
-    print("├───────────────────┼────────────────────────┼─────────────────────────────────────┼───────────┼────────┤")
     with get_session() as session:
-        products = session.query(Product).all()
         
         # Easy CRUD
+        products = session.query(Product).all()
+        # ================================================================= #
+        # SQL EQUIVALENT QUERY                                              #
+        # ================================================================= #
+        # SELECT * FROM product                                             #
+        # ================================================================= #
+
+        print("┌────────────────────┬────────────────────────┬─────────────────────────────────────┬───────────┬────────┐")
+        print("│         SKU        │          name          │             description             │ category  │ price  │")
+        print("├────────────────────┼────────────────────────┼─────────────────────────────────────┼───────────┼────────┤")
+        
         for product in products:
             if len(product.product_name) < 24:
                 prod_name = product.product_name 
@@ -126,8 +130,8 @@ def view_inventory():
             else:
                 description = "None"
             
-            print(f"|{product.stock_keeping_unit if product.status == "Active" else product.stock_keeping_unit+"[INACTIVE]":^19}|{prod_name:^24}|{description:^37}|{product.category:^11}|{product.unit_price:^8}|")
-        print("└───────────────────┴────────────────────────┴─────────────────────────────────────┴───────────┴────────┘")
+            print(f"│{product.stock_keeping_unit if product.status == "Active" else product.stock_keeping_unit+"[INACTIVE]":^20}│{prod_name:^24}│{description:^37}│{product.category:^11}│{product.unit_price:^8.2f}│")
+        print("└────────────────────┴────────────────────────┴─────────────────────────────────────┴───────────┴────────┘")
             
         # Medium CRUD
         results = session.query(
@@ -142,16 +146,96 @@ def view_inventory():
         ).order_by(
             func.sum(OrderItem.product_quantity).desc()
         )
+        # ================================================================= #
+        # SQL EQUIVALENT QUERY                                              #
+        # ================================================================= #
+        # SELECT                                                            #
+        #   product.stock_keeping_unit,                                     #
+        #   product.status,                                                 #
+        #   product.unit_price,                                             #
+        #   SUM(order_item.product_quantity) AS total_sold                  #
+        # FROM product                                                      #
+        # JOIN order_item ON product.id = order_item.product_id             #
+        # GROUP BY product.stock_keeping_unit, product.product_name         #
+        # ORDER BY SUM(order_item.product_quantity) DESC;                   #
+        # ================================================================= #
         
         print()
-        print("┌────────────────────┬─────────────┬─────────────┐ ")
-        print("|        SKU         │    price    | amount sold |")
+        print("┌────────────────────┬─────────────┬─────────────┐")
+        print("│        SKU         │    price    │ amount sold │")
         print("├────────────────────┼─────────────┼─────────────┤")
         for result in results:
-            print(f"|{result.stock_keeping_unit if result.status=="Active" else result.stock_keeping_unit+"[INACTIVE]":^20}|{result.unit_price:^13}|{result.total_sold:^13}|")
+            print(f"│{result.stock_keeping_unit if result.status=="Active" else result.stock_keeping_unit+"[INACTIVE]":^20}│{result.unit_price:^13.2f}│{result.total_sold:^13}│")
         print("└────────────────────┴─────────────┴─────────────┘")
         
+        # Hard CRUD
+        results = session.query(
+            Product.stock_keeping_unit,
+            Product.product_name,
+            func.sum(OrderItem.product_quantity).label("total_sold"),
             
+            # Compare to avg
+            func.avg(func.sum(OrderItem.product_quantity)).over().label("avg_sold"),
+            
+            # Difference
+            (
+                func.sum(OrderItem.product_quantity) - 
+                func.avg(func.sum(OrderItem.product_quantity)).over()
+            ).label("diff_avg"),
+            
+            # Percentage 
+            (
+                func.sum(OrderItem.product_quantity) / 
+                func.nullif(func.avg(func.sum(OrderItem.product_quantity)).over(), 1)
+            ).label("ratio_to_avg"),
+        ).join(
+            Product
+        ).group_by(
+            Product.stock_keeping_unit, Product.product_name
+        ).order_by(
+            func.sum(OrderItem.product_quantity).desc()
+        ).all()
+        # ================================================================= #
+        # SQL EQUIVALENT QUERY                                              #
+        # ================================================================= #
+        # SELECT                                                            #
+        #     product.stock_keeping_unit,                                   #
+        #     product.product_name,                                         #
+        #     SUM(order_item.product_quantity) AS total_sold,               #
+        #                                                                   #
+        #     -- Window function: average (same query, no subquery!)        #
+        #     AVG(SUM(order_item.product_quantity)) OVER() AS avg_sold,     #
+        #                                                                   #
+        #     -- Difference from average                                    #
+        #     SUM(order_item.product_quantity) -                            #
+        #     AVG(SUM(order_item.product_quantity)) OVER() AS diff_avg,     #
+        #                                                                   #
+        #     -- Ratio to average                                           #
+        #     SUM(order_item.product_quantity) /                            #
+        #     NULLIF(AVG(SUM(order_item.product_quantity)) OVER(), 1)       #
+        #          AS ratio_to_avg                                          #
+        #                                                                   #
+        # FROM product                                                      #             
+        # JOIN order_item ON product.id = order_item.product_id             #                                                      
+        #                                                                   # 
+        # GROUP BY                                                          #          
+        #     product.stock_keeping_unit,                                   #                                 
+        #     product.product_name                                          #                         
+        #                                                                   # 
+        # ORDER BY                                                          #          
+        #     SUM(order_item.product_quantity) DESC;                        #
+        # ================================================================= #
+        
+        avg = results[0].avg_sold
+        print()
+        print(f"Average Sold: {avg}")
+        print("┌────────────────────┬────────────────────┬────────────────────┐")
+        print("│        SKU         │   Diff from Avg    │   Ratio from Avg   │")
+        print("├────────────────────┼────────────────────┼────────────────────┤")
+        for result in results:
+            print(f"│{result.stock_keeping_unit:^20}│{result.diff_avg:^20}│{result.ratio_to_avg:^20.2f}│")
+        print("└────────────────────┴────────────────────┴────────────────────┘")
+
 def add_product():
     """
     SQL QUERY:
@@ -222,7 +306,7 @@ def create_order():
     
     with get_session() as session:
         customer_list = session.query(Customer).all()
-        _ = [print(f"ID: {customer.customer_id:<5}| Name: {customer.customer_name}") for customer in customer_list]
+        _ = [print(f"ID: {customer.customer_id:<5}│ Name: {customer.customer_name}") for customer in customer_list]
         
         selected = int(input("Create new order as customer [enter ID]: "))
         
@@ -236,8 +320,10 @@ def create_order():
         
         order_items = []
         while True:
-            print("Available items: ")
-            _ = [print(f"{product.stock_keeping_unit}") for product in session.query(Product).filter(Product.status == "Active").all()]
+            print("Available Bundles: ")
+            _ = [print(f"{bundle.bundle_id:<20} = {bundle.bundle_name}") for bundle in session.query(BundleInstance).filter(BundleInstance.status == "Active").all()]
+            print("Available Products: ")
+            _ = [print(f"{product.stock_keeping_unit:<20} = {product.product_name}") for product in session.query(Product).filter(Product.status == "Active").all()]
             
             order = Order(
                 platform_id=1,
@@ -247,7 +333,7 @@ def create_order():
             )
             
             entry = input("Selected product: ")
-            selected_stock = session.query(Product).filter(Product.stock_keeping_unit==entry).one() or session.query(BundleInstance).filter(BundleInstance.bundle_id==entry).one()
+            selected_stock = session.query(Product).filter(Product.stock_keeping_unit==entry).one() or session.query(BundleInstance).filter(BundleInstance.bundle_id==int(entry)).one()
             qty = int(input("Quantity of order: "))
             
             added = (qty * (selected_stock.unit_price or selected_stock.bundle_price))
