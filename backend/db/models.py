@@ -2,12 +2,14 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from sqlalchemy.util import hybridproperty
+
 # Shared modules
 from shared.types import *
 
 # Dependencies
 from sqlalchemy import Integer, String, Float, DateTime, ForeignKey, func
-from sqlalchemy.orm import MappedCollection, declarative_base, relationship, Mapped, mapped_column
+from sqlalchemy.orm import declarative_base, relationship, Mapped, mapped_column
 
 Base = declarative_base()
 
@@ -15,13 +17,15 @@ class TimestampMixin:
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=func.now(),
-        server_onupdate=func.now()
+        server_onupdate=func.now(),
+        nullable=True
     )
     
     updated_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=func.now(),
-        onupdate=func.now()
+        onupdate=func.now(),
+        nullable=True
     )
     
 class StatusMixin:
@@ -59,7 +63,7 @@ class Employee(TimestampMixin, StatusMixin, Base):
     number              : Mapped[int] = mapped_column(Integer, nullable=False)
     created_at          : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     last_login          : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    roleID              : Mapped[int] = mapped_column(Integer, nullable=False)
+    role_id             : Mapped[int] = mapped_column(Integer, nullable=False)
     
 @dataclass
 class Role(TimestampMixin, Base):
@@ -131,8 +135,9 @@ class Product(TimestampMixin, StatusMixin, Base):
     
     __tablename__ = "product"
     stock_keeping_unit  : Mapped[str] = mapped_column(String(30), primary_key=True)
-    description         : Mapped[str] = mapped_column(String(300), nullable=False)
-    category            : Mapped[str] = mapped_column(String, nullable=True)
+    product_name        : Mapped[str] = mapped_column(String, nullable=False)
+    description         : Mapped[str] = mapped_column(String(300), nullable=True)
+    category            : Mapped[str] = mapped_column(String, nullable=False)
     unit_price          : Mapped[float] = mapped_column(Float, nullable=False)
     
 @dataclass
@@ -240,7 +245,8 @@ class Order(TimestampMixin, StatusMixin, Base):
         Integer,
         ForeignKey(
             "platform.platform_id",
-            ondelete="RESTRICT"
+            ondelete="RESTRICT",
+            onupdate="CASCADE"
         ),
         nullable=False,
         index=True

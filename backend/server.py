@@ -2,8 +2,9 @@
 from backend.db.engine import launch_engine, get_engine
 
 # Shared Modules
+from backend.db.session_helper import start_session
 from shared.log_handler import log, set_level
-from shared.authentication import requires
+from backend.db.models import *
 
 # File path
 from pathlib import Path
@@ -13,62 +14,74 @@ import os, time, sys
 from cryptography.fernet import Fernet
 import bcrypt, getpass, json
 
+
+# GLOBAL CONSTANTS
 SWIMS_URL  = Path.home() / ".SWIMS"
 CONFIG_URL = SWIMS_URL / "config"
+    
     
 @log
 def first_start() -> bool:    
     """Checks if server has been previously launched. 
     If no directories are found via CONFIG_URL, start first setup
     """
-    # Create directory
+    # Create .SWIMS directory
     if not os.path.exists(SWIMS_URL):
         os.makedirs(SWIMS_URL)
         
-    # Create login auth
+    # Create login authentication
     if not os.path.exists(CONFIG_URL):
+        
+        
         print("SWIMS -- One-Time Authentication Prompt")
         
+        # --- User Input ---
         username = input("Enter server name: ")
         database_auth = f"{username}-{time.time()}"
-        
-        # Fernet background for db auth
-        key     = Fernet.generate_key() # Save in JSON too
-        fernet  = Fernet(key)
-        encrypted_pass = fernet.encrypt(database_auth.encode("utf-8"))
-        
-        # --- Password ---
         password = getpass.getpass("Enter server password: ")
+
+        # --- Input Validation ---
+        if username == "":
+            raise RuntimeError("Username cannot be empty... Exiting")
         if password == "":
-            raise ValueError("Password cannot be empty... Exiting")
-        retry_pwd = getpass.getpass("Confirm password: ")
+            raise RuntimeError("Password cannot be empty... Exiting")
         
+        retry_pwd = getpass.getpass("Confirm password: ")
         if password != retry_pwd:
             raise ValueError("Incorrect Password!")
             
-        hashed = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
-        # ----------------
         
+        # --- Encrypting and Hashing ---
+        key     = Fernet.generate_key()
+        fernet  = Fernet(key)
+        encrypted_pass = fernet.encrypt(database_auth.encode("utf-8"))    
+        
+        hashed = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
+    
+        # --- Parse and Save ---    
         jsonify = {
             'username'  : username,
             'db_key'    : key.decode("utf-8"),
             'db_pw'     : encrypted_pass.decode("utf-8"),
             'server_pw' : hashed.decode("utf-8") 
         }
-        
-        # Insert data into config
         with open(CONFIG_URL, 'x') as config_file:
             config_file.write(json.dumps(jsonify, indent=4))
             
         return True
     return False
         
+@log
 def require_login():
     """Runs authentication for the server, force exits when failed"""
+    
     print("SWIMS -- Server Activation Auth")
+    
+    # --- User Input ---
     input_name = input("Enter name: ")
     input_pass = getpass.getpass("Enter password: ")
     
+    # --- Validation ---
     with open(CONFIG_URL, 'r') as file:
         data = json.loads(file.read())
         
@@ -77,6 +90,26 @@ def require_login():
         else:
             print("Wrong login")
             exit()
+
+@log
+def start_server(use_memory, use_sqlite):
+    """Starts the pre-requisites to each backend modules
+    
+    Starts:
+     - SQLAlchemy Engine
+     - SQLAlchemy Session
+     - # Pending #
+     - Flask API
+     - Zeroconf setup"""
+     
+    # --- SQLAlchemy ---
+    launch_engine(CONFIG_URL, use_memory, use_sqlite)
+    start_session()
+    Base.metadata.create_all(get_engine())
+    
+    # --- Flask API ---
+    
+    # --- ZeroConf ---
 
 if __name__ == "__main__":
     
@@ -93,7 +126,3 @@ if __name__ == "__main__":
         require_login()
     
     launch_engine(CONFIG_URL, use_memory=use_memory)
-    
-    print(get_engine())
-    
-    from backend.db import models
