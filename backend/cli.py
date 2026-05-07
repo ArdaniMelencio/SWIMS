@@ -330,7 +330,5 @@ if __name__ == "__main__":
     
     if '--test-mode' in sys.argv:
         use_sqlite = True
-    
-        
 
     main()
