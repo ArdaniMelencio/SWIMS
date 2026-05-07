@@ -91,6 +91,26 @@ def require_login():
             print("Wrong login")
             exit()
 
+@log
+def start_server(use_memory, use_sqlite):
+    """Starts the pre-requisites to each backend modules
+    
+    Starts:
+     - SQLAlchemy Engine
+     - SQLAlchemy Session
+     - # Pending #
+     - Flask API
+     - Zeroconf setup"""
+     
+    # --- SQLAlchemy ---
+    launch_engine(CONFIG_URL, use_memory, use_sqlite)
+    start_session()
+    Base.metadata.create_all(get_engine())
+    
+    # --- Flask API ---
+    
+    # --- ZeroConf ---
+
 if __name__ == "__main__":
     
     global use_memory
