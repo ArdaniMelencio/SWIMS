@@ -14,7 +14,7 @@ import json
 engine : Optional[Engine] = None
 
 @log
-def launch_engine(CONFIG_URL, use_memory: bool = False):
+def launch_engine(CONFIG_URL, use_memory: bool = False, use_sqlite: bool = False):
     """Launches the SQLAlchemy engine on the CONFIG_URL location, uses memory depending on sys.argv
     
     Arguments:
@@ -27,6 +27,9 @@ def launch_engine(CONFIG_URL, use_memory: bool = False):
     if use_memory:
         DB_URL = "sqlite+pysqlite:///:memory:"
         engine = create_engine(DB_URL)    
+    elif use_sqlite:
+        DB_URL = "sqlite+pysqlite:///./test.db"
+        engine = create_engine(DB_URL)
     else:
         with open(CONFIG_URL, 'r') as file:
             data = json.loads(file.read())
