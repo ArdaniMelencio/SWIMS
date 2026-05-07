@@ -2,12 +2,14 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from sqlalchemy.util import hybridproperty
+
 # Shared modules
 from shared.types import *
 
 # Dependencies
 from sqlalchemy import Integer, String, Float, DateTime, ForeignKey, func
-from sqlalchemy.orm import MappedCollection, declarative_base, relationship, Mapped, mapped_column
+from sqlalchemy.orm import declarative_base, relationship, Mapped, mapped_column
 
 Base = declarative_base()
 
