@@ -306,7 +306,7 @@ def create_order():
     
     with get_session() as session:
         customer_list = session.query(Customer).all()
-        _ = [print(f"ID: {customer.customer_id:<5}| Name: {customer.customer_name}") for customer in customer_list]
+        _ = [print(f"ID: {customer.customer_id:<5}│ Name: {customer.customer_name}") for customer in customer_list]
         
         selected = int(input("Create new order as customer [enter ID]: "))
         
@@ -320,8 +320,10 @@ def create_order():
         
         order_items = []
         while True:
-            print("Available items: ")
-            _ = [print(f"{product.stock_keeping_unit}") for product in session.query(Product).filter(Product.status == "Active").all()]
+            print("Available Bundles: ")
+            _ = [print(f"{bundle.bundle_id:<20} = {bundle.bundle_name}") for bundle in session.query(BundleInstance).filter(BundleInstance.status == "Active").all()]
+            print("Available Products: ")
+            _ = [print(f"{product.stock_keeping_unit:<20} = {product.product_name}") for product in session.query(Product).filter(Product.status == "Active").all()]
             
             order = Order(
                 platform_id=1,
@@ -331,7 +333,7 @@ def create_order():
             )
             
             entry = input("Selected product: ")
-            selected_stock = session.query(Product).filter(Product.stock_keeping_unit==entry).one() or session.query(BundleInstance).filter(BundleInstance.bundle_id==entry).one()
+            selected_stock = session.query(Product).filter(Product.stock_keeping_unit==entry).one() or session.query(BundleInstance).filter(BundleInstance.bundle_id==int(entry)).one()
             qty = int(input("Quantity of order: "))
             
             added = (qty * (selected_stock.unit_price or selected_stock.bundle_price))
