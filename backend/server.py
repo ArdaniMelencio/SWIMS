@@ -2,7 +2,7 @@
 from backend.db.engine import launch_engine, get_engine
 
 # Shared Modules
-from backend.db.session_helper import start_session
+from backend.db.session_helper import get_session, start_session
 from shared.log_handler import log, set_level
 from backend.db.models import *
 
@@ -58,11 +58,11 @@ def first_start() -> bool:
         fernet  = Fernet(key)
         encrypted_pass = fernet.encrypt(database_auth.encode("utf-8"))    
         
-        hashed = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
+        hashed = bcrypt.hashpw(auth['password'].encode("utf-8"), bcrypt.gensalt())
     
         # --- Parse and Save ---    
         jsonify = {
-            'username'  : username,
+            'username'  : auth['username'],
             'db_key'    : key.decode("utf-8"),
             'db_pw'     : encrypted_pass.decode("utf-8"),
             'server_pw' : hashed.decode("utf-8") 
@@ -93,8 +93,65 @@ def require_login():
             print("Wrong login")
             exit()
 
+
 @log
-def start_server(use_memory, use_sqlite):
+def check_employees():
+
+    with get_session() as session:
+        permissions = session.query(Permission).all()
+        role = session.query(Role).all()
+        employee = session.query(Employee).all()
+        
+        if permissions == []:
+            print("Initializing default permissions")
+            
+            permissions = [
+                
+                #  ###### SYSTEMS ######  # 
+                
+                ## Employee CRUD
+                Permission(code="system.employee.create", resource="employee", action="create", category="system"),
+                Permission(code="system.employee.read"  , resource="employee", action="read",   category="system"),
+                Permission(code="system.employee.update", resource="employee", action="update", category="system"),
+                Permission(code="system.employee.delete", resource="employee", action="delete", category="system"),
+
+                # Platform CRUD
+                Permission(code="system.platform.create", resource="platform", action="create", category="system"),
+                Permission(code="system.platform.read", resource="platform", action="read", category="system"),
+                Permission(code="system.platform.update", resource="platform", action="update", category="system"),
+                Permission(code="system.platform.delete", resource="platform", action="delete", category="system"),
+                
+                # Product CRUD
+                Permission(code="inventory.product.create", resource="product", action="create", category="inventory"),
+                Permission(code="inventory.product.read", resource="product", action="read", category="inventory"),
+                Permission(code="inventory.product.update", esource="product", action="update", category="inventory"),
+                Permission(code="inventory.product.delete", resource="product", action="delete", category="inventory"),
+                
+                # Display Permissions
+                Permission(code="inventory.summary.generate", resource="summary", action="generate", category="inventory"),
+                Permission(code="inventory.summary.display", resource="summary", action="display", category="inventory")
+
+            ]
+            
+            session.add_all(permissions)
+            print("Successfully initialized default permissions")
+            
+        if role == []:
+            print("Initializing default role")
+            
+        if employee == []:
+            print("Initializing default employee")
+        
+        
+    pass
+
+@log
+def create_default():
+    pass
+
+
+@log
+def start_server(use_memory, use_sqlite:bool=False):
     """Starts the pre-requisites to each backend modules
     
     Starts:
@@ -117,14 +174,20 @@ if __name__ == "__main__":
     
     global use_memory
     use_memory = False
+    use_sqlite = False
     
-    if len(sys.argv) > 1:
-        if '--memory' in sys.argv:
-            use_memory = True
-        if '--debug' in sys.argv:
-            set_level(debug_mode=True)
+    if '--memory' in sys.argv:
+        use_memory = True
+    if '--debug' in sys.argv:
+        set_level(debug_mode=True)
+    if '--test-mode' in sys.argv:
+        use_sqlite = True
     
     if not first_start():
         require_login()
+            
+    start_server(use_memory, use_sqlite)
     
-    launch_engine(CONFIG_URL, use_memory=use_memory)
+    # Creates default admin employee
+    if check_employees():
+        create_default()
