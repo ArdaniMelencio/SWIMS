@@ -19,6 +19,20 @@ import bcrypt, getpass, json
 SWIMS_URL  = Path.home() / ".SWIMS"
 CONFIG_URL = SWIMS_URL / "config"
     
+@log
+def get_auth() -> dict:
+    
+    username = input("Enter server name: ")
+    password = getpass.getpass("Enter server password: ")
+
+    # --- Input Validation ---
+    if username == "": raise RuntimeError("Username cannot be empty... Exiting")
+    if password == "": raise RuntimeError("Password cannot be empty... Exiting")
+    
+    retry_pwd = getpass.getpass("Confirm password: ")
+    if password != retry_pwd: raise ValueError("Incorrect Password!")
+    
+    return {'username':username, 'password':password}
     
 @log
 def first_start() -> bool:    
@@ -36,21 +50,9 @@ def first_start() -> bool:
         print("SWIMS -- One-Time Authentication Prompt")
         
         # --- User Input ---
-        username = input("Enter server name: ")
-        database_auth = f"{username}-{time.time()}"
-        password = getpass.getpass("Enter server password: ")
+        auth = get_auth()
+        database_auth = f"{auth['username']}-{time.time()}"
 
-        # --- Input Validation ---
-        if username == "":
-            raise RuntimeError("Username cannot be empty... Exiting")
-        if password == "":
-            raise RuntimeError("Password cannot be empty... Exiting")
-        
-        retry_pwd = getpass.getpass("Confirm password: ")
-        if password != retry_pwd:
-            raise ValueError("Incorrect Password!")
-            
-        
         # --- Encrypting and Hashing ---
         key     = Fernet.generate_key()
         fernet  = Fernet(key)
