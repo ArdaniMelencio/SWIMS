@@ -20,6 +20,8 @@ CONFIG_URL = SWIMS_URL / "config"
     
 # GLOBAL VARIABLE
 user_input = {}
+    
+    
 @log
 def get_authentication(use_confirm: bool = False):
     
@@ -53,7 +55,6 @@ def first_start() -> bool:
         
     #--Create Login Auth--#
     if not os.path.exists(CONFIG_URL):
-        
         
         print("SWIMS -- One-Time Authentication Prompt")
         
@@ -106,16 +107,29 @@ def require_login():
 
 
 @log
-def check_employees():
+def check_employees() -> list:
 
     with get_session() as session:
         permissions = session.query(Permission).all()
         role = session.query(Role).all()
         employee = session.query(Employee).all()
         
-        if permissions == []:
+        checks = [False, False, False]
+        
+        checks[0] = True if permissions == [] else False
+        checks[1] = True if role == [] else False
+        checks[2] = True if employee == [] else False
+        
+        return checks
+        
+        
+@log
+def create_default(args: list):
+    
+    if args[0]:
+        with get_session() as session:
             print("Initializing default permissions")
-            
+        
             permissions = [
                 
                 #  ###### SYSTEMS ######  # 
@@ -135,7 +149,7 @@ def check_employees():
                 # Product CRUD
                 Permission(code="inventory.product.create", resource="product", action="create", category="inventory"),
                 Permission(code="inventory.product.read", resource="product", action="read", category="inventory"),
-                Permission(code="inventory.product.update", esource="product", action="update", category="inventory"),
+                Permission(code="inventory.product.update", resource="product", action="update", category="inventory"),
                 Permission(code="inventory.product.delete", resource="product", action="delete", category="inventory"),
                 
                 # Display Permissions
@@ -146,19 +160,46 @@ def check_employees():
             
             session.add_all(permissions)
             print("Successfully initialized default permissions")
-            
-        if role == []:
+    
+    if args[1]:
+        with get_session() as session:            
             print("Initializing default role")
             
-        if employee == []:
+            superadmin = Role(
+                id=1,
+                name="root admin",
+                description="Root Admin, main server control"
+            )
+            
+            permissions = session.query(Permission)
+            
+            session.add(superadmin)                
+            for permission in permissions:
+                session.add(RolePermission(role_id=superadmin.id, permission_code=permission.code))
+            
+            print(f"Generated role {superadmin.name} with roles {superadmin.role_permission}")
+    
+    if args[2]:
+        with get_session() as session:
             print("Initializing default employee")
-        
-        
-    pass
+            
+            pass_hash = bcrypt.hashpw(b"admin123", bcrypt.gensalt()).decode('utf-8')
 
-@log
-def create_default():
-    pass
+            employee = Employee(
+                id = "ADMIN001",
+                role_id=1,
+                name = "root",
+                contact="092929931",
+                email="ardani@gmail.com",
+                pwd_hash=pass_hash
+            )
+            
+            session.add(employee)
+            
+            print(f"Generated employee account {employee.name} with default password admin123")
+        
+            check = session.query(Employee).filter(Employee.name == "root").one()
+            print("Account: " + str(check) + "\n" + "Role: " + check.role.name)
 
 
 @log
@@ -168,12 +209,13 @@ def start_server(use_memory, use_sqlite:bool=False):
     Starts:
      - SQLAlchemy Engine
      - SQLAlchemy Session
-     - # Pending #
+     #### Pending ####
      - Flask API
      - Zeroconf setup"""
      
     # --- SQLAlchemy ---
-    launch_engine(CONFIG_URL, use_memory, use_sqlite)
+    
+    launch_engine(CONFIG_URL, user_input["password"].encode('utf-8'), use_memory, use_sqlite)
     start_session()
     Base.metadata.create_all(get_engine())
     
@@ -225,5 +267,4 @@ Server client for SWIMS
     start_server(use_memory, use_sqlite)
     
     # Creates default admin employee
-    if check_employees():
-        create_default()
+    create_default(check_employees())
