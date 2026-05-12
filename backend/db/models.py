@@ -1,4 +1,10 @@
-# Base imports
+"""
+ORM Models list for SQLAlchemy
+Contains 19 Base classes and 2 Mixins
+
+Mixin - Timestamp, Status
+Base  - Supplier, Product, Permission, Warehouse, Acknowledgement, Employee, Role, RolePermission, StockCount, StockIn, StockPull, StockOut, AuditLog, Customer, Order, ReturnToSeller
+"""
 from dataclasses import dataclass
 from datetime import datetime
 from uuid import uuid4
@@ -7,66 +13,132 @@ from uuid import uuid4
 from shared.types import *
 
 # Dependencies
-from sqlalchemy import Integer, String, Float, DateTime, ForeignKey, func
+from sqlalchemy import JSON, Integer, String, Float, DateTime, ForeignKey, func
 from sqlalchemy.orm import declarative_base, relationship, Mapped, mapped_column
-from sqlalchemy.dialects.postgresql import INET, UUID
+from sqlalchemy.dialects.postgresql import UUID
 
 Base = declarative_base()
 
+
+### MIXIN ###
+
 class TimestampMixin:
+    """Timestamp class mixin to add to ORM
+    
+    Contains: 
+     - created_at = DateTime system-generated
+     - update_at  = DateTime system-generated"""
+    
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=func.now(),
         server_onupdate=func.now(),
         nullable=True
-    )
-    
+        )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=func.now(),
         onupdate=func.now(),
         nullable=True
-    )
+        )
     
 @dataclass
 class StatusMixin:
-    status : Mapped[str] = mapped_column(String, nullable=True)
+    """Status class mixin to add to ORM
+    
+    Contains:
+     - status = Activity state of record"""
+    status : Mapped[str] = mapped_column(String, nullable=True, default="Active")
+    
     
 ### INVENTORY SYSTEM ###
 
 @dataclass
 class Supplier(StatusMixin, TimestampMixin, Base):
+    """
+    Represents the supplier of manufactured products.
+    
+    Fields:
+        name (str) : name or alias of supplier
+        location (str) : physical location of supplier (China, Japan, Poland)
+    """
     __tablename__ = "supplier"
     id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
     name                : Mapped[str] = mapped_column(String(30), nullable=True)
     location            : Mapped[str] = mapped_column(String, nullable=False)
 
+
 @dataclass
 class Product(StatusMixin, TimestampMixin, Base):
+    """
+    Represents a product that exists in the inventory.
+    
+    Fields:
+        sku (str, PK) : stock keeping unit (SKU0002318, SKU28881990)
+        name (str) : human-readable name (eg. Tallow Cream)
+        description (str) : short description
+        price (float) : per-item price
+    """
     __tablename__ = "product"
     sku                 : Mapped[str] = mapped_column(String, primary_key=True)
     name                : Mapped[str] = mapped_column(String, nullable=False)
     description         : Mapped[str] = mapped_column(String(300), nullable=True)
     price               : Mapped[float] = mapped_column(Float, nullable=False)
     
+    
 @dataclass
 class Permission(TimestampMixin, Base):
+    """
+    Represents a permission that a role can have.
+    
+    Each RolePermission can have a single Permission.
+    
+    Fields:
+        code (str, PK) : complete permission code (system.employee.create, inventory.product.update)
+        resource (str) : resource to edit (employee, product)
+        action (str) : action to perform (create, read, update, delete)
+        category (str) : permission category (system, inventory)
+    
+    Relationships:
+        role_permission (RolePermission) : Role Permission which points to specific Permission
+    """
     __tablename__ = "permission"
     code                : Mapped[str] = mapped_column(String, primary_key=True)
     resource            : Mapped[str] = mapped_column(String, nullable=False)
     action              : Mapped[str] = mapped_column(String, nullable=False)
     category            : Mapped[str] = mapped_column(String, nullable=False)
     description         : Mapped[str] = mapped_column(String(300), nullable=True)
+    
+    role_permission = relationship("RolePermission", back_populates="permission")
+
 
 @dataclass
 class Warehouse(StatusMixin, TimestampMixin, Base):
+    """
+    Represents the warehouse being tracked by the system
+    
+    Fields: 
+        address (str) : physical address of the warehouse (123 Rizal Street, Brgy. San Jose, Davao City, Davao del Sur, 8000 Philippines)
+        contact (str) : contact related to the warehouse (0939 823 9182 <- RANDOM NUMBER, DO NOT CALL)
+    """
     __tablename__ = "warehouse"
     id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
     address             : Mapped[str] = mapped_column(String(100), nullable=False)
     contact             : Mapped[str] = mapped_column(String, nullable=True)
     
+    
 @dataclass
 class Acknowledgement(TimestampMixin, Base):
+    """
+    Represents an acknowledgement processed by an employee
+    
+    An acknowledgement by a single employee, an employee can have multiple acknowledgements
+    An acknowledgement can be performed in a warehouse, a warehouse can have multiple acknowledgements
+    
+    Field:
+        employee_id (str, FK) : employee who performed the acknowledgement (EMP001, ADMIN002)
+        warehouse_id (int, FK) : warehouse where the acknowledgement occurred
+    """
     __tablename__ = "acknowledgement"
     id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
     employee_id         : Mapped[str] = mapped_column(
@@ -77,7 +149,8 @@ class Acknowledgement(TimestampMixin, Base):
             onupdate="CASCADE"
         ),
         nullable=False,
-        index=True)
+        index=True
+        )
     warehouse_id        : Mapped[int] = mapped_column(
         Integer,
         ForeignKey(
@@ -85,14 +158,33 @@ class Acknowledgement(TimestampMixin, Base):
             ondelete="RESTRICT",
             onupdate="CASCADE"
         ),
-        nullable=False)
-    placed_order        : Mapped[str] = mapped_column(String, nullable=False)  
+        nullable=False
+        )
     
     employee = relationship("Employee")  
+    warehouse = relationship("Warehouse")
 
-    
+
 @dataclass
-class Employee(StatusMixin, TimestampMixin, Base):
+class Employee(TimestampMixin, Base, StatusMixin):
+    """
+    Represents an employee within the warehouse
+    
+    An employee can have only one role, 
+    While a role can point to multiple employees
+    
+    Fields: 
+        id (str, PK) : employee id (EMP001, EMP002, ADMIN001, STAFF010)
+        role_id (int, FK) : employee role, points to a role record
+        name (str) : full name (John Doe)
+        contact (str) : contact details (0923 842 7381)
+        email (str) : employee email (employee001@gmail.com)
+        pwd_hash (str) : hashed password generated for the employee (****)
+        last_login (datetime) : timestamp for employee's last login
+        
+    Relationships:
+        role (Role) : current role of the employee 
+    """
     __tablename__ = "employee"
     id                  : Mapped[str] = mapped_column(String, primary_key=True)
     role_id             : Mapped[int] = mapped_column(
@@ -105,17 +197,23 @@ class Employee(StatusMixin, TimestampMixin, Base):
         nullable=False
         )
     name                : Mapped[str] = mapped_column(String, nullable=False)
-    contact             : Mapped[str] = mapped_column(String, nullable=False)
-    email               : Mapped[str] = mapped_column(String, nullable=False)    
+    contact             : Mapped[str] = mapped_column(String, nullable=True)
+    email               : Mapped[str] = mapped_column(String, nullable=True)    
     pwd_hash            : Mapped[str] = mapped_column(String, nullable=False)
-    last_login          : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    last_login          : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=True)
+    
+    role = relationship("Role")
+    
     
 @dataclass
 class Role(TimestampMixin, Base):
     __tablename__ = "role"
-    id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
+    id                  : Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name                : Mapped[str] = mapped_column(String, nullable=False)
     description         : Mapped[str] = mapped_column(String(300), nullable=False)
+    
+    role_permission = relationship("RolePermission", back_populates="role")
+    
     
 @dataclass 
 class RolePermission(TimestampMixin, Base):
@@ -143,8 +241,9 @@ class RolePermission(TimestampMixin, Base):
         primary_key=True
         )
     
-    role = relationship("Role")
-    permission = relationship("Permission")
+    role = relationship("Role", back_populates="role_permission")
+    permission = relationship("Permission", back_populates="role_permission")
+    
     
 @dataclass
 class Inventory(TimestampMixin, Base):
@@ -158,7 +257,7 @@ class Inventory(TimestampMixin, Base):
         ),
         nullable=False,
         primary_key=True
-    )
+        )
     warehouse_id        : Mapped[int] = mapped_column(
         Integer,
         ForeignKey(
@@ -168,8 +267,7 @@ class Inventory(TimestampMixin, Base):
         ),
         nullable=False,
         index=True
-    )
-
+        )
     system_count        : Mapped[int] = mapped_column(Integer, nullable=False)
     
     warehouse = relationship("Warehouse")
@@ -198,8 +296,8 @@ class StockCount(TimestampMixin, Base):
         ),
         nullable=False
         )
-    inventory_id        : Mapped[int] = mapped_column(
-        Integer,
+    inventory_id        : Mapped[str] = mapped_column(
+        String,
         ForeignKey(
             "inventory.sku",
             ondelete="RESTRICT",
@@ -209,6 +307,7 @@ class StockCount(TimestampMixin, Base):
         )
     counted_quantity    : Mapped[int] = mapped_column(Integer, nullable=False)
     count_type          : Mapped[str] = mapped_column(String, nullable=False)
+
 
 @dataclass
 class StockIn(TimestampMixin, Base):
@@ -236,6 +335,7 @@ class StockIn(TimestampMixin, Base):
     
     acknowledgement = relationship("Acknowledgement")
     inventory = relationship("Inventory")
+    
     
 @dataclass
 class StockPull(TimestampMixin, Base):
@@ -270,6 +370,7 @@ class StockOut(TimestampMixin, Base):
     
     inventory = relationship("Inventory")
     
+    
 @dataclass
 class AuditLog(TimestampMixin, Base):
     __tablename__ = "audit_log"
@@ -282,14 +383,57 @@ class AuditLog(TimestampMixin, Base):
             ondelete="RESTRICT",
             onupdate="CASCADE"
         ),
-        nullable=False)
-    employee_ip         : Mapped[str] = mapped_column(INET, nullable=True)
+        nullable=False
+        )
+    employee_ip         : Mapped[str] = mapped_column(String, nullable=True)
     employee_agent      : Mapped[str] = mapped_column(String, nullable=True)
     resource_type       : Mapped[str] = mapped_column(String, nullable=False)
+    target_table        : Mapped[str] = mapped_column(String, nullable=False)
+    target_id           : Mapped[str] = mapped_column(String, nullable=False)
+    old_value           : Mapped[dict] = mapped_column(JSON, nullable=False)
+    new_value           : Mapped[dict] = mapped_column(JSON, nullable=False)
+    
     
 ### RTS SYSTEM ###
 
-# Customer
-# Order
-# Platform
-# RTS
+@dataclass
+class Customer(TimestampMixin, Base):
+    __tablename__ = "customer"
+    id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
+    name                : Mapped[str] = mapped_column(String, nullable=False)
+    contact             : Mapped[str] = mapped_column(String, nullable=False)
+
+
+@dataclass
+class Order(TimestampMixin, Base):
+    __tablename__ = "order"
+    waybill             : Mapped[str] = mapped_column(String, primary_key=True)
+    courier             : Mapped[str] = mapped_column(String, nullable=False)
+    platform            : Mapped[str] = mapped_column(String, nullable=False)
+    
+    
+@dataclass
+class ReturnToSeller(TimestampMixin, Base, StatusMixin):
+    __tablename__ = "return_to_seller"
+    id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
+    customer_id         : Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey(
+            "customer.id",
+            ondelete="RESTRICT",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+        )
+    order_id            : Mapped[str] = mapped_column(
+        String,
+        ForeignKey(
+            "order.waybill",
+            ondelete="RESTRICT",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+        )
+    reason              : Mapped[str] = mapped_column(String, nullable=False)
+    call_date           : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=True)
+    received_date       : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=True)
