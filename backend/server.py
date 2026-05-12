@@ -1,19 +1,17 @@
-# Backend Modules
-from backend.db.engine import launch_engine, get_engine
+from backend.db.session_helper                  import get_session, start_session
+from backend.db.engine                          import create_database, launch_engine, get_engine, user_exists
+from backend.db.models                          import *
 
-# Shared Modules
-from backend.db.session_helper import get_session, start_session
-from shared.log_handler import log, set_level
-from backend.db.models import *
+from shared.log_handler                         import log, set_level
 
-# File path
-from pathlib import Path
-import os, time, sys
+from cryptography.hazmat.primitives.kdf.pbkdf2  import PBKDF2HMAC
+from cryptography.hazmat.primitives             import hashes
+from cryptography.hazmat.backends               import default_backend
+from cryptography.fernet                        import Fernet
 
-# Auth and Encryption
-from cryptography.fernet import Fernet
-import bcrypt, getpass, json
+from pathlib                                    import Path
 
+import os, base64, argparse, textwrap, bcrypt, getpass, json
 
 # GLOBAL CONSTANTS
 SWIMS_URL  = Path.home() / ".SWIMS"
