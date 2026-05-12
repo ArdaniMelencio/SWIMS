@@ -1,21 +1,25 @@
-# Default modules
-from typing import Optional
+"""
+Session Engine Helper Module
+"""
+from cryptography.hazmat.primitives.kdf.pbkdf2  import PBKDF2HMAC
+from cryptography.hazmat.primitives             import hashes
+from cryptography.hazmat.backends               import default_backend
+from cryptography.fernet                        import Fernet
+from sqlalchemy.exc                             import OperationalError
+from shared.log_handler                         import log
+from sqlalchemy                                 import create_engine, Engine
+from typing                                     import Optional
+from psycopg                                    import sql
+import json, base64, psycopg
 
-# Shared modules
-from shared.log_handler import log
-
-# Installed dependencies for database engine
-from sqlalchemy import create_engine, Engine
-from sqlalchemy.orm import sessionmaker
-from cryptography.fernet import Fernet
-import json
 
 # Global engine
 engine : Optional[Engine] = None
 
 @log
 def launch_engine(CONFIG_URL, use_memory: bool = False, use_sqlite: bool = False):
-    """Launches the SQLAlchemy engine on the CONFIG_URL location, uses memory depending on sys.argv
+    """
+    Launches the SQLAlchemy engine on the CONFIG_URL location, uses memory depending on sys.argv
     
     Arguments:
      - CONFIG_URL = standard URL for database configuration
@@ -24,12 +28,15 @@ def launch_engine(CONFIG_URL, use_memory: bool = False, use_sqlite: bool = False
     
     global engine
     
+    # Run SQLite in Memory
     if use_memory:
         DB_URL = "sqlite+pysqlite:///:memory:"
         engine = create_engine(DB_URL)    
+    # Run SQLite in Local Storage    
     elif use_sqlite:
         DB_URL = "sqlite+pysqlite:///./test.db"
         engine = create_engine(DB_URL)
+    # Run PostgreSQL 
     else:
         with open(CONFIG_URL, 'r') as file:
             data = json.loads(file.read())
@@ -48,7 +55,8 @@ def launch_engine(CONFIG_URL, use_memory: bool = False, use_sqlite: bool = False
     
 @log
 def get_engine() -> Engine:
-    """Getter function for SQLAlchemy Engine
+    """
+    Getter function for SQLAlchemy Engine
     
     Returns:
      - engine: Optional[Engine]"""
@@ -56,3 +64,17 @@ def get_engine() -> Engine:
     if engine == None:
         raise RuntimeError("Database engine is not initialized. Call `launch_engine()` first.")
     return engine
+    return engine
+    """
+    Creates a PostgreSQL user, database, and grants privileges.
+    Requires superuser access (e.g., 'postgres' user).
+    """
+        #--Create user--#
+        #--Create Database--#        
+        #--Add User Privileges--#
+        #--Push Edit to Postgresql--#
+    """
+    Checks whether the user in `user_input["username"]` exists in the postgresql database
+    
+    Returns boolean from cur.fetchone()
+    """
