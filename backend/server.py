@@ -187,16 +187,35 @@ if __name__ == "__main__":
     use_memory = False
     use_sqlite = False
     
-    if '--memory' in sys.argv:
-        use_memory = True
-    if '--debug' in sys.argv:
-        set_level(debug_mode=True)
-    if '--test-mode' in sys.argv:
-        use_sqlite = True
+    # Pa-add description thanks
+    parser = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=textwrap.dedent(\
+"""SWIMS - A Scalable Warehouse Inventory Management System
+
+Server client for SWIMS
+"""))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("-t", "--test-mode", action="store_true", help="runs the application in a test.db sqlite file")
+    mode.add_argument("-m", "--memory", action="store_true", help="runs the application in memory")
     
+    parser.add_argument("-d", "--debug", action="store_true", help="verbose logging - sets log to DEBUG")
+    parser.add_argument("-db", "--init-db", action="store_true")
+    args = parser.parse_args()
+
+
+    if args.debug:
+        set_level(debug_mode=True)
+
+    if args.memory:
+        use_memory = True
+    if args.test_mode:
+        use_sqlite = True
+            
     if not first_start():
         require_login()
-            
+
+    if args.init_db:
+        init_database()
+
     start_server(use_memory, use_sqlite)
     
     # Creates default admin employee
