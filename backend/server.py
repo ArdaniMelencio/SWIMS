@@ -181,6 +181,12 @@ def start_server(use_memory, use_sqlite:bool=False):
     
     # --- ZeroConf ---
 
+@log
+def init_database():
+    super_pass = getpass.getpass("Enter Postgres Password [empty if none]: ")
+    if not user_exists(user_input, super_pass):
+        create_database(user_input, super_pass)
+
 if __name__ == "__main__":
     
     global use_memory
