@@ -17,7 +17,7 @@ import json, base64, psycopg
 engine : Optional[Engine] = None
 
 @log
-def launch_engine(CONFIG_URL, use_memory: bool = False, use_sqlite: bool = False):
+def launch_engine(CONFIG_URL, password: bytes, use_memory: bool = False, use_sqlite: bool = False) -> None:
     """
     Launches the SQLAlchemy engine on the CONFIG_URL location, uses memory depending on sys.argv
     
@@ -31,18 +31,27 @@ def launch_engine(CONFIG_URL, use_memory: bool = False, use_sqlite: bool = False
     # Run SQLite in Memory
     if use_memory:
         DB_URL = "sqlite+pysqlite:///:memory:"
-        engine = create_engine(DB_URL)    
+        engine = create_engine(DB_URL)
+        
     # Run SQLite in Local Storage    
     elif use_sqlite:
         DB_URL = "sqlite+pysqlite:///./test.db"
         engine = create_engine(DB_URL)
+        
     # Run PostgreSQL 
     else:
-        with open(CONFIG_URL, 'r') as file:
-            data = json.loads(file.read())
+        
+        with open(CONFIG_URL, 'r') as file: data = json.loads(file.read())
 
-        fernet = Fernet(data['db_key'])
-        DB_URL = f"postgresql+psycopg://{data['username']}:{fernet.decrypt(data['db_pw']).decode('utf-8')}@localhost/SWIMS_DB"
+        key_derived_function = PBKDF2HMAC (
+            algorithm=hashes.SHA256(),
+            length=32,
+            salt=data["salt"].encode('utf-8'),
+            iterations=100_000,
+            backend=default_backend()
+            )
+        fernet = Fernet(base64.urlsafe_b64encode(key_derived_function.derive(password)))
+        DB_URL = f"postgresql+psycopg://{data['username']}:{fernet.decrypt(data['db_pw']).decode('utf-8')}@localhost/swims"
         
         engine = create_engine(
             DB_URL,
@@ -50,7 +59,7 @@ def launch_engine(CONFIG_URL, use_memory: bool = False, use_sqlite: bool = False
             max_overflow=10,
             pool_pre_ping=True,
             future=True,
-        )
+            )
 
     
 @log
