@@ -1,20 +1,25 @@
 from shared.log_handler import log
 from backend.db.engine import get_engine
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 from contextlib import contextmanager
 
 # GLOBAL VARIABLES
-session : Session 
+# One session factory (module-level)
+SessionLocal: sessionmaker 
 
-@log
 def start_session():
-    global session
-    session = Session(bind=get_engine())
 
-@log
+    global SessionLocal
+    SessionLocal = sessionmaker(bind=get_engine())
+
+def get_session_factory() -> sessionmaker:
+    
+    SessionLocal = sessionmaker(bind=get_engine())
+    return SessionLocal
+
 @contextmanager
 def get_session():
-    
+    session = SessionLocal()
     try:
         yield session
         session.commit()
