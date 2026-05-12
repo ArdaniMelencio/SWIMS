@@ -73,17 +73,71 @@ def get_engine() -> Engine:
     if engine == None:
         raise RuntimeError("Database engine is not initialized. Call `launch_engine()` first.")
     return engine
-    return engine
+
+
+@log
+def create_database(user_input: dict, super_pass: str) -> None:
     """
     Creates a PostgreSQL user, database, and grants privileges.
     Requires superuser access (e.g., 'postgres' user).
     """
+    
+    try: 
+        conn = psycopg.connect(
+            dbname="postgres", 
+            user="postgres", 
+            password=super_pass,
+            host="localhost",
+            port=5432
+            )
+        conn.autocommit = True
+        cur = conn.cursor()
+        
         #--Create user--#
+        try:
+            cur.execute(
+                sql.SQL("CREATE USER {} WITH PASSWORD {}").format(
+                    sql.Identifier(user_input["username"]),
+                    sql.Literal(user_input["password"])
+                    ))
+            print(f"Created new user {user_input["username"]}")
+        except Exception as e:
+            print(e)
+
         #--Create Database--#        
+        try:
+            cur.execute(sql.SQL("CREATE DATABASE {} OWNER {}").format(
+                sql.Identifier("swims"),
+                sql.Identifier(user_input["username"])
+                    ))
+            print(f"Created database swims.")
+        except psycopg.errors.DuplicateDatabase:
+            print(f"Database swims already exists.")        
+        
         #--Add User Privileges--#
+        cur.execute(sql.SQL("GRANT ALL PRIVILEGES ON DATABASE {} TO {}").format(
+            sql.Identifier("swims"),
+            sql.Identifier(user_input["username"])
+                ))
+        print(f"Granted privileges to `{user_input['username']}`.")
+
         #--Push Edit to Postgresql--#
+        cur.close()
+        conn.close()
+        
+    except OperationalError as e:
+        raise RuntimeError(f"Failed to connect to PostgreSQL: {e}")
+    
+@log
+def user_exists(user_input: dict, super_pass: str) -> bool:
     """
     Checks whether the user in `user_input["username"]` exists in the postgresql database
     
     Returns boolean from cur.fetchone()
     """
+    
+    conn = psycopg.connect(dbname="postgres", user="postgres", password=super_pass)
+    with conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (user_input["username"],))
+            return bool(cur.fetchone())
