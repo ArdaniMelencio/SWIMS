@@ -13,43 +13,50 @@ from pathlib                                    import Path
 
 import os, base64, argparse, textwrap, bcrypt, getpass, json
 
+
 # GLOBAL CONSTANTS
 SWIMS_URL  = Path.home() / ".SWIMS"
 CONFIG_URL = SWIMS_URL / "config"
     
+# GLOBAL VARIABLE
+user_input = {}
 @log
-def get_auth() -> dict:
+def get_authentication(use_confirm: bool = False):
     
+    #=============INPUT=============#
     username = input("Enter server name: ")
     password = getpass.getpass("Enter server password: ")
 
-    # --- Input Validation ---
+    #==========VALIDATION===========#
     if username == "": raise RuntimeError("Username cannot be empty... Exiting")
     if password == "": raise RuntimeError("Password cannot be empty... Exiting")
+    #=====PASSWORD CONFIRMATION=====#
+    if use_confirm:
+        retry_pwd = getpass.getpass("Confirm password: ")
+        if password != retry_pwd: raise ValueError("Incorrect Password!")
     
-    retry_pwd = getpass.getpass("Confirm password: ")
-    if password != retry_pwd: raise ValueError("Incorrect Password!")
+    global user_input
+    user_input = {'username':username, 'password':password}
     
-    return {'username':username, 'password':password}
     
 @log
 def first_start() -> bool:    
     """Checks if server has been previously launched. 
     If no directories are found via CONFIG_URL, start first setup
     """
-    # Create .SWIMS directory
+    returns: bool = False
+    
+    #--Create ~/.SWIMS directory--#
     if not os.path.exists(SWIMS_URL):
         os.makedirs(SWIMS_URL)
         
-    # Create login authentication
+    #--Create Login Auth--#
     if not os.path.exists(CONFIG_URL):
         
         
         print("SWIMS -- One-Time Authentication Prompt")
         
-        # --- User Input ---
-        auth = get_auth()
-        database_auth = f"{auth['username']}-{time.time()}"
+        get_authentication(True)
 
         # --- Encrypting and Hashing ---
         key     = Fernet.generate_key()
@@ -60,8 +67,8 @@ def first_start() -> bool:
     
         # --- Parse and Save ---    
         jsonify = {
-            'username'  : auth['username'],
             'db_key'    : key.decode("utf-8"),
+            'username'  : user_input['username'],
             'db_pw'     : encrypted_pass.decode("utf-8"),
             'server_pw' : hashed.decode("utf-8") 
         }
@@ -78,17 +85,16 @@ def require_login():
     print("SWIMS -- Server Activation Auth")
     
     # --- User Input ---
-    input_name = input("Enter name: ")
-    input_pass = getpass.getpass("Enter password: ")
+    get_authentication()
     
     # --- Validation ---
     with open(CONFIG_URL, 'r') as file:
         data = json.loads(file.read())
         
-        if data['username'] == input_name and bcrypt.checkpw(input_pass.encode('utf-8'), data['server_pw'].encode('utf-8')):
-            print(f"Logged in as {input_name}")
+        if data['username'] == user_input["username"] and bcrypt.checkpw(user_input["password"].encode('utf-8'), data['server_pw'].encode('utf-8')):
+            print(f"Logged in as {user_input['username']}")
         else:
-            print("Wrong login")
+            print("Wrong login, exiting...")
             exit()
 
 
