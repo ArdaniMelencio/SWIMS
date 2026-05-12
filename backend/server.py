@@ -30,6 +30,7 @@ def get_authentication(use_confirm: bool = False):
     #==========VALIDATION===========#
     if username == "": raise RuntimeError("Username cannot be empty... Exiting")
     if password == "": raise RuntimeError("Password cannot be empty... Exiting")
+
     #=====PASSWORD CONFIRMATION=====#
     if use_confirm:
         retry_pwd = getpass.getpass("Confirm password: ")
@@ -58,30 +59,36 @@ def first_start() -> bool:
         
         get_authentication(True)
 
-        # --- Encrypting and Hashing ---
-        key     = Fernet.generate_key()
-        fernet  = Fernet(key)
-        encrypted_pass = fernet.encrypt(database_auth.encode("utf-8"))    
-        
-        hashed = bcrypt.hashpw(auth['password'].encode("utf-8"), bcrypt.gensalt())
+        #======Salt and Encryption======#
+        salt = b"2d69845abcc2e4e176d926e78eeccc6be8e6bba132e1678f73c3873a4bf4c115"
+        kdf = PBKDF2HMAC(
+            algorithm=hashes.SHA256(),
+            length=32,
+            salt=salt,
+            iterations=100_000,
+            backend=default_backend()
+            )
+        fernet  = Fernet(base64.urlsafe_b64encode(kdf.derive(user_input["password"].encode('utf-8'))))
+        encrypted_pass = fernet.encrypt(user_input["password"].encode('utf-8'))    
+        hashed = bcrypt.hashpw(user_input['password'].encode("utf-8"), bcrypt.gensalt())
+        #===============================#
     
-        # --- Parse and Save ---    
         jsonify = {
-            'db_key'    : key.decode("utf-8"),
             'username'  : user_input['username'],
+            'salt'      : salt.decode("utf-8"),
             'db_pw'     : encrypted_pass.decode("utf-8"),
             'server_pw' : hashed.decode("utf-8") 
-        }
-        with open(CONFIG_URL, 'x') as config_file:
-            config_file.write(json.dumps(jsonify, indent=4))
+            }
+        with open(CONFIG_URL, 'x') as config_file: config_file.write(json.dumps(jsonify, indent=4))
             
-        return True
-    return False
+        returns = True
+        
+    return returns 
+        
         
 @log
 def require_login():
     """Runs authentication for the server, force exits when failed"""
-    
     print("SWIMS -- Server Activation Auth")
     
     # --- User Input ---
