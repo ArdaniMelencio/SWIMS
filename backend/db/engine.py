@@ -30,12 +30,12 @@ def launch_engine(CONFIG_URL, password: bytes, use_memory: bool = False, use_sql
     global engine
     # Run SQLite in Memory
     if use_memory:
-        DB_URL = "sqlite+pysqlite:///:memory:"
+        DB_URL = "sqlite+aiosqlite:///:memory:"
         engine = create_async_engine(DB_URL)
         
     # Run SQLite in Local Storage    
     elif use_sqlite:
-        DB_URL = "sqlite+pysqlite:///./test.db"
+        DB_URL = "sqlite+aiosqlite:///./test.db"
         engine = create_async_engine(DB_URL)
         
     # Run PostgreSQL 
