@@ -8,13 +8,14 @@ from cryptography.fernet                        import Fernet
 from sqlalchemy.exc                             import OperationalError
 from shared.log_handler                         import log
 from sqlalchemy                                 import create_engine, Engine
+from sqlalchemy.ext.asyncio                     import AsyncEngine, create_async_engine
 from typing                                     import Optional
 from psycopg                                    import sql
 import json, base64, psycopg
 
 
 # Global engine
-engine : Optional[Engine] = None
+engine : Optional[AsyncEngine] = None
 
 @log
 def launch_engine(CONFIG_URL, password: bytes, use_memory: bool = False, use_sqlite: bool = False) -> None:
@@ -27,16 +28,15 @@ def launch_engine(CONFIG_URL, password: bytes, use_memory: bool = False, use_sql
     """
     
     global engine
-    
     # Run SQLite in Memory
     if use_memory:
         DB_URL = "sqlite+pysqlite:///:memory:"
-        engine = create_engine(DB_URL)
+        engine = create_async_engine(DB_URL)
         
     # Run SQLite in Local Storage    
     elif use_sqlite:
         DB_URL = "sqlite+pysqlite:///./test.db"
-        engine = create_engine(DB_URL)
+        engine = create_async_engine(DB_URL)
         
     # Run PostgreSQL 
     else:
@@ -51,9 +51,9 @@ def launch_engine(CONFIG_URL, password: bytes, use_memory: bool = False, use_sql
             backend=default_backend()
             )
         fernet = Fernet(base64.urlsafe_b64encode(key_derived_function.derive(password)))
-        DB_URL = f"postgresql+psycopg://{data['username']}:{fernet.decrypt(data['db_pw']).decode('utf-8')}@localhost/swims"
+        DB_URL = f"postgresql+asyncpg://{data['username']}:{fernet.decrypt(data['db_pw']).decode('utf-8')}@localhost/swims"
         
-        engine = create_engine(
+        engine = create_async_engine(
             DB_URL,
             pool_size=25,
             max_overflow=10,
@@ -63,7 +63,7 @@ def launch_engine(CONFIG_URL, password: bytes, use_memory: bool = False, use_sql
 
     
 @log
-def get_engine() -> Engine:
+def get_engine() -> AsyncEngine:
     """
     Getter function for SQLAlchemy Engine
     
