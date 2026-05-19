@@ -10,7 +10,7 @@ from shared                                     import authentication
 from getpass                                    import getpass
 from pathlib                                    import Path
 from getpass                                    import getpass
-
+from redis.asyncio                              import Redis
 import argparse
 import textwrap
 import base64
@@ -27,8 +27,9 @@ def get_authentication(use_confirm: bool = False):
     """
     Function to set user_input via user input
     
-    Keyword Arguments:
-    use_confirm -- reprompts password for confirmation
+    Parameters
+    ----------
+     - use_confirm -- reprompts password for confirmation
     """
     
     # --- User Input --- 
@@ -52,7 +53,8 @@ def get_authentication(use_confirm: bool = False):
 def generate_password(salt : bytes, password : bytes) -> bytes:
     """Generates a fernet encrypted password
     
-    Keyword Arguments:
+    Parameters
+    ----------
     salt -- the salt to be used for the PBKDF2HMAC hash
     password -- byte-form of the user password"""
     kdf = PBKDF2HMAC (
@@ -73,7 +75,7 @@ def first_start() -> bool:
     
     Returns
     -------
-    bool -- True if first launch, False if not
+     - bool -- True if first launch, False if not
     """
     
     if not os.path.exists(SWIMS_URL):
@@ -96,7 +98,7 @@ def first_start() -> bool:
             'username'  : user_input['username'],
             'salt'      : salt.decode("utf-8"),
             'db_pw'     : encrypted_pass.decode("utf-8"),
-            'server_pw' : authentication.get_hashed(user_input["password"])
+            'server_pw' : get_hashed(user_input["password"])
             }
         with open(CONFIG_URL, 'x') as config_file: config_file.write(json.dumps(jsonify, indent=4))
             
@@ -180,13 +182,15 @@ Server client for SWIMS. Runs using a postgresql+(psycopg & asyncpg) database se
 
 # ============ UVICORN HANDLED SCRIPT ============ #
 
+from fastapi                     import FastAPI
+from pathlib                     import Path
+
+from backend.core.hashing        import get_hashed
 from backend.db.session_helper   import *
-from shared.authentication       import PERMISSIONS, get_hashed
-from shared.log_handler          import log
 from backend.db.engine           import launch_engine, get_engine
 from backend.db.models           import *
-from pathlib                     import Path
-from fastapi                     import FastAPI
+from shared.authentication       import PERMISSIONS
+from shared.log_handler          import log
 
 #--SET DEBUG MODE--#
 if os.getenv("SWIMS_DEBUG_MODE"):
@@ -203,7 +207,16 @@ user_input = {
 
 @log
 async def check_employees() -> list:
-
+    """
+    Checks if database records are empty
+    
+    Returns
+    -------
+     - checks : []
+        [0] : bool = if permissions exists
+        [1] : bool = if roles exists
+        [2] : bool = if employees exists
+    """
     async with get_session() as session:
         permissions = (await session.execute(select(Permission))).scalars().all()
         role = (await session.execute(select(Role))).scalars().all()
@@ -222,8 +235,9 @@ async def check_employees() -> list:
 async def create_default(args: list):
     """Generates new default records based on its' parameters
     
-    Keyword Arguments:
-    args -- requires 3 variables"""
+    Parameters
+    ----------
+     - args -- requires 3 variables"""
     
     if args[0]:
         
@@ -275,26 +289,30 @@ async def lifespan(app: FastAPI):
     """Lifespan Context Manager of the FastAPI server"""
     
     launch_engine(CONFIG_URL, user_input["password"].encode('utf-8'), use_memory, use_sqlite)
-    start_session()
     
     async with get_engine().begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     await create_default(await check_employees())
     
+    app.state.redis = await Redis(host="localhost", port=6379, decode_responses=True)
+    
     yield
     
     await get_engine().dispose()
+    await app.state.redis.close()
     
 app = FastAPI(lifespan=lifespan)
-
+"""Main SWIMS Application"""
 
 @app.get("/")
 async def root():
     return {
         "status": "SWIMS Database is currently running",
         "engine": str(get_engine()),
-        "session": str(get_session())
+        "session": str(get_session()),
+        "redis":str(app.state.redis)
     }
 
-from backend.api.routers import employee_router
-app.include_router(employee_router, prefix="/employees")
+from backend.api.routers import employee_router, auth_router
+employee_router.include_router(auth_router)
+app.include_router(employee_router)
