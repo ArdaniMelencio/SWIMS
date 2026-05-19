@@ -1,5 +1,6 @@
 from functools import wraps
 from enum import Enum
+from typing import List
 from backend.db.models import Permission
 from shared.log_handler import log
 import os, bcrypt
@@ -14,35 +15,41 @@ def requires(permission):
             print(args)
         return wrapper
     return decorator
+   
+SCHEMES = {
+    "system" : {
+        "category" : "system",
+        "resource" : ["employee", "platform"]
+        },
+    "inventory" : {
+        "category" : "inventory",
+        "resource" : ["product", "summary"]    
+        }
+    }
 
+ACTIONS = {
+    "employee" : ["create", "read", "update", "delete"],
+    "platform" : ["create", "read", "update", "delete"],
+    "product"  : ["create", "read", "update", "delete"],
+    "summary"  : ["generate", "display"]
+    }
 
-PERMISSIONS = [        
-    #  ###### SYSTEMS ######  # 
-    
-    ## Employee CRUD
-    Permission(code="system.employee.create", resource="employee", action="create", category="system"),
-    Permission(code="system.employee.read"  , resource="employee", action="read",   category="system"),
-    Permission(code="system.employee.update", resource="employee", action="update", category="system"),
-    Permission(code="system.employee.delete", resource="employee", action="delete", category="system"),
-    # Platform CRUD
-    Permission(code="system.platform.create", resource="platform", action="create", category="system"),
-    Permission(code="system.platform.read", resource="platform", action="read", category="system"),
-    Permission(code="system.platform.update", resource="platform", action="update", category="system"),
-    Permission(code="system.platform.delete", resource="platform", action="delete", category="system"),
-    
-    # Product CRUD
-    Permission(code="inventory.product.create", resource="product", action="create", category="inventory"),
-    Permission(code="inventory.product.read", resource="product", action="read", category="inventory"),
-    Permission(code="inventory.product.update", resource="product", action="update", category="inventory"),
-    Permission(code="inventory.product.delete", resource="product", action="delete", category="inventory"),
-    
-    # Display Permissions
-    Permission(code="inventory.summary.generate", resource="summary", action="generate", category="inventory"),
-    Permission(code="inventory.summary.display", resource="summary", action="display", category="inventory")
+PERMISSIONS: List[Permission] = [
+    Permission(
+        code=f"{category}.{resource}.{action}",
+        resource=resource,
+        action=action,
+        category=category)
+    for category, info in SCHEMES.items()
+    for resource in info["resource"]
+    for action in ACTIONS[resource]
     ]
-        
 
-def get_hashed(entry : str) -> str:
+
+class PERMISSION_ENUM(str, Enum):
     
-    return bcrypt.hashpw(entry.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-
+    CREATE_EMPLOYEE = "system.employee.create"
+    READ_EMPLOYEE   = "system.employee.read"
+    UPDATE_EMPLOYEE = "system.employee.update"
+    DELETE_EMPLOYEE = "system.employee.delete"
+    
