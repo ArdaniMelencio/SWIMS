@@ -4,8 +4,11 @@ from shared.types import *
 from pydantic import BaseModel, Field
 
 class Login(BaseModel):
-    id : str = Field(min_length=3, max_length=50)
+    id       : str = Field(min_length=3, max_length=50)
     password : str = Field(min_length=8, max_length=32)
+
+class Logout(BaseModel):
+    id       : str = Field(min_length=3, max_length=50)
 
 @dataclass
 class FindEmployee:
@@ -15,7 +18,7 @@ class FindEmployee:
 class CreateEmployee:
     role_id     : int
     name        : str
-    employee_id : str = Field(min_length=3, max_length=50)
+    employee_id : str = Field(min_length=3, max_length=32)
     password    : str = Field(min_length=8)
     contact     : str | None = None
     email       : str | None = None
@@ -27,6 +30,7 @@ class UpdateEmployee:
     contact     : str | None = None
     email       : str | None = None
     
-def group_by_code(d: dict) -> dict:
-    name = d.pop("code", None) or ""
-    return {name: d} if d else {name: {}}
+@dataclass
+class CreateWarehouse:
+    address     : str | None = None
+    contact     : str | None = None
