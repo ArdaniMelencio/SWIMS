@@ -1,17 +1,21 @@
 """
 Session Engine Helper Module
 """
+import psycopg
+import base64
+import json
+
+from typing                                     import Optional
+
 from cryptography.hazmat.primitives.kdf.pbkdf2  import PBKDF2HMAC
 from cryptography.hazmat.primitives             import hashes
 from cryptography.hazmat.backends               import default_backend
 from cryptography.fernet                        import Fernet
-from sqlalchemy.exc                             import OperationalError
-from shared.log_handler                         import log
-from sqlalchemy                                 import create_engine, Engine
 from sqlalchemy.ext.asyncio                     import AsyncEngine, create_async_engine
-from typing                                     import Optional
+from sqlalchemy.exc                             import OperationalError
 from psycopg                                    import sql
-import json, base64, psycopg
+
+from shared.log_handler                         import log
 
 
 # Global engine
@@ -22,12 +26,14 @@ def launch_engine(CONFIG_URL, password: bytes, use_memory: bool = False, use_sql
     """
     Launches the SQLAlchemy engine on the CONFIG_URL location, uses memory depending on sys.argv
     
-    Arguments:
+    Parameters
+    ----------
      - CONFIG_URL = standard URL for database configuration
      - use_memory = runtime check to decide whether to use sqlite or postgresql
     """
     
     global engine
+    
     # Run SQLite in Memory
     if use_memory:
         DB_URL = "sqlite+aiosqlite:///:memory:"
@@ -67,7 +73,8 @@ def get_engine() -> AsyncEngine:
     """
     Getter function for SQLAlchemy Engine
     
-    Returns:
+    Returns
+    -------
      - engine: Optional[Engine]"""
      
     if engine == None:
@@ -133,7 +140,9 @@ def user_exists(user_input: dict, super_pass: str) -> bool:
     """
     Checks whether the user in `user_input["username"]` exists in the postgresql database
     
-    Returns boolean from cur.fetchone()
+    Returns
+    -------
+     - boolean from cur.fetchone()
     """
     
     conn = psycopg.connect(dbname="postgres", user="postgres", password=super_pass)
