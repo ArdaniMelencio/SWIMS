@@ -2,7 +2,7 @@ import json
 import jwt
 
 from datetime           import datetime, timedelta, timezone
-from typing             import Dict
+from typing             import Any, Dict
 from uuid               import uuid4
 
 from fastapi.security   import HTTPBearer, HTTPAuthorizationCredentials
@@ -40,7 +40,7 @@ class PermissionChecker:
     @log
     async def __call__(self, credentials : HTTPAuthorizationCredentials = Depends(bearer_scheme)) -> Dict:
         
-        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = await decode_token(credentials.credentials)
         async with Redis(connection_pool=CONNECTION_POOL) as r:
             
             key = f"employee:{payload['jti']}"
@@ -83,7 +83,7 @@ async def create_token(data : dict, access_type : str) -> str:
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
-async def decode_token(token: str) -> dict:
+async def decode_token(token: str) -> dict[str, Any]:
     """Decodes token into payload using key and algorithm"""
     return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
 
