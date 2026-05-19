@@ -1,19 +1,46 @@
 class DomainException(Exception):
     """Base for domain-specific errors"""
+
+class EmployeeException(DomainException):
+    """Base for Employee-specific errors"""
+
+class WarehouseException(DomainException):
+    """Base for Warehouse-specific errors"""
+
+class RedisException(DomainException):
+    """Base for Redis-specific errors"""
     
-class UserNotFoundException(DomainException):
+############################################################################
+
+class EmployeeNotFoundException(EmployeeException):
     def __init__(self, id : str):
         super().__init__(f"User '{id}' not found")
         self.username = id
         
-class InvalidCredentialsException(DomainException):
+class InvalidCredentialsException(EmployeeException):
     def __init__(self):
         super().__init__(f"Invalid Credentials!")
         
-class InvalidCreation(DomainException):
+class EmployeeNoPermission(EmployeeException):
+    def __init__(self):
+        super().__init__(f"Employee doesn't have required permission")
+        
+class CreateEmployeeException(EmployeeException):
     def __init__(self):
         super().__init__(f"Invalid Creation!")
     
-class ActiveUserException(DomainException):
+class ActiveUserException(EmployeeException):
     def __init__(self):
         super().__init__("Selected current user!")
+      
+############################################################################
+        
+class CreateWarehouseException(WarehouseException):
+    def __init__(self):
+        super().__init__(f"Warehouse record creation failed")
+        
+############################################################################
+    
+class SessionNotExists(RedisException):
+    def __init__(self):
+        super().__init__(f"Redis session does not exist")

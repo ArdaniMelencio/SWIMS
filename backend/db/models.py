@@ -5,27 +5,23 @@ Contains 19 Base classes and 2 Mixins
 Mixin - Timestamp, Status
 Base  - Supplier, Product, Permission, Warehouse, Acknowledgement, Employee, Role, RolePermission, StockCount, StockIn, StockPull, StockOut, AuditLog, Customer, Order, ReturnToSeller
 """
-from dataclasses import dataclass
-from datetime import datetime
-from uuid import uuid4
+from dataclasses    import dataclass
+from datetime       import datetime
+from uuid           import uuid4
 
-# Shared modules
-from shared.types import *
-
-# Dependencies
-from sqlalchemy import JSON, Integer, String, Float, DateTime, ForeignKey, func
-from sqlalchemy.orm import declarative_base, relationship, Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import UUID
-
-Base = declarative_base()
-
+from sqlalchemy.orm                 import declarative_base, relationship, Mapped, mapped_column
+from sqlalchemy                     import JSON, Integer, String, Float, DateTime, ForeignKey, func
 
 ### MIXIN ###
+
+Base = declarative_base()
 
 class TimestampMixin:
     """Timestamp class mixin to add to ORM
     
-    Contains: 
+    Attributes
+    ----------
      - created_at = DateTime system-generated
      - update_at  = DateTime system-generated"""
     
@@ -46,7 +42,8 @@ class TimestampMixin:
 class StatusMixin:
     """Status class mixin to add to ORM
     
-    Contains:
+    Attributes
+    ----------
      - status = Activity state of record"""
     status : Mapped[str] = mapped_column(String, nullable=True, default="Active")
     
@@ -58,9 +55,10 @@ class Supplier(StatusMixin, TimestampMixin, Base):
     """
     Represents the supplier of manufactured products.
     
-    Fields:
-        name (str) : name or alias of supplier
-        location (str) : physical location of supplier (China, Japan, Poland)
+    Attributes
+    ----------
+     - name (str) : name or alias of supplier
+     - location (str) : physical location of supplier (China, Japan, Poland)
     """
     __tablename__ = "supplier"
     id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -73,11 +71,12 @@ class Product(StatusMixin, TimestampMixin, Base):
     """
     Represents a product that exists in the inventory.
     
-    Fields:
-        sku (str, PK) : stock keeping unit (SKU0002318, SKU28881990)
-        name (str) : human-readable name (eg. Tallow Cream)
-        description (str) : short description
-        price (float) : per-item price
+    Attributes
+    ----------
+     - sku (str, PK) : stock keeping unit (SKU0002318, SKU28881990)
+     - name (str) : human-readable name (eg. Tallow Cream)
+     - description (str) : short description
+     - price (float) : per-item price
     """
     __tablename__ = "product"
     sku                 : Mapped[str] = mapped_column(String, primary_key=True)
@@ -90,17 +89,18 @@ class Product(StatusMixin, TimestampMixin, Base):
 class Permission(TimestampMixin, Base):
     """
     Represents a permission that a role can have.
-    
     Each RolePermission can have a single Permission.
     
-    Fields:
-        code (str, PK) : complete permission code (system.employee.create, inventory.product.update)
-        resource (str) : resource to edit (employee, product)
-        action (str) : action to perform (create, read, update, delete)
-        category (str) : permission category (system, inventory)
+    Attributes
+    ----------
+     - code (str, PK) : complete permission code (system.employee.create, inventory.product.update)
+     - resource (str) : resource to edit (employee, product)
+     - action (str) : action to perform (create, read, update, delete)
+     - category (str) : permission category (system, inventory)
     
-    Relationships:
-        role_permission (RolePermission) : Role Permission which points to specific Permission
+    Relationships
+    -------------
+     - role_permission (RolePermission) : Role Permission which points to specific Permission
     """
     __tablename__ = "permission"
     code                : Mapped[str] = mapped_column(String, primary_key=True)
@@ -117,9 +117,10 @@ class Warehouse(StatusMixin, TimestampMixin, Base):
     """
     Represents the warehouse being tracked by the system
     
-    Fields: 
-        address (str) : physical address of the warehouse (123 Rizal Street, Brgy. San Jose, Davao City, Davao del Sur, 8000 Philippines)
-        contact (str) : contact related to the warehouse (0939 823 9182 <- RANDOM NUMBER, DO NOT CALL)
+    Attributes
+    ----------
+     - address (str) : physical address of the warehouse (123 Rizal Street, Brgy. San Jose, Davao City, Davao del Sur, 8000 Philippines)
+     - contact (str) : contact related to the warehouse (0939 823 9182 <- RANDOM NUMBER, DO NOT CALL)
     """
     __tablename__ = "warehouse"
     id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -135,9 +136,10 @@ class Acknowledgement(TimestampMixin, Base):
     An acknowledgement by a single employee, an employee can have multiple acknowledgements
     An acknowledgement can be performed in a warehouse, a warehouse can have multiple acknowledgements
     
-    Field:
-        employee_id (str, FK) : employee who performed the acknowledgement (EMP001, ADMIN002)
-        warehouse_id (int, FK) : warehouse where the acknowledgement occurred
+    Attributes
+    ----------
+     - employee_id (str, FK) : employee who performed the acknowledgement (EMP001, ADMIN002)
+     - warehouse_id (int, FK) : warehouse where the acknowledgement occurred
     """
     __tablename__ = "acknowledgement"
     id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -173,17 +175,19 @@ class Employee(TimestampMixin, Base, StatusMixin):
     An employee can have only one role, 
     While a role can point to multiple employees
     
-    Fields: 
-        id (str, PK) : employee id (EMP001, EMP002, ADMIN001, STAFF010)
-        role_id (int, FK) : employee role, points to a role record
-        name (str) : full name (John Doe)
-        contact (str) : contact details (0923 842 7381)
-        email (str) : employee email (employee001@gmail.com)
-        pwd_hash (str) : hashed password generated for the employee (****)
-        last_login (datetime) : timestamp for employee's last login
+    Attributes
+    ----------
+     - id (str, PK) : employee id (EMP001, EMP002, ADMIN001, STAFF010)
+     - role_id (int, FK) : employee role, points to a role record
+     - name (str) : full name (John Doe)
+     - contact (str) : contact details (0923 842 7381)
+     - email (str) : employee email (employee001@gmail.com)
+     - pwd_hash (str) : hashed password generated for the employee (****)
+     - last_login (datetime) : timestamp for employee's last login
         
-    Relationships:
-        role (Role) : current role of the employee 
+    Relationships
+    -------------
+     - role (Role) : current role of the employee 
     """
     __tablename__ = "employee"
     id                  : Mapped[str] = mapped_column(String, primary_key=True)
