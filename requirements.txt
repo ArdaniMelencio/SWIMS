@@ -14,6 +14,7 @@ PyJWT>=2.8.0                 # JWT token handling
 zeroconf>=0.32.0             # mDNS service discovery for server auto-find
 fastapi>=0.136.1             # Modern async web framework
 uvicorn[standard]>=0.46.0    # ASGI server for FastAPI (production-ready)
+redis>=7.4.0                 # Caching
 
 requests>=2.34.0             # Python request handlers (POST and get)
 
