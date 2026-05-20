@@ -19,19 +19,27 @@ def requires(permission):
 SCHEMES = {
     "system" : {
         "category" : "system",
-        "resource" : ["employee", "platform"]
+        "resource" : ["employee", "platform", "warehouse", "supplier", "role"]
         },
     "inventory" : {
         "category" : "inventory",
-        "resource" : ["product", "summary"]    
+        "resource" : ["product", "stocks", "transaction", "stockcount", "summary"]    
         }
     }
 
+CRUD = ["create", "read", "update", "delete"]
+
 ACTIONS = {
-    "employee" : ["create", "read", "update", "delete"],
-    "platform" : ["create", "read", "update", "delete"],
-    "product"  : ["create", "read", "update", "delete"],
-    "summary"  : ["generate", "display"]
+    "employee" : CRUD,
+    "platform" : CRUD,
+    "warehouse": CRUD,
+    "supplier" : CRUD,
+    "role"     : CRUD,
+    "product"  : CRUD,
+    "stocks"   : CRUD,
+    "transaction": ["in", "pull", "out"],  
+    "stockcount" : CRUD,
+    "summary"    : ["generate", "display"]
     }
 
 PERMISSIONS: List[Permission] = [
@@ -44,12 +52,3 @@ PERMISSIONS: List[Permission] = [
     for resource in info["resource"]
     for action in ACTIONS[resource]
     ]
-
-
-class PERMISSION_ENUM(str, Enum):
-    
-    CREATE_EMPLOYEE = "system.employee.create"
-    READ_EMPLOYEE   = "system.employee.read"
-    UPDATE_EMPLOYEE = "system.employee.update"
-    DELETE_EMPLOYEE = "system.employee.delete"
-    
