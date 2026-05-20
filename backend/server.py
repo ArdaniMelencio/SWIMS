@@ -3,26 +3,26 @@ from cryptography.hazmat.primitives             import hashes
 from cryptography.hazmat.backends               import default_backend
 from backend.core.hashing                       import compare_password
 from cryptography.fernet                        import Fernet
-from shared.log_handler                         import log, set_level
+from backend.services.zeroconf_service import get_swims_service, register_swims_service
+from shared.log_handler                         import LOG_CONFIG, log, LOG
 from contextlib                                 import asynccontextmanager
 from sqlalchemy                                 import select
 from shared                                     import authentication
 from getpass                                    import getpass
 from pathlib                                    import Path
-from getpass                                    import getpass
 from redis.asyncio                              import Redis
 import argparse
 import textwrap
 import base64
 import json
 import os
-
+import sys
 # GLOBAL CONSTANTS
 SWIMS_URL  = Path.home() / ".SWIMS"
 CONFIG_URL = SWIMS_URL / "config"
 user_input = {}
 
-@log
+
 def get_authentication(use_confirm: bool = False):
     """
     Function to set user_input via user input
@@ -49,7 +49,6 @@ def get_authentication(use_confirm: bool = False):
     user_input = {'username':username, 'password':password}
     
     
-@log
 def generate_password(salt : bytes, password : bytes) -> bytes:
     """Generates a fernet encrypted password
     
@@ -67,8 +66,7 @@ def generate_password(salt : bytes, password : bytes) -> bytes:
     fernet = Fernet(base64.urlsafe_b64decode(kdf.derive(password)))
     return fernet.encrypt(password)
     
-    
-@log
+
 def first_start() -> bool:    
     """
     Checks if server has been previously launched and sets up if first launch. 
@@ -79,10 +77,12 @@ def first_start() -> bool:
     """
     
     if not os.path.exists(SWIMS_URL):
+        LOG.warning("SWIMS main directory does not exist, creating...")
         os.makedirs(SWIMS_URL)
+        LOG.info(f"Created SWIMS directory at [{SWIMS_URL}]")
+        
         
     if not os.path.exists(CONFIG_URL):
-        
         
         print("SWIMS -- One-Time Authentication Prompt")
         
@@ -107,7 +107,6 @@ def first_start() -> bool:
         return False 
         
         
-@log
 def require_login():
     """Runs authentication for the server, force exits when failed"""
     
@@ -121,9 +120,9 @@ def require_login():
         data = json.loads(file.read())
         
         if data['username'] == user_input["username"] and compare_password(data['server_pw'], user_input["password"]):
-            print(f"Logged in as {user_input['username']}")
+            LOG.info(f"Logged in as {user_input['username']}")
         else:
-            print("Wrong login, exiting...")
+            LOG.critical("Wrong login, exiting...")
             exit()
             
     
@@ -139,29 +138,65 @@ if __name__ == "__main__":
 
 Server client for SWIMS. Runs using a postgresql+(psycopg & asyncpg) database server and FastAPI with ZeroConf
 """))
+    
     mode = parser.add_mutually_exclusive_group()
+    parser.add_argument("-i", "--init-db", action="store_true", help="initiates database, must be run on first launch")
+    parser.add_argument("-d", "--debug", action="store_true", help="verbose logging - sets log to DEBUG")
+    parser.add_argument("-I", "--ip-address", type=str, default="0.0.0.0", help="server IP ADDRESS (Default: 0.0.0.0)")
+    parser.add_argument("-P", "--port", type=int, help="server PORT (Default: 8000)")
     mode.add_argument("-t", "--test-mode", action="store_true", help="runs the application in a test.db sqlite file")
     mode.add_argument("-m", "--memory", action="store_true", help="runs the application in memory")
-
-    parser.add_argument("-d", "--debug", action="store_true", help="verbose logging - sets log to DEBUG")
-    parser.add_argument("-i", "--init-db", action="store_true")
     args = parser.parse_args()
 
-    if args.debug:
-        os.environ["SWIMS_DEBUG_MODE"] = "True"
-        set_level(True)
-    if args.memory:
-        os.environ["SWIMS_USE_MEMORY"] = "True"
-    if args.test_mode:
-        os.environ["SWIMS_USE_SQLITE"] = "True"        
+
+
     if args.init_db:
         os.environ["SWIMS_INIT_DB"] = "True"
+        
+        if any([
+            args.debug,
+            args.test_mode,
+            args.memory,
+            '--ip-address' in sys.argv,
+            '-I' in sys.argv,
+            '--port' in sys.argv,
+            '-P' in sys.argv
+        ]):
+            parser.error("--init cannot be combined with any other option.")
+        
+    if args.debug:
+        os.environ["SWIMS_DEBUG_MODE"] = "debug"
+    if args.memory:
+        os.environ["SWIMS_DATABASE_MODE"] = "1"
+    if args.test_mode:
+        os.environ["SWIMS_DATABASE_MODE"] = "2"        
+    if args.ip_address:
+        os.environ["SWIMS_SERVER_IP"] = args.ip_address
+    if args.port:
+        os.environ["SWIMS_SERVER_PORT"] = str(args.port)
+    
+    print(
+"""\033[33m
+                ▄█████▀▀      
+            ▄▄██████▄         ████████  ██      ██ ██ ██      ██  ████████
+           █                 ██      ██ ██      ██ ██ ███    ███ ██      ██
+            ▀▀▀▀▀▀▀▀█▄       ██         ██  ██  ██ ██ ████  ████ ██        
+            ▄▄       █        ████████  ██ ████ ██ ██ ██ ████ ██  ████████
+        ▄ ▄██▀ ██████▀               ██ ████  ████ ██ ██  ██  ██         ██
+      ▄██ ▀▀▀ ██████         ██      ██ ███    ███ ██ ██      ██ ██      ██
+    ▄█████████▀▀▀▀▀           ████████  ██      ██ ██ ██      ██  ████████
+   ██████████ ▄█████▀        ______________________________________________
+    ▀▀▀▀▀▀▀▀  ▀▀▀▀           SCALABLE WAREHOUSE INVENTORY MANAGEMENT SYSTEM
+\033[0m"""
+    )
     
     if not first_start():
         require_login()
     
     os.environ["SWIMS_USER"] = user_input["username"]
     os.environ["SWIMS_AUTH"] = user_input["password"]
+    if os.getenv("SWIMS_SERVER_IP") == "0.0.0.0":
+        LOG.critical("SERVER IS HOSTED ON [0.0.0.0] - NOT RECOMMENDED FOR PRODUCTION DEPLOYMENT")
     
     from backend.db.engine import user_exists, create_database
     
@@ -169,19 +204,21 @@ Server client for SWIMS. Runs using a postgresql+(psycopg & asyncpg) database se
         super_pass = getpass("Enter Postgres Password [empty if none]: ")
         if not user_exists(user_input, super_pass):
             create_database(user_input, super_pass)
-    
+
     import uvicorn
 
     uvicorn.run(
         "backend.server:app",
-        host="0.0.0.0",
-        port=8000,
+        host=os.getenv("SWIMS_SERVER_IP", "0.0.0.0"),
+        port=int(os.getenv("SWIMS_SERVER_PORT", "8000")),
         reload=True,
-        log_level="info"
+        log_level=os.getenv("SWIMS_DEBUG_MODE", "info"),
+        log_config=LOG_CONFIG
     )
 
 # ============ UVICORN HANDLED SCRIPT ============ #
 
+import asyncio
 from fastapi                     import FastAPI
 from pathlib                     import Path
 
@@ -192,20 +229,22 @@ from backend.db.models           import *
 from shared.authentication       import PERMISSIONS
 from shared.log_handler          import log
 
-#--SET DEBUG MODE--#
-if os.getenv("SWIMS_DEBUG_MODE"):
-    set_level(True)
-
 #--GET ENVIRONMENT SETTINGS--#
-use_memory = True if os.getenv("SWIMS_USE_MEMORY")=="True" else False
-use_sqlite = True if os.getenv("SWIMS_USE_SQLITE")=="True" else False
+
+database_mode = 0           # Default 0 : Use PostgreSQL
+
+if os.getenv("SWIMS_DATABASE_MODE") == "1":
+    database_mode = 1
+elif os.getenv("SWIMS_DATABASE_MODE") == "2":
+    database_mode = 2
+
+
 user_input = {
     "username" : os.getenv("SWIMS_USER") or "",
     "password" : os.getenv("SWIMS_AUTH") or ""
     }
 
 
-@log
 async def check_employees() -> list:
     """
     Checks if database records are empty
@@ -231,7 +270,6 @@ async def check_employees() -> list:
         return checks
        
         
-@log
 async def create_default(args: list):
     """Generates new default records based on its' parameters
     
@@ -241,15 +279,15 @@ async def create_default(args: list):
     
     if args[0]:
         
-        print("Initializing default permissions")
+        LOG.info("Initializing default permissions")
         async with get_session() as session:
             
             session.add_all(PERMISSIONS)
-            print("Successfully initialized default permissions")
+            LOG.info("Successfully initialized default permissions")
     
     if args[1]:
         
-        print("Initializing default role")
+        LOG.info("Initializing default role")
         async with get_session() as session:            
             
             superadmin = Role(
@@ -263,15 +301,16 @@ async def create_default(args: list):
             for permission in permissions:
                 session.add(RolePermission(role_id=superadmin.id, permission_code=permission.code))
             
-            print(f"Generated role {superadmin.name} with roles {superadmin.role_permission}")
+            
+            LOG.info(f"Generated role {superadmin.name}")
     
     if args[2]:
         
-        print("Initializing default employee")
+        LOG.info("Initializing default employee")
         async with get_session() as session:
 
             employee = Employee(
-                id = "ADMIN001",
+                id = "root",
                 role_id=1,
                 name = "root",
                 contact="092929931",
@@ -281,38 +320,54 @@ async def create_default(args: list):
             
             session.add(employee)
             
-            print(f"Generated employee account {employee.name} with default password admin123")
+            LOG.info(f"Generated employee account {employee.name} with default password admin123")
 
+    
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Lifespan Context Manager of the FastAPI server"""
     
-    launch_engine(CONFIG_URL, user_input["password"].encode('utf-8'), use_memory, use_sqlite)
+    launch_engine(CONFIG_URL, user_input["password"].encode('utf-8'), database_mode)
     
     async with get_engine().begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     await create_default(await check_employees())
     
     app.state.redis = await Redis(host="localhost", port=6379, decode_responses=True)
+    app.state.zeroconf_task = asyncio.create_task(register_swims_service())
     
     yield
     
     await get_engine().dispose()
     await app.state.redis.close()
     
+    zeroconf_task = getattr(app.state, "zeroconf_task", None)
+    if zeroconf_task:
+        zeroconf_task.cancel()
+        try:
+            await zeroconf_task
+        except asyncio.CancelledError:
+            LOG.warning("Failed to close ZeroConf gracefully")
+    
 app = FastAPI(lifespan=lifespan)
 """Main SWIMS Application"""
 
 @app.get("/")
 async def root():
+    """Root location of SWIMS Application, shows server health"""
     return {
         "status": "SWIMS Database is currently running",
-        "engine": str(get_engine()),
-        "session": str(get_session()),
-        "redis":str(app.state.redis)
+        "SQLAlchemy": {
+            "Engine" : str(get_engine()),
+            "Session": str(get_session())
+            },
+        "Redis":str(app.state.redis),
+        "ZeroConf":str(await get_swims_service())
     }
 
-from backend.api.routers import employee_router, auth_router
+from backend.api.routers import employee_router, auth_router, warehouse_router, system_router
+for router in [employee_router, warehouse_router]:
+    system_router.include_router(router)
 employee_router.include_router(auth_router)
-app.include_router(employee_router)
+app.include_router(system_router)
