@@ -9,14 +9,14 @@ from fastapi.security   import HTTPBearer, HTTPAuthorizationCredentials
 from redis.asyncio      import ConnectionPool, Redis
 from fastapi            import Depends, HTTPException
 
-from shared.log_handler import log
+from shared.log_handler import LOG
 
 SECRET_KEY = "SWIMS_DATABASE_298328_SECRET_KEY"
 ALGORITHM = "HS256"
 
 # Token Expiration Constants
-ACCESS_TOKEN_EXPIRE_MINUTES = 2
-REFRESH_TOKEN_EXPIRE_HOURS = 60*8 
+ACCESS_TOKEN_EXPIRE_MINUTES = 5       # Value in minutes
+REFRESH_TOKEN_EXPIRE_HOURS = 60*8     # 8 Hours for whole-day validity
 
 bearer_scheme = HTTPBearer()
 CONNECTION_POOL = ConnectionPool(host="localhost", port=6379, db=0, decode_responses=True)
@@ -37,7 +37,6 @@ class PermissionChecker:
     def __init__(self, permission : str) -> None:
         self.permission = permission
     
-    @log
     async def __call__(self, credentials : HTTPAuthorizationCredentials = Depends(bearer_scheme)) -> Dict:
         
         payload = await decode_token(credentials.credentials)
@@ -53,7 +52,7 @@ class PermissionChecker:
         permissions = json.loads(employee.get("perms") or '{"None":"None"}')
         
         if not self.permission in permissions.keys():
-            raise HTTPException(status_code=401, detail="Employee doesn't have required permission")
+            raise HTTPException(status_code=403, detail="Employee doesn't have required permission")
         
         return payload
 
