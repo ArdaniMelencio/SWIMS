@@ -53,7 +53,8 @@ class CLI:
             print("1. Employee Menu")
             print("4. Exit")
             selection = {
-                "1" : self.employee_menu
+                "1" : self.employee_menu,
+                "2" : self.warehouse_menu
             }
             
             selected = input("\nEnter selected: ")
@@ -134,9 +135,47 @@ class CLI:
                 
             elif selected == "5":
                 break
+    
+    def warehouse_menu(self):
         
-        print("employee menu")
+        def create_warehouse():
+            
+            
+            pass
         
+        def read_warehouse():
+            
+            result = self.session.get(
+                url = self.url + "/system/warehouse/read"
+            ).json()
+            
+            print(result)
+            input()
+        
+        
+        while True:
+            
+            self.clear()
+            print("====SWIMS CLIENT====")
+            print("----  Warehouse ----")
+            print("1. Create new warehouse")
+            print("2. View all warehouses")
+            print("3. Update employee data")
+            print("4. Delete employee")
+            print("5. Exit")
+            selection = {
+                "1" : create_warehouse,
+                "2" : read_warehouse
+            }
+            
+            selected = input("\nEnter selected: ")
+            if selected in selection.keys():
+                selection[selected]()
+                
+            elif selected == "5":
+                break
+        
+    
     def clear(self):
         if 'nt' in os.name:
             os.system("cls")
