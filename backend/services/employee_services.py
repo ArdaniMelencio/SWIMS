@@ -6,10 +6,10 @@ from sqlalchemy.orm                 import selectinload
 from sqlalchemy                     import select, update
 
 from backend.core.exceptions        import (
-    InvalidCredentialsException,
-    EmployeeNotFoundException, 
-    CreateEmployeeException, 
-    ActiveUserException, 
+    InvalidCredentials,
+    EmployeeNotFound, 
+    EmployeeCreateError, 
+    ActiveUserError, 
     DomainException
     )
 from backend.core.token             import store_session, create_token, new_jti
@@ -36,8 +36,8 @@ async def login_employee_service(user_input : Login, session : AsyncSession):
         
     Raises
     ------
-     - EmployeeNotFoundException(id)
-     - InvalidCredentialsException
+     - EmployeeNotFound(id)
+     - InvalidCredentials
     """    
     login = (await session.execute(
                 select(Employee)
@@ -50,9 +50,9 @@ async def login_employee_service(user_input : Login, session : AsyncSession):
     
     
     if not login:
-        raise EmployeeNotFoundException(user_input.id)
+        raise EmployeeNotFound(user_input.id)
     if not compare_password(login.pwd_hash, user_input.password):
-        raise InvalidCredentialsException
+        raise InvalidCredentials
     
     user_claims = {
         "emp_id": user_input.id, 
@@ -87,11 +87,11 @@ async def create_employee_service(employee : CreateEmployee, session : AsyncSess
         
     Raises
     ------
-     - CreateEmployeeException
+     - EmployeeCreateError
     """
     
     if await session.scalar(select(Employee).where(Employee.id == employee.employee_id)):
-        raise CreateEmployeeException
+        raise EmployeeCreateError
     
     try:
         session.add(Employee(
@@ -104,7 +104,7 @@ async def create_employee_service(employee : CreateEmployee, session : AsyncSess
             status="Active"
         ))
     except IntegrityError as e:
-        raise CreateEmployeeException from e
+        raise EmployeeCreateError from e
 
 
 async def read_employees_service(session : AsyncSession):
@@ -159,7 +159,7 @@ async def delete_employee_service(employee : FindEmployee, session : AsyncSessio
     -------
      - DomainException
          - If no header
-     - ActiveUserException
+     - ActiveUserError
          - If selected employee is current employee
     """
         
@@ -167,11 +167,11 @@ async def delete_employee_service(employee : FindEmployee, session : AsyncSessio
         raise DomainException
     
     if employee.id == user_info["emp_id"]:
-        raise ActiveUserException
+        raise ActiveUserError
     
     result = (await session.execute(select(Employee).where(Employee.id == employee.id))).scalar_one_or_none()
 
     if result == None:
-        raise EmployeeNotFoundException(employee.id)
+        raise EmployeeNotFound(employee.id)
     
     await session.delete(result)
