@@ -12,12 +12,12 @@ class RedisException(DomainException):
     
 ############################################################################
 
-class EmployeeNotFoundException(EmployeeException):
+class EmployeeNotFound(EmployeeException):
     def __init__(self, id : str):
         super().__init__(f"User '{id}' not found")
         self.username = id
         
-class InvalidCredentialsException(EmployeeException):
+class InvalidCredentials(EmployeeException):
     def __init__(self):
         super().__init__(f"Invalid Credentials!")
         
@@ -25,17 +25,21 @@ class EmployeeNoPermission(EmployeeException):
     def __init__(self):
         super().__init__(f"Employee doesn't have required permission")
         
-class CreateEmployeeException(EmployeeException):
+class EmployeeCreateError(EmployeeException):
     def __init__(self):
         super().__init__(f"Invalid Creation!")
     
-class ActiveUserException(EmployeeException):
+class ActiveUserError(EmployeeException):
     def __init__(self):
         super().__init__("Selected current user!")
       
 ############################################################################
         
-class CreateWarehouseException(WarehouseException):
+class WarehouseNotFound(WarehouseException):
+    def __init__(self):
+        super().__init__(f"Warehouse record does not exist")
+        
+class WarehouseCreateError(WarehouseException):
     def __init__(self):
         super().__init__(f"Warehouse record creation failed")
         
