@@ -34,3 +34,7 @@ class UpdateEmployee:
 class CreateWarehouse:
     address     : str | None = None
     contact     : str | None = None
+
+@dataclass
+class FindWarehouse:
+    id          : int
