@@ -15,14 +15,13 @@ from sqlalchemy.ext.asyncio                     import AsyncEngine, create_async
 from sqlalchemy.exc                             import OperationalError
 from psycopg                                    import sql
 
-from shared.log_handler                         import log
+from shared.log_handler                         import LOG, setup_logger
 
 
 # Global engine
 engine : Optional[AsyncEngine] = None
 
-@log
-def launch_engine(CONFIG_URL, password: bytes, use_memory: bool = False, use_sqlite: bool = False) -> None:
+def launch_engine(CONFIG_URL, password: bytes, database_mode : int = 0) -> None:
     """
     Launches the SQLAlchemy engine on the CONFIG_URL location, uses memory depending on sys.argv
     
@@ -33,20 +32,15 @@ def launch_engine(CONFIG_URL, password: bytes, use_memory: bool = False, use_sql
     """
     
     global engine
+    DB_URL : str = ""
     
-    # Run SQLite in Memory
-    if use_memory:
+    LOG.info(f"Waiting for engine startup.")
+    
+    if database_mode == 1: # Run in Memory
         DB_URL = "sqlite+aiosqlite:///:memory:"
-        engine = create_async_engine(DB_URL)
-        
-    # Run SQLite in Local Storage    
-    elif use_sqlite:
-        DB_URL = "sqlite+aiosqlite:///./test.db"
-        engine = create_async_engine(DB_URL)
-        
-    # Run PostgreSQL 
+    elif database_mode == 2: # Run in local SQLite
+        DB_URL = "sqlite+aiosqlite:///./SWIMS_sqlite.db"
     else:
-        
         with open(CONFIG_URL, 'r') as file: data = json.loads(file.read())
 
         key_derived_function = PBKDF2HMAC (
@@ -58,17 +52,29 @@ def launch_engine(CONFIG_URL, password: bytes, use_memory: bool = False, use_sql
             )
         fernet = Fernet(base64.urlsafe_b64encode(key_derived_function.derive(password)))
         DB_URL = f"postgresql+asyncpg://{data['username']}:{fernet.decrypt(data['db_pw']).decode('utf-8')}@localhost/swims"
-        
-        engine = create_async_engine(
+    
+    
+    if database_mode == 0:
+        async_engine = create_async_engine(
             DB_URL,
             pool_size=25,
             max_overflow=10,
             pool_pre_ping=True,
             future=True,
             )
-
+    else:
+        async_engine = create_async_engine(DB_URL)
+        
+    LOG.debug(f"Launching engine as [{async_engine.url}]")
     
-@log
+    engine = async_engine
+    
+    LOG.info("Engine startup complete.")
+        
+        
+        
+    
+
 def get_engine() -> AsyncEngine:
     """
     Getter function for SQLAlchemy Engine
@@ -78,11 +84,11 @@ def get_engine() -> AsyncEngine:
      - engine: Optional[Engine]"""
      
     if engine == None:
+        LOG.warning("Database engine is not initialized")
         raise RuntimeError("Database engine is not initialized. Call `launch_engine()` first.")
     return engine
 
 
-@log
 def create_database(user_input: dict, super_pass: str) -> None:
     """
     Creates a PostgreSQL user, database, and grants privileges.
@@ -135,7 +141,6 @@ def create_database(user_input: dict, super_pass: str) -> None:
     except OperationalError as e:
         raise RuntimeError(f"Failed to connect to PostgreSQL: {e}")
     
-@log
 def user_exists(user_input: dict, super_pass: str) -> bool:
     """
     Checks whether the user in `user_input["username"]` exists in the postgresql database
@@ -145,8 +150,14 @@ def user_exists(user_input: dict, super_pass: str) -> bool:
      - boolean from cur.fetchone()
     """
     
+    LOG.info(f"Looking for user {user_input['username']} in PostgreSQL server")
     conn = psycopg.connect(dbname="postgres", user="postgres", password=super_pass)
     with conn:
         with conn.cursor() as cur:
             cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (user_input["username"],))
-            return bool(cur.fetchone())
+            if cur.fetchone():
+                LOG.info("User exists... returning to default commands")
+                return True
+            else:
+                LOG.warning("User does not exist... executing database creation")
+                return False
