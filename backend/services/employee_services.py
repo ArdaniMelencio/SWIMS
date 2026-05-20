@@ -135,6 +135,7 @@ async def read_employees_service(session : AsyncSession):
         "name" : employee.name,
         "contact" : employee.contact,
         "email" : employee.email,
+        "last_login": employee.last_login,
         "role" : employee.role.name,
         "permissions" : [permission.permission for permission in employee.role.role_permission]} for employee in session_data]
             
