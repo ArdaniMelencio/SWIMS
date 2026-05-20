@@ -8,8 +8,8 @@ from fastapi import (
     Depends, 
     Header )
 
-from shared.schemas import CreateEmployee, FindEmployee, Logout, Login
-from shared.authentication import PERMISSION_ENUM
+from backend.services.warehouse_services import create_warehouse_service
+from shared.schemas import CreateEmployee, CreateWarehouse, FindEmployee, FindWarehouse, Logout, Login
 
 from backend.db.session_helper import get_session, as_session
 from backend.db.models import Permission
@@ -20,20 +20,30 @@ from backend.services.employee_services import (
     delete_employee_service, 
     login_employee_service, 
     read_employees_service  )
+from backend.services.warehouse_services import (
+    create_warehouse_service,
+    read_warehouse_service,
+    delete_warehouse_service
+)
 from backend.core.exceptions import ( 
-    ActiveUserException,
-    InvalidCredentialsException,
-    EmployeeNotFoundException, 
-    CreateEmployeeException, 
-    DomainException )
+    ActiveUserError,
+    EmployeeCreateError,
+    InvalidCredentials,
+    EmployeeNotFound, 
+    EmployeeCreateError, 
+    DomainException,
+    WarehouseCreateError )
     
-auth_router = APIRouter(prefix="/auth", tags=["employees:auth"])
+auth_router = APIRouter(prefix="/auth", tags=["system:employees:auth"])
 """Router for all employee authentication-related endpoints."""
 
-employee_router = APIRouter(prefix="/employees", tags=["employees"])
+employee_router = APIRouter(prefix="/employees", tags=["system:employees"])
 """Router for all employee-related endpoints."""
 
-service_router = APIRouter(prefix="/service", tags=["service"])
+warehouse_router = APIRouter(prefix="/warehouse", tags=["system:warehouse"])
+"""Router for all warehouse-related endpoints."""
+
+system_router = APIRouter(prefix="/system", tags=["system"])
 """Router for all service-related endpoints."""
 
 @auth_router.post("/login")
@@ -60,9 +70,9 @@ async def login_employee(payload : Login, db : AsyncSession = Depends(as_session
     try:
         value = await login_employee_service(payload, db)
         return value
-    except EmployeeNotFoundException:
+    except EmployeeNotFound:
         raise HTTPException(status_code=404, detail="Employee Not Found")
-    except InvalidCredentialsException:
+    except InvalidCredentials:
         raise HTTPException(status_code=401, detail="Invalid Credentials")
 
 @auth_router.get("/refresh")
@@ -76,7 +86,7 @@ async def logout_employee(logout : Logout, authorization = Header()):
 
 
 @employee_router.post("/create")
-async def create_employee(payload : CreateEmployee, db : AsyncSession = Depends(as_session), header = Depends(PermissionChecker(PERMISSION_ENUM.CREATE_EMPLOYEE))):
+async def create_employee(payload : CreateEmployee, db : AsyncSession = Depends(as_session), header = Depends(PermissionChecker("system.employee.create"))):
     """
     Endpoint for employee creation
     
@@ -98,14 +108,14 @@ async def create_employee(payload : CreateEmployee, db : AsyncSession = Depends(
     """
     try:
         await create_employee_service(payload, db)
-        return {"status":201, "details":"employee created successfully"}
-    except CreateEmployeeException:
+        return {"details":"employee created successfully"}
+    except EmployeeCreateError:
         raise HTTPException(status_code=405, detail="Attempt to create employee failed")
     except DomainException:
-        raise HTTPException(status_code=401, detail="Incorrect Entries")
+        raise HTTPException(status_code=406, detail="Incorrect Entries")
     
-@employee_router.get("/employees")
-async def read_employees(db : AsyncSession = Depends(as_session), authorization  = Depends(PermissionChecker(PERMISSION_ENUM.READ_EMPLOYEE))):
+@employee_router.get("/read")
+async def read_employees(db : AsyncSession = Depends(as_session), authorization  = Depends(PermissionChecker("system.employee.read"))):
     """
     Endpoint for reading employee list
         
@@ -125,7 +135,7 @@ async def read_employees(db : AsyncSession = Depends(as_session), authorization 
         raise HTTPException(status_code=500, detail="Something went wrong with the server")
 
 @employee_router.post("/delete")
-async def delete_employee(employee : FindEmployee, db : AsyncSession = Depends(as_session), authorization = Depends(PermissionChecker(PERMISSION_ENUM.DELETE_EMPLOYEE))):
+async def delete_employee(employee : FindEmployee, db : AsyncSession = Depends(as_session), authorization = Depends(PermissionChecker("system.employee.delete"))):
     """
     Endpoint for deleting employee
     
@@ -138,21 +148,55 @@ async def delete_employee(employee : FindEmployee, db : AsyncSession = Depends(a
     -------
      - HTTPException
          - 405 -- If selected employee is current employee
+         - 403 -- If selected employee does not exist
          - 401 -- Any exception
     """
     try:
         await delete_employee_service(employee, db, authorization)
         return f"Successfully Deleted {employee.id}"
-    except ActiveUserException:
+    except ActiveUserError:
         raise HTTPException(status_code=405, detail="Selected employee is current user")
+    except EmployeeNotFound:
+        raise HTTPException(status_code=403, detail="Selected employee does not exist")
     except Exception as e:
         raise HTTPException(status_code=401, detail=str(e))
     
-@service_router.get("/permissions") # Deprecated -- To be deleted soon
-async def read_permissions():
-    async with get_session() as session:
-        session.begin()
-        data = (await session.execute(select(Permission))).scalars().all()
+
+@warehouse_router.post("/create")
+async def create_warehouse(payload : CreateWarehouse, db : AsyncSession = Depends(as_session), authorization = Depends(PermissionChecker("system.warehouse.create"))):
+    
+    try:
+        await create_warehouse_service(payload, db)
+        return "Done"
+    except WarehouseCreateError:
+        raise HTTPException(status_code=405, detail="Warehouse creation failed")
         
-        perms = [{"code":perm.code, "description": perm.description, "resource": perm.resource, "timestamp":perm.created_at} for perm in data]
-        return perms
+@warehouse_router.get("/read")
+async def read_warehouse(db : AsyncSession = Depends(as_session), authorization  = Depends(PermissionChecker("system.warehouse.read"))):
+    """
+    Endpoint for reading warehouse list
+        
+    Returns
+    -------
+     - List 
+         - returns array of Warehouse dicts
+        
+    Raises
+    ------
+     - HTTPException
+         - 500 -- An internal server error occurs
+    """    
+    try:
+        return await read_warehouse_service(db)
+    except Exception:
+        raise HTTPException(status_code=500, detail="Something went wrong with the server")
+        
+@warehouse_router.post("/delete")
+async def delete_warehouse(payload : FindWarehouse, db : AsyncSession = Depends(as_session), authorization = Depends(PermissionChecker("system.warehouse.create"))):
+    
+    try:
+        await delete_warehouse_service(payload, db)
+        return "Done"
+    except WarehouseCreateError:
+        raise HTTPException(status_code=405, detail="Warehouse creation failed")
+        
