@@ -1,29 +1,37 @@
+GLOBAL_STYLE = """
+QWidget {
+    background-color: #121212;
+    color: #F0F0F0;
+}
+"""
+
 LOGIN_STYLE = """
+
+QLabel#mainLabel{
+    font-weight: 900;
+    font-family: Montserrat;
+}
+
 QWidget {
     background-color: #121212;
     color: #ffffff;
 }
 
-QLabel {
-    font-weight: 800;
-    font-size: 16px;
-    font-family: "Consolas";
-    letter-spacing: 1px;
-    color: #ffffff;
-    margin-bottom: 2px;
-}
-
 QLineEdit {
     padding: 10px;
+    padding-left: 2px;
     font-size: 14px;
     border: 1px solid #2a2a2a;
+    border-left: 3px solid #FFD8A1;
     background-color: #1e1e1e;
     color: #ffffff;
+    border-radius: 5px;
 }
 
 QLineEdit:focus {
     border: 1px solid #ffbd59;
     background-color: #252525;
+    border-left: 3px solid #fda528;
 }
 
 QLineEdit::placeholder {
@@ -33,18 +41,22 @@ QLineEdit::placeholder {
 QLineEdit:hover {
     background-color: #202020;
     border: 1px solid #ffbd59;
+    border-left: 3px solid #fda528;
 }
 
 QPushButton {
-    background-color: #2a2a2a;
+    background-color: #fda528;
     color: white;
     border: none;
     padding: 10px;
     border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: Verdana;
 }
 
 QPushButton:hover {
-    background-color: #3a3a3a;
+    background-color: #FFB64F;
 }
 
 QPushButton:pressed {
@@ -53,24 +65,31 @@ QPushButton:pressed {
 """
 
 SIDEBAR_STYLE = """
-QWidget {
-    background-color: #1a1a1a;
+QWidget#sidebar {
+    background-color: #222222;
 }
 
-QPushButton {
+QWidget#sidebar QPushButton {
     background-color: transparent;
     color: white;
-    padding: 10px;
+    padding: 12px;
     text-align: left;
     border: none;
     font-size: 14px;
 }
 
-QPushButton:hover {
+QWidget#sidebar QPushButton:hover {
     background-color: #2a2a2a;
 }
 
-QPushButton:pressed {
+QWidget#sidebar QPushButton:pressed {
     background-color: #111111;
+}
+
+QLabel#swimsLabel {
+    font-weight: 900;
+    font-size: 18px;
+    color: #D4D4D4;
+    background-color: transparent;
 }
 """
