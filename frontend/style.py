@@ -10,6 +10,8 @@ LOGIN_STYLE = """
 QLabel#mainLabel{
     font-weight: 900;
     font-family: Montserrat;
+    font-size: 32px;
+    color: #E3E3E3;
 }
 
 QWidget {
@@ -46,7 +48,7 @@ QLineEdit:hover {
 
 QPushButton {
     background-color: #fda528;
-    color: white;
+    color: #E3E3E3;
     border: none;
     padding: 10px;
     border-radius: 6px;

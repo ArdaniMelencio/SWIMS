@@ -23,34 +23,23 @@ class LoginWindow(QWidget):
         self.pw_group = QVBoxLayout()
 
         self.setup_ui()
-        self.setup_layout()
         self.connect_signals()
         self.setLayout(self.layout)
-        self.main_label.setStyleSheet("font-size: 32px; font-weight: 800;") # TODO: merge this with style.py (need to setObjectname) 
         self.setStyleSheet(LOGIN_STYLE)
         self.placeholder()
     
     def setup_ui(self):
+        self.setup_labels()
+        self.setup_inputs()
+        self.setup_buttons()
+        self.setup_actions()
+        self.setup_layout()
+        
+    def setup_labels(self):
         self.main_label = QLabel()
         self.main_label.setObjectName('mainLabel')
-        
         self.main_label.setText('<span style="letter-spacing: 4px;">SWIMS</span>')
         self.main_label.setAlignment(QtCore.Qt.AlignCenter)
-
-        self.empid_input = QLineEdit()
-        self.empid_input.setObjectName("empidInput")
-        self.emp_icon = QIcon("frontend/assets/emp_icon.svg")
-        self.empid_input.addAction(self.emp_icon, QLineEdit.LeadingPosition)
-
-        self.pw_input = QLineEdit()
-        self.pw_input.setEchoMode(QLineEdit.Password)
-
-        self.pw_icon = QIcon("frontend/assets/pw_icon.svg")
-        self.visible_action = QAction(QIcon("frontend/assets/eye_off.svg"), "", self)
-        self.visible_action.setCheckable(True)
-        self.visible_action.toggled.connect(self.toggle_password)
-        self.pw_input.addAction(self.visible_action, QLineEdit.TrailingPosition)
-        self.pw_input.addAction(self.pw_icon, QLineEdit.LeadingPosition)
 
         self.error_label = QLabel("")
         self.error_label.setStyleSheet("color: red; font-size: 12px;")
@@ -59,7 +48,25 @@ class LoginWindow(QWidget):
         self.forgot_label = QLabel('Forgot Password? TENTATIVE')
         self.forgot_label.setOpenExternalLinks(True)
 
+    def setup_inputs(self):
+        self.empid_input = QLineEdit()
+        self.empid_input.setObjectName("empidInput")
+        self.emp_icon = QIcon("frontend/assets/emp_icon.svg")
+        self.empid_input.addAction(self.emp_icon, QLineEdit.LeadingPosition)
+
+        self.pw_input = QLineEdit()
+        self.pw_input.setEchoMode(QLineEdit.Password)
+        self.pw_icon = QIcon("frontend/assets/pw_icon.svg")
+        self.pw_input.addAction(self.pw_icon, QLineEdit.LeadingPosition)
+
+    def setup_buttons(self):
         self.login_button = QPushButton("Sign In")
+    
+    def setup_actions(self):
+        self.visible_action = QAction(QIcon("frontend/assets/eye_off.svg"), "", self)
+        self.visible_action.setCheckable(True)
+        self.visible_action.toggled.connect(self.toggle_password)
+        self.pw_input.addAction(self.visible_action, QLineEdit.TrailingPosition)
 
     def setup_layout(self):
         self.layout.setSpacing(10)
