@@ -1,49 +1,40 @@
 from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QHBoxLayout,
-    QVBoxLayout, QPushButton, QLabel, QFrame
+    QWidget, QVBoxLayout, QPushButton, 
+    QLabel, QFrame
 )
-from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
+from PySide6.QtCore import Signal, Qt
 from frontend.style import GLOBAL_STYLE, SIDEBAR_STYLE
-import sys
 
-class MainWindow(QMainWindow):
+class Sidebar(QWidget):
+
+    page_requested = Signal(str)
+
     def __init__(self):
         super().__init__()
+        self.setObjectName("sidebar")
+        self.setFixedWidth(200)
 
-        self.setWindowTitle("SWIMS - Zenith™")
-        self.resize(1280, 720)
-        self.setWindowIcon(QIcon("frontend/assets/TEMP_ICON.ico")) # TODO: replace with SWIMS LOGO
-
-        central = QWidget()
-        self.setCentralWidget(central)
-
-        main_layout = QHBoxLayout(central)
-        main_layout.setContentsMargins(0, 0, 0, 0)
-
-        self.active_menu = None
-
-        # ---------------- SIDEBAR ----------------
         self.setStyleSheet(GLOBAL_STYLE + SIDEBAR_STYLE)
-        sidebar_widget = QWidget()
-        sidebar_widget.setObjectName("sidebar")
 
-        sidebar = QVBoxLayout(sidebar_widget)
-        sidebar.setContentsMargins(0, 0, 0, 0)
-        sidebar.setSpacing(0)
+        self.layout = QVBoxLayout(self)
+        self.layout.setContentsMargins(0, 0, 0, 0)
+        self.layout.setSpacing(0)
+
         self.arrow_down = QIcon("frontend/assets/dropdown.svg")
         self.arrow_up = QIcon("frontend/assets/dropup.svg")
 
+        # ---------------- TITLE ----------------
         self.swims_label = QLabel("SWIMS")
         self.swims_label.setObjectName("swims_label")
-        sidebar.addWidget(self.swims_label)
+        self.swims_label.setAlignment(Qt.AlignCenter)
+        self.layout.addWidget(self.swims_label)
 
-        # - - - - DASHBOARD - - - -
+        # ---------------- DASHBOARD ----------------
         self.dashboard_btn = QPushButton("Dashboard")
         self.dashboard_btn.setIcon(self.arrow_down)
-        sidebar.addWidget(self.dashboard_btn)
+        self.layout.addWidget(self.dashboard_btn)
 
-        # SUB-DASHBOARD
         self.sub_db_menu = QFrame()
         self.sub_db_layout = QVBoxLayout(self.sub_db_menu)
 
@@ -51,19 +42,21 @@ class MainWindow(QMainWindow):
         self.rts_btn = QPushButton("  —  RTS")
 
         self.sub_db_layout.addWidget(self.inventory_btn)
+        self.inventory_btn.clicked.connect(lambda: self.navigate("inventory"))
+
         self.sub_db_layout.addWidget(self.rts_btn)
+        self.rts_btn.clicked.connect(lambda: self.navigate("rts"))
 
-        sidebar.addWidget(self.sub_db_menu)
-
+        self.layout.addWidget(self.sub_db_menu)
         self.sub_db_menu.setVisible(False)
+
         self.dashboard_btn.clicked.connect(lambda: self.toggle_menu("db"))
 
-        # - - - - INVENTORY OPERATION - - - -
+        # ---------------- INVENTORY OPERATION ----------------
         self.invOperation_btn = QPushButton("Inventory Operation")
         self.invOperation_btn.setIcon(self.arrow_down)
-        sidebar.addWidget(self.invOperation_btn)
+        self.layout.addWidget(self.invOperation_btn)
 
-        # SUB-INVENTORY OPERATION
         self.sub_io_menu = QFrame()
         self.sub_io_layout = QVBoxLayout(self.sub_io_menu)
 
@@ -72,20 +65,22 @@ class MainWindow(QMainWindow):
         self.sPull_btn = QPushButton("  —  Stock Pull")
 
         self.sub_io_layout.addWidget(self.sIn_btn)
+        self.sIn_btn.clicked.connect(lambda: self.navigate("stock_in"))
         self.sub_io_layout.addWidget(self.sOut_btn)
+        self.sOut_btn.clicked.connect(lambda: self.navigate("stock_out"))
         self.sub_io_layout.addWidget(self.sPull_btn)
+        self.sPull_btn.clicked.connect(lambda: self.navigate("stock_pull"))
 
-        sidebar.addWidget(self.sub_io_menu)
-
+        self.layout.addWidget(self.sub_io_menu)
         self.sub_io_menu.setVisible(False)
+
         self.invOperation_btn.clicked.connect(lambda: self.toggle_menu("io"))
 
-        # - - - - INVENTORY MANAGEMENT - - - -
+        # ---------------- INVENTORY MANAGEMENT ----------------
         self.invManagement_btn = QPushButton("Inventory Management")
         self.invManagement_btn.setIcon(self.arrow_down)
-        sidebar.addWidget(self.invManagement_btn)
+        self.layout.addWidget(self.invManagement_btn)
 
-        # SUB-INVENTORY MANAGEMENT
         self.sub_im_menu = QFrame()
         self.sub_im_layout = QVBoxLayout(self.sub_im_menu)
 
@@ -94,20 +89,22 @@ class MainWindow(QMainWindow):
         self.inventory_report_btn = QPushButton("  —  Inventory Report")
 
         self.sub_im_layout.addWidget(self.stock_movement_btn)
+        self.stock_movement_btn.clicked.connect(lambda: self.navigate("stock_movement"))
         self.sub_im_layout.addWidget(self.product_inventory_btn)
+        self.product_inventory_btn.clicked.connect(lambda: self.navigate("product_inventory"))
         self.sub_im_layout.addWidget(self.inventory_report_btn)
+        self.inventory_report_btn.clicked.connect(lambda: self.navigate("inventory_report"))
 
-        sidebar.addWidget(self.sub_im_menu)
-
+        self.layout.addWidget(self.sub_im_menu)
         self.sub_im_menu.setVisible(False)
+
         self.invManagement_btn.clicked.connect(lambda: self.toggle_menu("im"))
 
-        # - - - - INVENTORY MANAGEMENT - - - -
+        # - - - - - RTS MANAGEMENT - - - - -
         self.rtsManagement_btn = QPushButton("RTS Management")
         self.rtsManagement_btn.setIcon(self.arrow_down)
-        sidebar.addWidget(self.rtsManagement_btn)
+        self.layout.addWidget(self.rtsManagement_btn)
 
-        # SUB-INVENTORY MANAGEMENT
         self.sub_rtsM_menu = QFrame()
         self.sub_rtsM_layout = QVBoxLayout(self.sub_rtsM_menu)
 
@@ -116,24 +113,22 @@ class MainWindow(QMainWindow):
         self.rts_report_btn = QPushButton("  —  RTS Report")
 
         self.sub_rtsM_layout.addWidget(self.rts_record_btn)
+        self.rts_record_btn.clicked.connect(lambda: self.navigate("rts_record"))
+
         self.sub_rtsM_layout.addWidget(self.rts_status_btn)
+        self.rts_status_btn.clicked.connect(lambda: self.navigate("rts_status"))
+
         self.sub_rtsM_layout.addWidget(self.rts_report_btn)
+        self.rts_report_btn.clicked.connect(lambda: self.navigate("rts_report"))
 
-        sidebar.addWidget(self.sub_rtsM_menu)
-
+        self.layout.addWidget(self.sub_rtsM_menu)
         self.sub_rtsM_menu.setVisible(False)
+
         self.rtsManagement_btn.clicked.connect(lambda: self.toggle_menu("rts"))
 
-        sidebar.addStretch()
+        self.layout.addStretch()
 
-        sidebar_widget.setFixedWidth(200)
-
-        # ---------------- CONTENT ----------------
-        self.content = QLabel("Welcome to Dashboard")
-        self.content.setAlignment(Qt.AlignCenter)
-
-        main_layout.addWidget(sidebar_widget)
-        main_layout.addWidget(self.content)  
+        self.active_menu = None
 
     def close_menu(self):
         self.sub_db_menu.setVisible(False)
@@ -166,8 +161,5 @@ class MainWindow(QMainWindow):
             mapping[menu][1].setIcon(self.arrow_up)
             self.active_menu = menu
 
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    window = MainWindow()
-    window.show()
-    sys.exit(app.exec())
+    def navigate(self, page):
+        self.page_requested.emit(page)

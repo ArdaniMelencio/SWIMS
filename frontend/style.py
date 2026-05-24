@@ -68,7 +68,19 @@ QPushButton:pressed {
 
 SIDEBAR_STYLE = """
 QWidget#sidebar {
-    background-color: #222222;
+    background-color: #121212;
+}
+
+QWidget#sidebar * {
+    background-color: transparent;
+}
+
+QWidget#sidebar QLabel {
+    background-color: transparent;
+}
+
+QWidget#sidebar QFrame {
+    background-color: transparent;
 }
 
 QWidget#sidebar QPushButton {
@@ -84,11 +96,7 @@ QWidget#sidebar QPushButton:hover {
     background-color: #2a2a2a;
 }
 
-QWidget#sidebar QPushButton:pressed {
-    background-color: #111111;
-}
-
-QLabel#swimsLabel {
+QLabel#swims_label {
     font-weight: 900;
     font-size: 18px;
     color: #D4D4D4;
