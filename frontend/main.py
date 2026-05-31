@@ -15,6 +15,7 @@ from frontend.pages.inventory_management.stock_movement import StockMovementPage
 from frontend.pages.rts_management.rts_record import RTSRecordPage
 from frontend.pages.rts_management.rts_report import RTSReportPage
 from frontend.pages.rts_management.rts_status import RTSStatusPage
+from frontend.style import MAIN_STYLE
 
 import sys
 
@@ -25,6 +26,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("SWIMS - Zenith™")
         self.resize(1280, 720)
         self.setWindowIcon(QIcon("frontend/assets/TEMP_ICON.ico")) # TODO: replace with SWIMS LOGO
+        self.setStyleSheet(MAIN_STYLE)
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -36,6 +38,7 @@ class MainWindow(QMainWindow):
 
         self.sidebar = Sidebar()
         self.pages = QStackedWidget()
+        self.pages.setObjectName("mainPages")
 
         self.main_layout.addWidget(self.sidebar, 0)
         self.main_layout.addWidget(self.pages, 1)

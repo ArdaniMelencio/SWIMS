@@ -5,6 +5,16 @@ QWidget {
 }
 """
 
+MAIN_STYLE = """
+QStackedWidget#mainPages {
+    background-color: #2B2B2B;
+}
+
+QStackedWidget#mainPages > QWidget {
+    background-color: #2b2b2b;
+}
+"""
+
 LOGIN_STYLE = """
 
 QLabel#mainLabel{
