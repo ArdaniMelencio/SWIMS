@@ -3,21 +3,13 @@ from PySide6.QtWidgets import (
     QHBoxLayout, QVBoxLayout, QStackedWidget
 )
 from PySide6.QtGui import QIcon
-from frontend.components.sidebar import Sidebar
-from frontend.components.topbar import Topbar 
-from frontend.windows.login import LoginWindow
-from frontend.utilities.style_loader import load_style
-from frontend.pages.dashboard.inventory_dashboard import InventoryPage
-from frontend.pages.dashboard.rts_dashboard import RtsPage
-from frontend.pages.inventory_operations.stock_in import StockInPage
-from frontend.pages.inventory_operations.stock_out import StockOutPage
-from frontend.pages.inventory_operations.stock_pull import StockPullPage
-from frontend.pages.inventory_management.inventory_report import InventoryReportPage
-from frontend.pages.inventory_management.product_inventory import ProductInventoryPage
-from frontend.pages.inventory_management.stock_movement import StockMovementPage
-from frontend.pages.rts_management.rts_record import RTSRecordPage
-from frontend.pages.rts_management.rts_report import RTSReportPage
-from frontend.pages.rts_management.rts_status import RTSStatusPage
+from frontend.components import Sidebar, Topbar
+from frontend.windows import LoginWindow
+from frontend.utilities import load_style
+from frontend.pages.dashboard import InventoryPage, RtsPage
+from frontend.pages.inventory_operations import StockInPage, StockOutPage, StockPullPage
+from frontend.pages.inventory_management import InventoryReportPage, ProductInventoryPage, StockMovementPage
+from frontend.pages.rts_management import RTSRecordPage, RTSReportPage, RTSStatusPage
 
 import sys
 
