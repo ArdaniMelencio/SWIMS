@@ -4,7 +4,6 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QIcon
 from PySide6.QtCore import Signal, Qt
-from frontend.style import SIDEBAR_STYLE
 
 class Sidebar(QWidget):
 
@@ -14,8 +13,6 @@ class Sidebar(QWidget):
         super().__init__()
         self.setObjectName("sidebar")
         self.setFixedWidth(200)
-
-        self.setStyleSheet(SIDEBAR_STYLE)
 
         self.layout = QVBoxLayout(self)
         self.layout.setContentsMargins(0, 0, 0, 0)

@@ -1,13 +1,10 @@
-import sys
-from frontend.main import MainWindow
 from PySide6.QtGui import QIcon, QAction
 from PySide6 import QtCore
 from PySide6.QtWidgets import (
-    QApplication, QWidget, QVBoxLayout, QLabel, 
+    QWidget, QVBoxLayout, QLabel, 
     QLineEdit, QPushButton
 )
 from PySide6.QtCore import QTimer
-from frontend.style import LOGIN_STYLE
 
 class LoginWindow(QWidget):
     def __init__(self, on_login_success):
@@ -25,7 +22,6 @@ class LoginWindow(QWidget):
         self.setup_ui()
         self.connect_signals()
         self.setLayout(self.layout)
-        self.setStyleSheet(LOGIN_STYLE)
         self.placeholder()
     
     def setup_ui(self):
@@ -145,16 +141,3 @@ class LoginWindow(QWidget):
         self.error_label.setText("")
         self.empid_input.setStyleSheet("")
         self.pw_input.setStyleSheet("")   
-
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    
-    def open_main():
-        global main_win
-        main_win = MainWindow()
-        main_win.show()
-
-    window = LoginWindow(open_main)
-    window.show()
-
-    sys.exit(app.exec())
