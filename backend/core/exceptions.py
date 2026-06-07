@@ -1,5 +1,11 @@
+from typing import Any
+
+
 class DomainException(Exception):
     """Base for domain-specific errors"""
+
+class RecordException(DomainException):
+    """Base for Record errors"""
 
 class EmployeeException(DomainException):
     """Base for Employee-specific errors"""
@@ -11,11 +17,37 @@ class RedisException(DomainException):
     """Base for Redis-specific errors"""
     
 ############################################################################
+    
+class IncorrectToken(DomainException):
+    def __init__(self):
+        super().__init__(f"Token type incorrect")
 
-class EmployeeNotFound(EmployeeException):
-    def __init__(self, id : str):
-        super().__init__(f"User '{id}' not found")
-        self.username = id
+class RecordNotFound(RecordException):
+    def __init__(self, model_type : Any, id : Any):
+        super().__init__(f"{model_type}: Record '{id}' not found")
+        self.username = id # <---- CHANGE, STOLEN FROM EMPLOYEENOTFOUND ERROR
+
+class NoRecords(RecordException):
+    def __init__(self):
+        super().__init__(f"No entries in table")
+        
+class RecordCreateError(RecordException):
+    def __init__(self):
+        super().__init__(f"Invalid Creation")
+        
+class RecordUpdateError(RecordException):
+    def __init__(self):
+        super().__init__(f"Could not update record")
+
+class RecordDeleteError(RecordException):
+    def __init__(self, id : Any):
+        super().__init__(f"Could not delete record '{id}'")
+
+class RecordExists(RecordException):
+    def __init__(self, model_type : Any, id : Any):
+        super().__init__(f"Record of {model_type} with id '{id}' already exists")
+
+############################################################################
         
 class InvalidCredentials(EmployeeException):
     def __init__(self):
@@ -24,10 +56,6 @@ class InvalidCredentials(EmployeeException):
 class EmployeeNoPermission(EmployeeException):
     def __init__(self):
         super().__init__(f"Employee doesn't have required permission")
-        
-class EmployeeCreateError(EmployeeException):
-    def __init__(self):
-        super().__init__(f"Invalid Creation!")
     
 class ActiveUserError(EmployeeException):
     def __init__(self):

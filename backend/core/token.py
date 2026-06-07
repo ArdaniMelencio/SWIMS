@@ -16,7 +16,8 @@ ALGORITHM = "HS256"
 
 # Token Expiration Constants
 ACCESS_TOKEN_EXPIRE_MINUTES = 5       # Value in minutes
-REFRESH_TOKEN_EXPIRE_HOURS = 60*8     # 8 Hours for whole-day validity
+REFRESH_TOKEN_EXPIRE_HOURS  = 60*8     # 8 Hours for whole-day validity
+REDIS_BUFFER                = 3
 
 bearer_scheme = HTTPBearer()
 CONNECTION_POOL = ConnectionPool(host="localhost", port=6379, db=0, decode_responses=True)
@@ -91,9 +92,8 @@ async def new_jti() -> str:
     """Produces a unique UUID4 and returns as string"""
     return str(uuid4())
 
-# Add redis jti (Remove etc)
 
-async def store_session(jti : str, emp_id : str, permissions : dict):
+async def store_session(payload : dict, permissions : dict):
     """Stores header details into redis via jti
     
     Parameters
@@ -102,6 +102,19 @@ async def store_session(jti : str, emp_id : str, permissions : dict):
      - emp_id : str -- session employee id
      - permissions : dict -- all available permissions
     """
+    jti = payload["jti"]
+    emp_id = payload["emp_id"]
+    
     async with Redis(connection_pool=CONNECTION_POOL) as r:
         await r.hset(f"employee:{jti}", mapping={"emp_id":emp_id,"perms":json.dumps(permissions)})  # type: ignore[misc] Ignores bug thinking hset is not async
-        await r.expire(f"employee:{jti}",  int((datetime.now() + timedelta(minutes= ACCESS_TOKEN_EXPIRE_MINUTES)).timestamp() - int(datetime.now(tz=timezone.utc).timestamp()) + 5))
+        await refresh_session(jti)
+
+async def drop_session(jti : str):
+    
+    async with Redis(connection_pool=CONNECTION_POOL) as r:
+        await r.delete(f"employee:{jti}")
+        
+async def refresh_session(jti : str):
+    
+    async with Redis(connection_pool=CONNECTION_POOL) as r:
+        await r.expire(f"employee:{jti}",  int((datetime.now() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES+REDIS_BUFFER)).timestamp() - int(datetime.now(tz=timezone.utc).timestamp())))
