@@ -3,7 +3,7 @@ from cryptography.hazmat.primitives             import hashes
 from cryptography.hazmat.backends               import default_backend
 from backend.core.hashing                       import compare_password
 from cryptography.fernet                        import Fernet
-from backend.services.zeroconf_service import get_swims_service, register_swims_service
+from backend.api.services.zeroconf_service import get_swims_service, register_swims_service
 from shared.log_handler                         import LOG_CONFIG, log, LOG
 from contextlib                                 import asynccontextmanager
 from sqlalchemy                                 import select
@@ -198,12 +198,11 @@ Server client for SWIMS. Runs using a postgresql+(psycopg & asyncpg) database se
     if os.getenv("SWIMS_SERVER_IP") == "0.0.0.0":
         LOG.critical("SERVER IS HOSTED ON [0.0.0.0] - NOT RECOMMENDED FOR PRODUCTION DEPLOYMENT")
     
-    from backend.db.engine import user_exists, create_database
+    from backend.db.engine import init_db
     
     if os.getenv("SWIMS_INIT_DB"):
         super_pass = getpass("Enter Postgres Password [empty if none]: ")
-        if not user_exists(user_input, super_pass):
-            create_database(user_input, super_pass)
+        init_db(user_input, super_pass)
 
     import uvicorn
 
@@ -366,7 +365,7 @@ async def root():
         "ZeroConf":str(await get_swims_service())
     }
 
-from backend.api.routers import employee_router, auth_router, warehouse_router, system_router
+from backend.api.routers import auth_router, employee_router, warehouse_router, system_router
 for router in [employee_router, warehouse_router]:
     system_router.include_router(router)
 employee_router.include_router(auth_router)
