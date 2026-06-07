@@ -5,6 +5,8 @@ import os
 from getpass import getpass
 
 from shared.schemas import Login
+from shared.schemas.employee_schema import UpdateEmployee
+from shared.schemas.warehouse_schema import CreateWarehouse
 from zeroconf.asyncio import AsyncZeroconf # type: ignore[misc]
 
 class CLI:
@@ -28,7 +30,7 @@ class CLI:
         
         login = Login(
             id = input("Enter Employee ID: "),
-            password = getpass("Enter Employee Password: ")
+            pwd_hash = getpass("Enter Employee Password: ")
         )
         
         result = self.session.post(
@@ -51,10 +53,13 @@ class CLI:
             print("====SWIMS CLIENT====")
             print("----    Menu    ----")
             print("1. Employee Menu")
+            print("2. Warehouse Menu")
             print("4. Exit")
+            print("5. Refresh Token")
             selection = {
                 "1" : self.employee_menu,
-                "2" : self.warehouse_menu
+                "2" : self.warehouse_menu,
+                "5" : self.refresh_token_function
             }
             
             selected = input("\nEnter selected: ")
@@ -62,8 +67,25 @@ class CLI:
                 selection[selected]()
                 
             elif selected == "4":
+                result = self.session.get(
+                    url = self.url + "/system/employees/auth/logout"
+                ).json()
+                
+                print(result)
                 break
         
+    def refresh_token_function(self):
+        
+        result = self.session.post(
+            url = self.url + "/system/employees/auth/refresh",
+            json = {
+                "refresh_token" : self.refresh_token 
+            }
+        ).json()
+        
+        self.session.headers.update({"Authorization": f"bearer {result}"})
+
+        input(result)
     
     def employee_menu(self):
         
@@ -79,10 +101,10 @@ class CLI:
             result = self.session.post(
                 url = self.url + "/system/employees/create",
                 json= {
-                    "employee_id" : employee_id,
+                    "id" : employee_id,
                     "role_id" : role_id,
                     "name" : name,
-                    "password" : password,
+                    "pwd_hash" : password,
                     "email" : email,
                     "contact" : contact
                     }
@@ -94,10 +116,32 @@ class CLI:
             
             result = self.session.get(
                 url = self.url + "/system/employees/read",
-                ).json()
+            )
+            if result.status_code == 500:
+                print(result.json())
+                input()
+                return
             
+            result = result.json()
             print()
             _ = [print(f"{employee["id"]}: {employee["name"]} -- {employee["last_login"]}") for employee in result]
+            input()
+        
+        def update_employee():
+            
+            request = UpdateEmployee(
+                id = input("Enter ID: "),
+                name = input("Name: "),
+                contact = input("Contact"),
+                email= input("Email: ")
+            )
+            print(request.model_dump_json())
+            result = self.session.post(
+                url = self.url + "/system/employees/update",
+                json = request.model_dump()
+            ).json()
+            
+            print(result)
             input()
         
         def delete_employee():
@@ -126,6 +170,7 @@ class CLI:
             selection = {
                 "1" : create_employee,
                 "2" : read_employee,
+                "3" : update_employee,
                 "4" : delete_employee
             }
             
@@ -140,8 +185,18 @@ class CLI:
         
         def create_warehouse():
             
+            request = CreateWarehouse(
+                address=input("Enter Address: "),
+                contact=input("Enter Contact: ")
+            )
+            print(request.model_dump())
+            input()
+            result = self.session.post(
+                url = self.url + "/system/warehouse/create",
+                json = request.model_dump()
+            ).json()
             
-            pass
+            input(result)
         
         def read_warehouse():
             
@@ -149,10 +204,37 @@ class CLI:
                 url = self.url + "/system/warehouse/read"
             ).json()
             
-            print(result)
-            input()
+            input(result)
         
+        def update_warehouse():
+            
+            id      = int(input("Enter id: "))
+            address = input("Enter new address: ") 
+            contact = input("Enter new contact: ")
+            result = self.session.post(
+                url = self.url + "/system/warehouse/update",
+                json = {
+                    "id"      : id,
+                    "address" : address if address != "" else None,
+                    "contact" : contact if contact != "" else None
+                }
+            ).json()
+            
+            input(result)
         
+        def delete_warehouse():
+            
+            id  = int(input("Enter id: "))
+            
+            result = self.session.post(
+                url = self.url + "/system/warehouse/delete",
+                json = {
+                    "id" : id
+                }
+            ).json()
+            
+            input(result)
+
         while True:
             
             self.clear()
@@ -160,12 +242,14 @@ class CLI:
             print("----  Warehouse ----")
             print("1. Create new warehouse")
             print("2. View all warehouses")
-            print("3. Update employee data")
-            print("4. Delete employee")
+            print("3. Update warehouse data")
+            print("4. Delete warehouse")
             print("5. Exit")
             selection = {
                 "1" : create_warehouse,
-                "2" : read_warehouse
+                "2" : read_warehouse,
+                "3" : update_warehouse,
+                "4" : delete_warehouse
             }
             
             selected = input("\nEnter selected: ")
