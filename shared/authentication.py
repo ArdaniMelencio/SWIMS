@@ -19,7 +19,7 @@ def requires(permission):
 SCHEMES = {
     "system" : {
         "category" : "system",
-        "resource" : ["employee", "platform", "warehouse", "supplier", "role"]
+        "resource" : ["employee", "platform", "warehouse", "supplier", "role", "recovery"]
         },
     "inventory" : {
         "category" : "inventory",
@@ -35,6 +35,7 @@ ACTIONS = {
     "warehouse": CRUD,
     "supplier" : CRUD,
     "role"     : CRUD,
+    "recovery" : ["generate"],
     "product"  : CRUD,
     "stocks"   : CRUD,
     "transaction": ["in", "pull", "out"],  
