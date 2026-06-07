@@ -10,7 +10,7 @@ from datetime       import datetime
 from uuid           import uuid4
 
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm                 import declarative_base, relationship, Mapped, mapped_column
+from sqlalchemy.orm                 import declarative_base, relationship, Mapped, mapped_column, synonym
 from sqlalchemy                     import JSON, Integer, String, Float, DateTime, ForeignKey, func
 
 ### MIXIN ###
@@ -29,13 +29,15 @@ class TimestampMixin:
         DateTime,
         default=func.now(),
         server_onupdate=func.now(),
-        nullable=True
+        nullable=True,
+        index=True
         )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=func.now(),
         onupdate=func.now(),
-        nullable=True
+        nullable=True,
+        index=True
         )
     
 @dataclass
@@ -51,7 +53,7 @@ class StatusMixin:
 ### INVENTORY SYSTEM ###
 
 @dataclass
-class Supplier(StatusMixin, TimestampMixin, Base):
+class Supplier(TimestampMixin, Base, StatusMixin):
     """
     Represents the supplier of manufactured products.
     
@@ -67,7 +69,7 @@ class Supplier(StatusMixin, TimestampMixin, Base):
 
 
 @dataclass
-class Product(StatusMixin, TimestampMixin, Base):
+class Product(TimestampMixin, Base, StatusMixin):
     """
     Represents a product that exists in the inventory.
     
@@ -83,6 +85,8 @@ class Product(StatusMixin, TimestampMixin, Base):
     name                : Mapped[str] = mapped_column(String, nullable=False)
     description         : Mapped[str] = mapped_column(String(300), nullable=True)
     price               : Mapped[float] = mapped_column(Float, nullable=False)
+    
+    id = synonym('sku')
     
     
 @dataclass
@@ -108,12 +112,14 @@ class Permission(TimestampMixin, Base):
     action              : Mapped[str] = mapped_column(String, nullable=False)
     category            : Mapped[str] = mapped_column(String, nullable=False)
     description         : Mapped[str] = mapped_column(String(300), nullable=True)
+
+    id = synonym('code')
     
     role_permission = relationship("RolePermission", back_populates="permission")
 
 
 @dataclass
-class Warehouse(StatusMixin, TimestampMixin, Base):
+class Warehouse(TimestampMixin, Base, StatusMixin):
     """
     Represents the warehouse being tracked by the system
     
@@ -201,8 +207,8 @@ class Employee(TimestampMixin, Base, StatusMixin):
         nullable=False
         )
     name                : Mapped[str] = mapped_column(String, nullable=False)
-    contact             : Mapped[str] = mapped_column(String, nullable=True)
-    email               : Mapped[str] = mapped_column(String, nullable=True)    
+    contact             : Mapped[str] = mapped_column(String, nullable=True, unique=True)
+    email               : Mapped[str] = mapped_column(String, nullable=False, unique=True)    
     pwd_hash            : Mapped[str] = mapped_column(String, nullable=False)
     last_login          : Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=True)
     
@@ -248,6 +254,8 @@ class RolePermission(TimestampMixin, Base):
     role = relationship("Role", back_populates="role_permission")
     permission = relationship("Permission", back_populates="role_permission")
     
+    id = synonym('role_id')
+    
     
 @dataclass
 class Inventory(TimestampMixin, Base):
@@ -276,6 +284,8 @@ class Inventory(TimestampMixin, Base):
     
     warehouse = relationship("Warehouse")
     product = relationship("Product")
+    
+    id = synonym('sku')
     
     
 @dataclass
@@ -415,6 +425,8 @@ class Order(TimestampMixin, Base):
     courier             : Mapped[str] = mapped_column(String, nullable=False)
     platform            : Mapped[str] = mapped_column(String, nullable=False)
     
+    id = synonym('waybill')
+
     
 @dataclass
 class ReturnToSeller(TimestampMixin, Base, StatusMixin):

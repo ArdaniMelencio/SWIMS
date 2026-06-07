@@ -23,6 +23,7 @@ async def get_session():
     try:
         await session.begin()
         yield session
+        await session.flush()
         await session.commit()
     except Exception:
         await session.rollback()
@@ -36,6 +37,7 @@ async def as_session():
     try:
         await session.begin()
         yield session
+        await session.flush()
         await session.commit()
     except Exception:
         await session.rollback()
