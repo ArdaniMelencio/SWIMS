@@ -1,72 +1,22 @@
-from cryptography.hazmat.primitives.kdf.pbkdf2  import PBKDF2HMAC
-from cryptography.hazmat.primitives             import hashes
-from cryptography.hazmat.backends               import default_backend
-from backend.core.hashing                       import compare_password
-from cryptography.fernet                        import Fernet
-from backend.api.services.zeroconf_service import get_swims_service, register_swims_service
-from shared.log_handler                         import LOG_CONFIG, log, LOG
-from contextlib                                 import asynccontextmanager
-from sqlalchemy                                 import select
-from shared                                     import authentication
-from getpass                                    import getpass
-from pathlib                                    import Path
-from redis.asyncio                              import Redis
-import argparse
-import textwrap
-import base64
-import json
-import os
-import sys
-# GLOBAL CONSTANTS
+# Backend Modules
+from backend.db.engine import launch_engine, get_engine
+
+# Shared Modules
+from shared.log_handler import log, set_level
+from shared.authentication import requires
+
+# File path
+from pathlib import Path
+import os, time, sys
+
+# Auth and Encryption
+from cryptography.fernet import Fernet
+import bcrypt, getpass, json
+
 SWIMS_URL  = Path.home() / ".SWIMS"
 CONFIG_URL = SWIMS_URL / "config"
-user_input = {}
-
-
-def get_authentication(use_confirm: bool = False):
-    """
-    Function to set user_input via user input
     
-    Parameters
-    ----------
-     - use_confirm -- reprompts password for confirmation
-    """
-    
-    # --- User Input --- 
-    username = input("Enter server name: ")
-    password = getpass("Enter server password: ")
-
-    # --- Validation ---
-    if username == "": raise RuntimeError("Username cannot be empty... Exiting")
-    if password == "": raise RuntimeError("Password cannot be empty... Exiting")
-
-    # --- Password Confirmation ---
-    if use_confirm:
-        retry_pwd = getpass("Confirm password: ")
-        if password != retry_pwd: raise ValueError("Incorrect Password!")
-    
-    global user_input
-    user_input = {'username':username, 'password':password}
-    
-    
-def generate_password(salt : bytes, password : bytes) -> bytes:
-    """Generates a fernet encrypted password
-    
-    Parameters
-    ----------
-    salt -- the salt to be used for the PBKDF2HMAC hash
-    password -- byte-form of the user password"""
-    kdf = PBKDF2HMAC (
-            algorithm=hashes.SHA256(),
-            length=32,
-            salt=salt,
-            iterations=100_000,
-            backend=default_backend()
-        )
-    fernet = Fernet(base64.urlsafe_b64decode(kdf.derive(password)))
-    return fernet.encrypt(password)
-    
-
+@log
 def first_start() -> bool:    
     """
     Checks if server has been previously launched and sets up if first launch. 
@@ -193,180 +143,8 @@ Server client for SWIMS. Runs using a postgresql+(psycopg & asyncpg) database se
     if not first_start():
         require_login()
     
-    os.environ["SWIMS_USER"] = user_input["username"]
-    os.environ["SWIMS_AUTH"] = user_input["password"]
-    if os.getenv("SWIMS_SERVER_IP") == "0.0.0.0":
-        LOG.critical("SERVER IS HOSTED ON [0.0.0.0] - NOT RECOMMENDED FOR PRODUCTION DEPLOYMENT")
+    launch_engine(CONFIG_URL, use_memory=use_memory)
     
-    from backend.db.engine import init_db
+    print(get_engine())
     
-    if os.getenv("SWIMS_INIT_DB"):
-        super_pass = getpass("Enter Postgres Password [empty if none]: ")
-        init_db(user_input, super_pass)
-
-    import uvicorn
-
-    uvicorn.run(
-        "backend.server:app",
-        host=os.getenv("SWIMS_SERVER_IP", "0.0.0.0"),
-        port=int(os.getenv("SWIMS_SERVER_PORT", "8000")),
-        reload=True,
-        log_level=os.getenv("SWIMS_DEBUG_MODE", "info"),
-        log_config=LOG_CONFIG
-    )
-
-# ============ UVICORN HANDLED SCRIPT ============ #
-
-import asyncio
-from fastapi                     import FastAPI
-from pathlib                     import Path
-
-from backend.core.hashing        import get_hashed
-from backend.db.session_helper   import *
-from backend.db.engine           import launch_engine, get_engine
-from backend.db.models           import *
-from shared.authentication       import PERMISSIONS
-from shared.log_handler          import log
-
-#--GET ENVIRONMENT SETTINGS--#
-
-database_mode = 0           # Default 0 : Use PostgreSQL
-
-if os.getenv("SWIMS_DATABASE_MODE") == "1":
-    database_mode = 1
-elif os.getenv("SWIMS_DATABASE_MODE") == "2":
-    database_mode = 2
-
-
-user_input = {
-    "username" : os.getenv("SWIMS_USER") or "",
-    "password" : os.getenv("SWIMS_AUTH") or ""
-    }
-
-
-async def check_employees() -> list:
-    """
-    Checks if database records are empty
-    
-    Returns
-    -------
-     - checks : []
-        [0] : bool = if permissions exists
-        [1] : bool = if roles exists
-        [2] : bool = if employees exists
-    """
-    async with get_session() as session:
-        permissions = (await session.execute(select(Permission))).scalars().all()
-        role = (await session.execute(select(Role))).scalars().all()
-        employee = (await session.execute(select(Employee))).scalars().all()
-        
-        checks = [False, False, False]
-        
-        checks[0] = True if permissions == [] else False
-        checks[1] = True if role == [] else False
-        checks[2] = True if employee == [] else False
-        
-        return checks
-       
-        
-async def create_default(args: list):
-    """Generates new default records based on its' parameters
-    
-    Parameters
-    ----------
-     - args -- requires 3 variables"""
-    
-    if args[0]:
-        
-        LOG.info("Initializing default permissions")
-        async with get_session() as session:
-            
-            session.add_all(PERMISSIONS)
-            LOG.info("Successfully initialized default permissions")
-    
-    if args[1]:
-        
-        LOG.info("Initializing default role")
-        async with get_session() as session:            
-            
-            superadmin = Role(
-                id=1,
-                name="root admin",
-                description="Root Admin, main server control"
-            )
-            
-            permissions = (await session.execute(select(Permission))).scalars().all()
-            session.add(superadmin)                
-            for permission in permissions:
-                session.add(RolePermission(role_id=superadmin.id, permission_code=permission.code))
-            
-            
-            LOG.info(f"Generated role {superadmin.name}")
-    
-    if args[2]:
-        
-        LOG.info("Initializing default employee")
-        async with get_session() as session:
-
-            employee = Employee(
-                id = "root",
-                role_id=1,
-                name = "root",
-                contact="092929931",
-                email="ardani@gmail.com",
-                pwd_hash=get_hashed("admin123")
-            )
-            
-            session.add(employee)
-            
-            LOG.info(f"Generated employee account {employee.name} with default password admin123")
-
-    
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Lifespan Context Manager of the FastAPI server"""
-    
-    launch_engine(CONFIG_URL, user_input["password"].encode('utf-8'), database_mode)
-    
-    async with get_engine().begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    await create_default(await check_employees())
-    
-    app.state.redis = await Redis(host="localhost", port=6379, decode_responses=True)
-    app.state.zeroconf_task = asyncio.create_task(register_swims_service())
-    
-    yield
-    
-    await get_engine().dispose()
-    await app.state.redis.close()
-    
-    zeroconf_task = getattr(app.state, "zeroconf_task", None)
-    if zeroconf_task:
-        zeroconf_task.cancel()
-        try:
-            await zeroconf_task
-        except asyncio.CancelledError:
-            LOG.warning("Failed to close ZeroConf gracefully")
-    
-app = FastAPI(lifespan=lifespan)
-"""Main SWIMS Application"""
-
-@app.get("/")
-async def root():
-    """Root location of SWIMS Application, shows server health"""
-    return {
-        "status": "SWIMS Database is currently running",
-        "SQLAlchemy": {
-            "Engine" : str(get_engine()),
-            "Session": str(get_session())
-            },
-        "Redis":str(app.state.redis),
-        "ZeroConf":str(await get_swims_service())
-    }
-
-from backend.api.routers import auth_router, employee_router, warehouse_router, system_router
-for router in [employee_router, warehouse_router]:
-    system_router.include_router(router)
-employee_router.include_router(auth_router)
-app.include_router(system_router)
+    from backend.db import models

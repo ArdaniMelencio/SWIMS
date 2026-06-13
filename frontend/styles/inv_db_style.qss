@@ -1,0 +1,66 @@
+QMainWindow#InventoryDashboardPage, QWidget#DashboardCentralWidget {
+    background-color: #121212;
+}
+
+/* Universal Panel Sections */
+QLabel#SectionHeaderTitle {
+    color: #ffffff;
+}
+
+/* Core Dashboard Panels (Dark Cards) */
+QFrame#DashboardCard {
+    background-color: #1e1e1e;
+    border-radius: 12px;
+    padding: 15px;
+}
+QLabel#DashboardCard QLabel {
+    color: #ffffff;
+}
+
+QFrame#LowStockWarningCard {
+    background-color: #ecbe72;
+    border-radius: 12px;
+    padding: 15px;
+}
+QLabel#LowStockTitle {
+    color: #121212;
+}
+QLabel#LowStockAlertText {
+    color: #ba2525;
+}
+
+/* Pull Statistics Metrics Cards */
+QFrame#PullStatCard {
+    background-color: #f3dc91;
+    border-radius: 16px;
+    padding: 10px;
+}
+QLabel#PullStatCard QLabel {
+    color: #121212;
+}
+
+/* Notifications Feed Bars */
+QFrame#NotificationAlertBar {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 10px;
+}
+QLabel#NotificationAlertText {
+    color: #121212;
+    font-size: 11px;
+}
+
+/* Filtering Dropdown Controllers */
+QComboBox#ChartFilterDropdown, QComboBox#ChartLegendDropdown {
+    background-color: #2a2a2a;
+    color: white;
+    border-radius: 6px;
+    padding: 4px 10px;
+}
+QComboBox#ChartFilterDropdown::drop-down, QComboBox#ChartLegendDropdown::drop-down {
+    border: none;
+}
+QComboBox#ChartLegendDropdown {
+    border-radius: 4px;
+    padding: 5px;
+}
