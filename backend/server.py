@@ -1,7 +1,7 @@
 from cryptography.hazmat.primitives.kdf.pbkdf2  import PBKDF2HMAC
 from cryptography.hazmat.primitives             import hashes
 from cryptography.hazmat.backends               import default_backend
-from backend.core.hashing                       import compare_password
+from backend.core.hashing                       import compare_password, get_hashed
 from cryptography.fernet                        import Fernet
 from backend.api.services.zeroconf_service import get_swims_service, register_swims_service
 from shared.log_handler                         import LOG_CONFIG, log, LOG
@@ -63,7 +63,8 @@ def generate_password(salt : bytes, password : bytes) -> bytes:
             iterations=100_000,
             backend=default_backend()
         )
-    fernet = Fernet(base64.urlsafe_b64decode(kdf.derive(password)))
+    key = base64.urlsafe_b64encode(kdf.derive(password))
+    fernet = Fernet(key)
     return fernet.encrypt(password)
     
 
@@ -370,3 +371,9 @@ for router in [employee_router, warehouse_router]:
     system_router.include_router(router)
 employee_router.include_router(auth_router)
 app.include_router(system_router)
+
+""" 
+CHECK ROUTES
+
+for route in app.routes:
+    print(route.path) """
