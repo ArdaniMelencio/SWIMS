@@ -5,6 +5,8 @@ from PySide6.QtWidgets import (
     QLineEdit, QPushButton
 )
 from PySide6.QtCore import QTimer
+from shared.schemas import Login
+import requests
 
 class LoginWindow(QWidget):
     def __init__(self, on_login_success):
@@ -110,7 +112,16 @@ class LoginWindow(QWidget):
         empid = self.empid_input.text()
         password = self.pw_input.text()
 
-        if empid == "admin" and password == "1234": # TEMPORARY
+        result = requests.post( 
+            url="http://127.0.0.1:8000/employees/login",               
+            json=Login(
+                id=empid,
+                password=password
+            ).model_dump()
+
+        )
+
+        if result: # TEMPORARY
             self.error_label.setText("")
             self.empid_input.setStyleSheet("")
             self.pw_input.setStyleSheet("")
