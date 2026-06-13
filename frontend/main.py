@@ -6,7 +6,7 @@ from PySide6.QtGui import QIcon
 from frontend.components import Sidebar, Topbar
 from frontend.windows import LoginWindow
 from frontend.utilities import load_style
-from frontend.pages.dashboard import InventoryPage, RtsPage
+from frontend.pages.dashboard import InventoryPage, RTSPage
 from frontend.pages.inventory_operations import StockInPage, StockOutPage, StockPullPage
 from frontend.pages.inventory_management import InventoryReportPage, ProductInventoryPage, StockMovementPage
 from frontend.pages.rts_management import RTSRecordPage, RTSReportPage, RTSStatusPage
@@ -47,7 +47,7 @@ class MainWindow(QMainWindow):
         self.main_layout.addLayout(right_column_layout, 1)
 
         self.inventory_page = InventoryPage()
-        self.rts_page = RtsPage()
+        self.rts_page = RTSPage()
         self.inventory_report_page = InventoryReportPage()
         self.product_inventory_page = ProductInventoryPage()
         self.stock_movement_page = StockMovementPage()
