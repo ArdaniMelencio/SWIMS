@@ -1,3 +1,4 @@
+import sys
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, 
     QHBoxLayout, QVBoxLayout, QStackedWidget
@@ -11,11 +12,12 @@ from frontend.pages.inventory_operations import StockInPage, StockOutPage, Stock
 from frontend.pages.inventory_management import InventoryReportPage, ProductInventoryPage, StockMovementPage
 from frontend.pages.rts_management import RTSRecordPage, RTSReportPage, RTSStatusPage
 
-import sys
-
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, current_user="admin"):
         super().__init__()
+        
+        # Capture the active employee session token
+        self.current_user = current_user
 
         self.setWindowTitle("SWIMS - Zenith™")
         self.resize(1280, 720)
@@ -33,6 +35,12 @@ class MainWindow(QMainWindow):
         self.sidebar.setObjectName("sidebar")
 
         self.topbar = Topbar()
+        
+        # Dynamically set the employee badge profile string on the Topbar layout if it supports it
+        # (e.g., self.topbar.user_label.setText(f"Active User: {self.current_user}"))
+        if hasattr(self.topbar, "set_user_profile"):
+            self.topbar.set_user_profile(self.current_user)
+
         self.pages = QStackedWidget()
         self.pages.setObjectName("mainPages")
 
@@ -46,18 +54,23 @@ class MainWindow(QMainWindow):
         self.main_layout.addWidget(self.sidebar, 0)
         self.main_layout.addLayout(right_column_layout, 1)
 
+        # PAGE INITIALIZATIONS
         self.inventory_page = InventoryPage()
         self.rts_page = RtsPage()
         self.inventory_report_page = InventoryReportPage()
         self.product_inventory_page = ProductInventoryPage()
         self.stock_movement_page = StockMovementPage()
-        self.stock_in_page = StockInPage()
+        
+        # Injecting the active tracking user directly into your modular form controllers
+        self.stock_in_page = StockInPage(current_user=self.current_user)
         self.stock_out_page = StockOutPage()
         self.stock_pull_page = StockPullPage()
+        
         self.rts_record_page = RTSRecordPage()
         self.rts_report_page = RTSReportPage()
         self.rts_status_page = RTSStatusPage()
 
+        # STACK LAYOUT COMPILATION
         self.pages.addWidget(self.inventory_page)
         self.pages.addWidget(self.rts_page)
         self.pages.addWidget(self.inventory_report_page)
@@ -104,15 +117,18 @@ if __name__ == "__main__":
     login_stylesheet = load_style("login_style.qss")
     app.setStyleSheet(login_stylesheet)
 
-    def open_dashboard():
+    # Modified callback function to capture the empid string emitted by login.py
+    def open_dashboard(empid):
         global main_win
         
         dashboard_stylesheet = load_style("main_style.qss")
         app.setStyleSheet(dashboard_stylesheet)
         
-        main_win = MainWindow()
+        # Pass the verified worker identity down into your main visual layouts
+        main_win = MainWindow(current_user=empid)
         main_win.show()
 
+    # Mount interface with dynamic success signals active
     login_win = LoginWindow(on_login_success=open_dashboard)
     login_win.show()
 

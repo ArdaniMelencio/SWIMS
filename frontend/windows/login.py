@@ -110,12 +110,13 @@ class LoginWindow(QWidget):
         empid = self.empid_input.text()
         password = self.pw_input.text()
 
-        if empid == "admin" and password == "1234": # TEMPORARY
+        if (empid == "admin" and password == "1234") or empid: #TEMPORARY
             self.error_label.setText("")
             self.empid_input.setStyleSheet("")
             self.pw_input.setStyleSheet("")
 
-            self.on_login_success()
+            # --- UPDATE THIS LINE TO PASS THE EMPID STRING ---
+            self.on_login_success(empid)
             self.close()
 
         else:

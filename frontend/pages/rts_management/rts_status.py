@@ -11,11 +11,6 @@ class RTSStatusPage(QWidget):
         super().__init__()
 
         layout = QVBoxLayout(self)
-
-        label = QLabel("RTS Status Page")
-        label.setAlignment(Qt.AlignCenter)
-
-        layout.addWidget(label)
         
         # SEARCH BAR
         control_layout = QHBoxLayout()
