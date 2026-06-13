@@ -1,4 +1,4 @@
-# SWIMS 🚀  
+# SWIMS 🐟  
 **SWIMS – A Scalable Warehouse Inventory Management System**
 
 [![GitHub license](https://img.shields.io/github/license/ArdaniMelencio/SWIMS)](https://github.com/ArdaniMelencio/SWIMS/blob/main/LICENSE)  

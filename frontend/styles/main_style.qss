@@ -1,4 +1,4 @@
-QStackedWidget#mainPages {
+    QStackedWidget#mainPages {
     background-color: #121212;
 }
 
