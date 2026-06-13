@@ -113,10 +113,10 @@ class LoginWindow(QWidget):
         password = self.pw_input.text()
 
         result = requests.post( 
-            url="http://127.0.0.1:8000/employees/login",               
+            url="http://127.0.0.1:8000/system/employees/auth/login",               
             json=Login(
                 id=empid,
-                password=password
+                pwd_hash=password
             ).model_dump()
 
         )
