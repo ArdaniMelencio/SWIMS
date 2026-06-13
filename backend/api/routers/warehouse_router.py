@@ -1,37 +1,21 @@
-"""Module for all FastAPI Routers and Endpoints"""
-
 from fastapi import (
     HTTPException,
     APIRouter, 
     Depends
     )
 
-from shared.schemas import CreateEmployee, CreateWarehouse, DeleteEmployee, UpdateEmployee, FindWarehouse, Login
+from shared.schemas import CreateWarehouse, FindWarehouse
 from backend.core.exceptions import ( 
-    ActiveUserError,
-    IncorrectToken,
-    InvalidCredentials,
-    DomainException,
-    NoRecords,
     RecordCreateError,
     RecordExists,
-    RecordNotFound,
-    RecordUpdateError,
     WarehouseCreateError )
-from backend.core.token import PermissionChecker, bearer_scheme, HTTPAuthorizationCredentials
-from backend.core.hashing import get_hashed
+from backend.core.token import PermissionChecker
 from backend.api.services import *
 from shared.schemas.warehouse_schema import UpdateWarehouse
     
-
-
-
+    
 warehouse_router = APIRouter(prefix="/warehouse", tags=["system:warehouse"])
 """Router for all warehouse-related endpoints."""
-
-
-
-
 
 @warehouse_router.post("/create")
 async def create_warehouse(payload : CreateWarehouse, service : WarehouseService = Depends(), authorization = Depends(PermissionChecker("system.warehouse.create"))):
@@ -39,7 +23,6 @@ async def create_warehouse(payload : CreateWarehouse, service : WarehouseService
     try:
         print(service.model)
         await service.create(payload.model_dump())
-#        await create_warehouse_service(payload, db)
         return "Done"
     except RecordExists:
         raise HTTPException(status_code=405, detail="Warehouse record already exists")

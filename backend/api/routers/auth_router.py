@@ -37,7 +37,7 @@ async def login_employee(payload : Login, service : EmployeeService = Depends())
     except RecordNotFound:
         raise HTTPException(status_code=404, detail="Employee Not Found")
     except InvalidCredentials:
-        raise HTTPException(status_code=401, detail="Invalid Credentials")
+        raise HTTPException(status_code=403, detail="Invalid Credentials")
 
 @auth_router.post("/refresh")
 async def refresh_token(payload : dict, service : EmployeeService = Depends()) -> Optional[str]:
@@ -57,7 +57,7 @@ async def refresh_token(payload : dict, service : EmployeeService = Depends()) -
     try:
         return await service.refresh(payload["refresh_token"])
     except IncorrectToken:
-        raise HTTPException(status_code=400, detail="Invalid ")
+        raise HTTPException(status_code=400, detail="Invalid Refresh Token")
     
 @auth_router.get("/logout")
 async def logout_employee(service : EmployeeService = Depends(), authorization : HTTPAuthorizationCredentials = Depends(bearer_scheme)):

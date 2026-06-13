@@ -6,8 +6,8 @@ from zeroconf import ServiceInfo           # type: ignore[misc]
 
 async def register_swims_service() -> None:
     
-    ip_str = getenv("SWIMS_SERVER_IP", "127.0.0.1")
-    port   = int(getenv("SWIMS_SERVER_PORT", "8000"))
+    ip_str = getenv("SWIMS_SERVER_IP", "0.0.0.0")
+    port   = int(getenv("SWIMS_SERVER_PORT", "6700"))
     
     info = ServiceInfo(
         "_http._tcp.local.",
@@ -19,7 +19,7 @@ async def register_swims_service() -> None:
     async with AsyncZeroconf() as zeroconf:
         await zeroconf.async_register_service(info)
         
-        LOG.info(f"Service advertised as {info.name} on {ip_str}:{port}")
+        LOG.info(f"Service advertised as {info.name}")
         
         await sleep(1000)
         

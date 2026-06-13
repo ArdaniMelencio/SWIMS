@@ -6,6 +6,7 @@ from typing             import Any, Dict
 from uuid               import uuid4
 
 from fastapi.security   import HTTPBearer, HTTPAuthorizationCredentials
+from jwt.exceptions import ExpiredSignatureError
 from redis.asyncio      import ConnectionPool, Redis
 from fastapi            import Depends, HTTPException
 
@@ -15,7 +16,7 @@ SECRET_KEY = "SWIMS_DATABASE_298328_SECRET_KEY"
 ALGORITHM = "HS256"
 
 # Token Expiration Constants
-ACCESS_TOKEN_EXPIRE_MINUTES = 5       # Value in minutes
+ACCESS_TOKEN_EXPIRE_MINUTES = 1       # Value in minutes
 REFRESH_TOKEN_EXPIRE_HOURS  = 60*8     # 8 Hours for whole-day validity
 REDIS_BUFFER                = 3
 
@@ -85,8 +86,10 @@ async def create_token(data : dict, access_type : str) -> str:
 
 async def decode_token(token: str) -> dict[str, Any]:
     """Decodes token into payload using key and algorithm"""
-    return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-
+    try:
+        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except:
+        raise HTTPException(status_code=401, detail="Expired Signature")
 
 async def new_jti() -> str:
     """Produces a unique UUID4 and returns as string"""

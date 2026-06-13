@@ -1,5 +1,5 @@
 from datetime                       import datetime
-from typing import Any, Optional
+from typing import Any, Optional, override
 
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio         import AsyncSession
@@ -8,27 +8,58 @@ from sqlalchemy.orm                 import selectinload
 from sqlalchemy                     import select, update
 from fastapi                        import Depends
 
-from backend.core.exceptions        import (
+from backend.core.exceptions import (
     IncorrectToken,
     InvalidCredentials,
     ActiveUserError, 
     RecordNotFound
     )
-from backend.core.token             import decode_token, drop_session, refresh_session, store_session, create_token, new_jti
-from backend.core.hashing           import compare_password
-from backend.core.hashing           import get_hashed
-from backend.db.models              import Employee, Role, RolePermission
-from backend.db.session_helper      import as_session
-from backend.api.services.base_service  import BaseService
-from shared.schemas                 import CreateEmployee, DeleteEmployee, Login, UpdateEmployee
-
+from backend.core.token import (
+    decode_token, 
+    drop_session, 
+    refresh_session, 
+    store_session, 
+    create_token, 
+    new_jti
+    )
+from backend.core.hashing import compare_password
+from backend.db.models import Employee, Role, RolePermission
+from backend.db.session_helper import as_session
+from backend.api.services.base_service import BaseService
+from shared.schemas import Login
 
 class EmployeeService(BaseService[Employee]):
+    """
+    Employee ORM that inherits from BaseService
+    
+    Functions
+    ---------
+     - get_employee_with_permissions
+     - delete
+     - login
+     - logout
+     - refresh 
+    """
+    
     
     def __init__(self, session: AsyncSession = Depends(as_session)):
         super().__init__(Employee, session)
     
     async def __get_token_claims(self, payload : Employee) -> dict:
+        """
+        Private get-token helper function,
+        utilized by login function
+        
+        Parameters
+        ----------
+         - payload : Employee ORM
+         
+        Returns
+        -------
+         - dict
+             - { "emp_id" : employee_id, "jti" : generated jti, "access_token" : access token str, "refresh_token" : refresh token str }
+        """
+        
         
         claims : dict[str, Any]= {
             "emp_id" : payload.id,
@@ -45,6 +76,20 @@ class EmployeeService(BaseService[Employee]):
         return claims
     
     async def __get_permissions(self, payload : Employee) -> dict:
+        """
+        Private get permissions helper function,
+        utilized by login to get all user permissions
+        
+        Parameters
+        ----------
+        
+         - payload : Employee ORM
+         
+        Returns
+        -------
+         - dict = {"permission_1": {permissions : dict} }
+        """
+        
         
         permissions = {}
         
@@ -69,17 +114,14 @@ class EmployeeService(BaseService[Employee]):
                 .order_by(Employee.id)
         )
         
-    async def delete_employee(self, primary_key, authorization):
+    async def delete(self, primary_key, **kwargs):
+        
+        authorization = kwargs['authorization']
         
         if primary_key == authorization["emp_id"]:
             raise ActiveUserError
         
-        result = (await self.session.execute(select(Employee).where(Employee.id == primary_key))).scalar_one_or_none()
-
-        if result == None:
-            raise RecordNotFound(self.model.__name__, primary_key)
-
-        await self.session.delete(result)
+        await super().delete(primary_key)
     
     async def login(self, payload : Login):
         """

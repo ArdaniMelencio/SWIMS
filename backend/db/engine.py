@@ -21,7 +21,7 @@ from shared.log_handler                         import LOG, setup_logger
 # Global engine
 engine : Optional[AsyncEngine] = None
 
-def launch_engine(CONFIG_URL, password: bytes, database_mode : int = 0) -> None:
+def launch_engine(db_url: str, database_mode : int = 0) -> None:
     """
     Launches the SQLAlchemy engine on the CONFIG_URL location, uses memory depending on sys.argv
     
@@ -41,17 +41,8 @@ def launch_engine(CONFIG_URL, password: bytes, database_mode : int = 0) -> None:
     elif database_mode == 2: # Run in local SQLite
         DB_URL = "sqlite+aiosqlite:///./SWIMS_sqlite.db"
     else:
-        with open(CONFIG_URL, 'r') as file: data = json.loads(file.read())
 
-        key_derived_function = PBKDF2HMAC (
-            algorithm=hashes.SHA256(),
-            length=32,
-            salt=data["salt"].encode('utf-8'),
-            iterations=100_000,
-            backend=default_backend()
-            )
-        fernet = Fernet(base64.urlsafe_b64encode(key_derived_function.derive(password)))
-        DB_URL = f"postgresql+asyncpg://{data['username']}:{fernet.decrypt(data['db_pw']).decode('utf-8')}@localhost/swims"
+        DB_URL = db_url
     
     
     if database_mode == 0:

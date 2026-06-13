@@ -1,10 +1,17 @@
 from typing import Any, Generic, Optional, Sequence, Type, TypeVar
+
 from sqlalchemy import delete, select, update
-from sqlalchemy.exc                 import IntegrityError
-from sqlalchemy.ext.asyncio     import AsyncSession
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.core.exceptions import NoRecords, RecordCreateError, RecordDeleteError, RecordExists, RecordNotFound, RecordUpdateError
-
+from backend.core.exceptions import (
+    NoRecords, 
+    RecordCreateError, 
+    RecordDeleteError, 
+    RecordExists, 
+    RecordNotFound, 
+    RecordUpdateError
+    )
 
 ModelType = TypeVar("ModelType")
 
@@ -52,9 +59,7 @@ class BaseService(Generic[ModelType]):
             if payload.get("id"):
                 if await self.get(payload["id"]):
                     raise RecordExists(self.model, payload["id"])
-            
-            print(payload)
-            
+                    
             obj = self.model(**payload)
             self.session.add(obj)
             await self.session.flush()

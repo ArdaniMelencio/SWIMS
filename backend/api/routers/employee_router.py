@@ -54,7 +54,7 @@ async def create_employee(payload : CreateEmployee, service : EmployeeService = 
         raise HTTPException(status_code=406, detail="Incorrect Entries")
     
 @employee_router.get("/read")
-async def read_employees(service : EmployeeService = Depends(), authorization  = Depends(PermissionChecker("system.employee.read"))) -> Sequence:
+async def read_employees(service : EmployeeService = Depends()) -> Sequence:
     """
     Endpoint for reading employee list
         
@@ -118,13 +118,13 @@ async def delete_employee(employee : DeleteEmployee, service : EmployeeService =
          - 401 -- Any exception
     """
     try:
-        await service.delete_employee(employee.id, authorization)
+        await service.delete(employee.id, authorization=authorization)
     except ActiveUserError:
         raise HTTPException(status_code=405, detail="Selected employee is current user")
     except RecordNotFound as e:
         raise HTTPException(status_code=403, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=401, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e))
     
     
 # Recovery email sending
