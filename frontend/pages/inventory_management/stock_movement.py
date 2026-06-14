@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHeaderView, QTableView, QSizePolicy, QHBoxLayout, QLineEdit
+from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHeaderView, QTableView, QSizePolicy, QHBoxLayout, QLineEdit, QFrame
 from PySide6.QtCore import Qt
 from PySide6.QtCore import QFile
 from PySide6.QtUiTools import QUiLoader
@@ -58,13 +58,36 @@ class StockMovementPage(QWidget):
         table_file = QFile ("frontend/pages/inventory_management/ui/stock_movement.ui")
         table_file.open(QFile.ReadOnly)
         self.ui = loader.load(table_file, self)
-        layout_top.addWidget(self.ui, 1)
+        layout_top.addWidget(self.ui, 10)
+        self.table_frame = self.ui.findChild(QFrame, "table_frame")
         self.table = self.ui.findChild(QTableView, "stock_movement_view")
+        self.table_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.ui.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.table.setShowGrid(True)
         self.table.horizontalHeader().setVisible(True)
+
+        self.ui.layout().setContentsMargins(0, 0, 0, 0)
+        self.ui.layout().setSpacing(0)
+
+        self.table_frame.layout().setContentsMargins(0, 0, 0, 0)
+        self.table_frame.layout().setSpacing(0)
+
+        '''self.table.setStyleSheet("""
+            QTableView {
+                background-color: transparent;
+                border: none;
+                color: #E6E6E6;
+                gridline-color: #373737;
+            }
+
+            QHeaderView::section {
+                background-color: rgb(148, 128, 82);
+                color: #F4F6FC;
+                padding: 10px;
+                border: 1px solid #373737;
+            }
+            """) '''
 
         stock_movement_model = QStandardItemModel()
 
