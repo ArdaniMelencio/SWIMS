@@ -33,7 +33,6 @@ class PullStockDialog(QDialog):
         wrapper_layout.setContentsMargins(0, 0, 0, 25)
         wrapper_layout.setSpacing(20)
 
-        # 1. POP-OUT BRASS HEADER ROW
         header_bar = QLabel("Pull Stock Request")
         header_bar.setAlignment(Qt.AlignCenter)
         header_bar.setStyleSheet("""
@@ -83,7 +82,7 @@ class PullStockDialog(QDialog):
         label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
 
         # Pull Request ID Field
-        pull_id_label = QLabel("Pull Request ID")
+        pull_id_label = QLabel("Pull Request ID") #not sure, pero dpat ata automatic to every pull request
         pull_id_label.setStyleSheet(label_css)
         self.pull_id_input = QLineEdit()
         self.pull_id_input.setPlaceholderText("Enter Internal Pull Transaction Reference ID")
@@ -96,14 +95,13 @@ class PullStockDialog(QDialog):
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
         self.sku_dropdown.addItems([
-            "Choose Product SKU", "Tallow Hair Spray", "Tallow Facial Wash", 
-            "Tallow Cream", "Tallow Sun Screen"
+            "Choose Product SKU", "hairdensityspray", "tallowcleanser", 
+            "tallowcream", "tallowdaycream"
         ])
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
 
-        # Quantity (Box) Field
         qty_box_label = QLabel("Quantity (Box)")
         qty_box_label.setStyleSheet(label_css)
         self.qty_box_input = QLineEdit()
@@ -112,7 +110,6 @@ class PullStockDialog(QDialog):
         form_layout.addWidget(qty_box_label)
         form_layout.addWidget(self.qty_box_input)
 
-        # Source Location Field
         location_label = QLabel("Source Location")
         location_label.setStyleSheet(label_css)
         self.location_input = QLineEdit()
@@ -123,7 +120,6 @@ class PullStockDialog(QDialog):
 
         wrapper_layout.addLayout(form_layout)
 
-        # 2. ACTION BUTTONS ROW (PULL / CANCEL)
         btn_layout = QHBoxLayout()
         btn_layout.setContentsMargins(25, 0, 25, 0)
         btn_layout.setSpacing(15)
@@ -197,7 +193,6 @@ class PullStockDialog(QDialog):
 
 
 class StockPullPage(QWidget):
-    # Added session user tracking argument to map seamlessly with main.py updates
     def __init__(self, current_user="admin"):
         super().__init__()
         self.current_user = current_user

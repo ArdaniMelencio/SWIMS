@@ -12,7 +12,6 @@ class AddStockDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Add Stocks")
         self.setModal(True)
-        # Expanded width from 420 to 460 to ensure zero text cropping/truncation
         self.setFixedSize(550, 520)
         
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
@@ -21,7 +20,6 @@ class AddStockDialog(QDialog):
         dialog_layout = QVBoxLayout(self)
         dialog_layout.setContentsMargins(10, 10, 10, 10)
 
-        # Visual Background Wrapper Box
         wrapper = QWidget()
         wrapper.setStyleSheet("""
             QWidget {
@@ -34,7 +32,6 @@ class AddStockDialog(QDialog):
         wrapper_layout.setContentsMargins(0, 0, 0, 25)
         wrapper_layout.setSpacing(20)
 
-        # 1. POP-OUT BRASS HEADER ROW
         header_bar = QLabel("Add Stocks")
         header_bar.setAlignment(Qt.AlignCenter)
         header_bar.setStyleSheet("""
@@ -53,12 +50,10 @@ class AddStockDialog(QDialog):
         """)
         wrapper_layout.addWidget(header_bar)
 
-        # Form Fields Container Layout
         form_layout = QVBoxLayout()
         form_layout.setContentsMargins(25, 5, 25, 5)
         form_layout.setSpacing(15)
 
-        # Shared input stylesheets matching system aesthetics
         input_css = """
             QLineEdit, QComboBox {
                 background-color: #242424;
@@ -84,7 +79,6 @@ class AddStockDialog(QDialog):
         """
         label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
 
-        # Acknowledgement Field
         ack_label = QLabel("Acknowledgement")
         ack_label.setStyleSheet(label_css)
         self.ack_input = QLineEdit()
@@ -93,19 +87,17 @@ class AddStockDialog(QDialog):
         form_layout.addWidget(ack_label)
         form_layout.addWidget(self.ack_input)
 
-        # SKU Dropdown
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
         self.sku_dropdown.addItems([
-            "Choose Product SKU", "Tallow Hair Spray", "Tallow Facial Wash", 
-            "Tallow Cream", "Tallow Sun Screen"
+            "Choose Product SKU", "hairdensityspray", "tallowcleanser", 
+            "tallowcream", "tallowdaycream"
         ])
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
 
-        # Quantity (Box)
         qty_box_label = QLabel("Quantity (Box)")
         qty_box_label.setStyleSheet(label_css)
         self.qty_box_input = QLineEdit()
@@ -114,7 +106,6 @@ class AddStockDialog(QDialog):
         form_layout.addWidget(qty_box_label)
         form_layout.addWidget(self.qty_box_input)
 
-        # Quantity per Box
         qty_per_label = QLabel("Quantity per Box")
         qty_per_label.setStyleSheet(label_css)
         self.qty_per_input = QLineEdit()
@@ -125,7 +116,6 @@ class AddStockDialog(QDialog):
 
         wrapper_layout.addLayout(form_layout)
 
-        # 2. ACTION BUTTONS ROW (ADD / CANCEL)
         btn_layout = QHBoxLayout()
         btn_layout.setContentsMargins(25, 0, 25, 0)
         btn_layout.setSpacing(15)
@@ -160,7 +150,7 @@ class AddStockDialog(QDialog):
             }
             QPushButton:hover { background-color: #f39c12; }
         """)
-        cancel_btn.clicked.connect(self.reject) # Closes immediately without verification checks
+        cancel_btn.clicked.connect(self.reject)
 
         btn_layout.addWidget(add_btn)
         btn_layout.addWidget(cancel_btn)
@@ -199,7 +189,6 @@ class AddStockDialog(QDialog):
 
 
 class StockInPage(QWidget):
-    # Added session tracking default fallback arguments
     def __init__(self, current_user="admin"):
         super().__init__()
         self.current_user = current_user
@@ -208,7 +197,6 @@ class StockInPage(QWidget):
         main_layout.setContentsMargins(30, 20, 30, 20)
         main_layout.setSpacing(20)
 
-        # 1. CONTROL BAR
         control_layout = QHBoxLayout()
         control_layout.setSpacing(15)
         
@@ -308,7 +296,6 @@ class StockInPage(QWidget):
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
             
-            # Appends row item fields mapped cleanly with active user data properties
             new_row_items = [
                 QStandardItem(data["ack"]),
                 QStandardItem(data["sku"]),

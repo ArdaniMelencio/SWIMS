@@ -13,7 +13,6 @@ class DispatchStockDialog(QDialog):
         self.setWindowTitle("Dispatch Stock")
         self.setModal(True)
         
-        # 1. OPTIMIZED GEOMETRY: Shaved height down to 430px to cleanly snap to the 3 form inputs
         self.setFixedSize(550, 430)
         
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
@@ -35,7 +34,6 @@ class DispatchStockDialog(QDialog):
         wrapper_layout.setSpacing(20)
         wrapper_layout.setAlignment(Qt.AlignTop)
 
-        # 1. POP-OUT BRASS HEADER ROW (Styles match stock_in perfectly)
         header_bar = QLabel("Dispatch Stock")
         header_bar.setAlignment(Qt.AlignCenter)
         header_bar.setStyleSheet("""
@@ -84,7 +82,6 @@ class DispatchStockDialog(QDialog):
         """
         label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
 
-        # Waybill Number Field
         waybill_label = QLabel("Waybill Number")
         waybill_label.setStyleSheet(label_css)
         self.waybill_input = QLineEdit()
@@ -93,19 +90,17 @@ class DispatchStockDialog(QDialog):
         form_layout.addWidget(waybill_label)
         form_layout.addWidget(self.waybill_input)
 
-        # SKU Dropdown Field
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
         self.sku_dropdown.addItems([
-            "Choose Product SKU", "Tallow Hair Spray", "Tallow Facial Wash", 
-            "Tallow Cream", "Tallow Sun Screen"
+            "Choose Product SKU", "hairdensityspray", "tallowcleanser", 
+            "tallowcream", "tallowdaycream"
         ])
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
 
-        # Quantity (per Product) Field
         qty_label = QLabel("Quantity (per Product)")
         qty_label.setStyleSheet(label_css)
         self.qty_input = QLineEdit()
@@ -116,7 +111,6 @@ class DispatchStockDialog(QDialog):
 
         wrapper_layout.addLayout(form_layout)
 
-        # 2. ACTION BUTTONS ROW (DISPATCH / CANCEL)
         btn_layout = QHBoxLayout()
         btn_layout.setContentsMargins(25, 0, 25, 0)
         btn_layout.setSpacing(15)
@@ -188,7 +182,6 @@ class DispatchStockDialog(QDialog):
 
 
 class StockOutPage(QWidget):
-    # Added core constructor to catch dynamic session user details from main.py
     def __init__(self, current_user="admin"):
         super().__init__()
         self.current_user = current_user
@@ -197,7 +190,6 @@ class StockOutPage(QWidget):
         main_layout.setContentsMargins(30, 20, 30, 20)
         main_layout.setSpacing(20)
 
-        # 1. CONTROL BAR
         control_layout = QHBoxLayout()
         control_layout.setSpacing(15)
         
@@ -250,9 +242,7 @@ class StockOutPage(QWidget):
         control_layout.addWidget(action_btn, stretch=1)
         main_layout.addLayout(control_layout)
 
-        # 2. DATA TABLE VIEW
         self.table = QTableView()
-        
         self.table_model = QStandardItemModel()
         self.table_model.setHorizontalHeaderLabels([
             "Waybill Number", "SKU", "Quantity (per Product)", "Employee ID"
@@ -298,7 +288,6 @@ class StockOutPage(QWidget):
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
             
-            # Formulates row array tracking inputs dynamically mixed with user context properties
             new_row_items = [
                 QStandardItem(data["waybill"]),
                 QStandardItem(data["sku"]),
