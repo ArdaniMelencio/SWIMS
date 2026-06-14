@@ -11,7 +11,6 @@ class LoginWindow(QWidget):
         super().__init__()
         self.on_login_success = on_login_success
 
-        # self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setFixedSize(400, 450)
         self.setWindowIcon(QIcon("frontend/assets/TEMP_ICON.ico"))
 
@@ -110,19 +109,17 @@ class LoginWindow(QWidget):
         empid = self.empid_input.text()
         password = self.pw_input.text()
 
-        if (empid == "admin" and password == "1234") or empid: #TEMPORARY
+        if empid == "admin" and password == "1234": #TEMPORARY
             self.error_label.setText("")
             self.empid_input.setStyleSheet("")
             self.pw_input.setStyleSheet("")
 
-            # --- UPDATE THIS LINE TO PASS THE EMPID STRING ---
             self.on_login_success(empid)
             self.close()
 
         else:
             self.error_label.setText("Invalid credentials. Try Again")
 
-            # make inputs red
             self.empid_input.setStyleSheet("""
                 border: 1px solid red;
                 background-color: #1e1e1e;
