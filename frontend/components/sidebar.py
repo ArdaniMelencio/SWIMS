@@ -5,6 +5,10 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QIcon
 from PySide6.QtCore import Signal, Qt
 from PySide6.QtSvgWidgets import QSvgWidget
+from PySide6.QtCore import (
+    QPropertyAnimation,
+    QEasingCurve
+)
 
 class Sidebar(QWidget):
 
@@ -34,6 +38,8 @@ class Sidebar(QWidget):
 
         self.sub_db_menu = QFrame()
         self.sub_db_layout = QVBoxLayout(self.sub_db_menu)
+        self.sub_db_layout.setContentsMargins(0, 0, 0, 0)
+        self.sub_db_layout.setSpacing(0)
 
         self.inventory_btn = QPushButton("  —  Inventory")
         self.rts_btn = QPushButton("  —  RTS")
@@ -45,7 +51,6 @@ class Sidebar(QWidget):
         self.rts_btn.clicked.connect(lambda: self.navigate("rts"))
 
         self.layout.addWidget(self.sub_db_menu)
-        self.sub_db_menu.setVisible(False)
 
         self.dashboard_btn.clicked.connect(lambda: self.toggle_menu("db"))
 
@@ -56,6 +61,8 @@ class Sidebar(QWidget):
 
         self.sub_io_menu = QFrame()
         self.sub_io_layout = QVBoxLayout(self.sub_io_menu)
+        self.sub_io_layout.setContentsMargins(0, 0, 0, 0)
+        self.sub_io_layout.setSpacing(0)
 
         self.sIn_btn = QPushButton("  —  Stock In")
         self.sOut_btn = QPushButton("  —  Stock Out")
@@ -69,7 +76,6 @@ class Sidebar(QWidget):
         self.sPull_btn.clicked.connect(lambda: self.navigate("stock_pull"))
 
         self.layout.addWidget(self.sub_io_menu)
-        self.sub_io_menu.setVisible(False)
 
         self.invOperation_btn.clicked.connect(lambda: self.toggle_menu("io"))
 
@@ -80,6 +86,8 @@ class Sidebar(QWidget):
 
         self.sub_im_menu = QFrame()
         self.sub_im_layout = QVBoxLayout(self.sub_im_menu)
+        self.sub_im_layout.setContentsMargins(0, 0, 0, 0)
+        self.sub_im_layout.setSpacing(0)
 
         self.stock_movement_btn = QPushButton("  —  Stock Movement")
         self.product_inventory_btn = QPushButton("  —  Product Inventory")
@@ -93,7 +101,6 @@ class Sidebar(QWidget):
         self.inventory_report_btn.clicked.connect(lambda: self.navigate("inventory_report"))
 
         self.layout.addWidget(self.sub_im_menu)
-        self.sub_im_menu.setVisible(False)
 
         self.invManagement_btn.clicked.connect(lambda: self.toggle_menu("im"))
 
@@ -104,6 +111,8 @@ class Sidebar(QWidget):
 
         self.sub_rtsM_menu = QFrame()
         self.sub_rtsM_layout = QVBoxLayout(self.sub_rtsM_menu)
+        self.sub_rtsM_layout.setContentsMargins(0, 0, 0, 0)
+        self.sub_rtsM_layout.setSpacing(0)
 
         self.rts_record_btn = QPushButton("  —  RTS Record")
         self.rts_status_btn = QPushButton("  —  RTS Status")
@@ -119,7 +128,6 @@ class Sidebar(QWidget):
         self.rts_report_btn.clicked.connect(lambda: self.navigate("rts_report"))
 
         self.layout.addWidget(self.sub_rtsM_menu)
-        self.sub_rtsM_menu.setVisible(False)
 
         self.rtsManagement_btn.clicked.connect(lambda: self.toggle_menu("rts"))
 
@@ -127,11 +135,43 @@ class Sidebar(QWidget):
 
         self.active_menu = None
 
+        self.animations = {}
+
+        menus = [
+            self.sub_db_menu,
+            self.sub_io_menu,
+            self.sub_im_menu,
+            self.sub_rtsM_menu
+        ]
+
+        for menu in menus:
+            menu.setMaximumHeight(0)
+
+            animation = QPropertyAnimation(
+                menu,
+                b"maximumHeight"
+            )
+            animation.setDuration(250)
+            animation.setEasingCurve(QEasingCurve.OutCubic)
+
+            self.animations[menu] = animation
+
     def close_menu(self):
-        self.sub_db_menu.setVisible(False)
-        self.sub_io_menu.setVisible(False)
-        self.sub_im_menu.setVisible(False)
-        self.sub_rtsM_menu.setVisible(False)
+        menus = [
+            self.sub_db_menu,
+            self.sub_io_menu,
+            self.sub_im_menu,
+            self.sub_rtsM_menu
+        ]
+
+        for menu in menus:
+            animation = self.animations[menu]
+
+            animation.stop()
+            animation.setStartValue(menu.maximumHeight())
+            animation.setEndValue(0)
+            animation.stop()
+            animation.start()
 
     def toggle_menu(self, menu):
         mapping = {
@@ -144,19 +184,45 @@ class Sidebar(QWidget):
         if menu not in mapping:
             return
 
-        is_open = mapping[menu][0].isVisible()
+        target_menu, target_button = mapping[menu]
 
-        self.close_menu()
+        is_open = target_menu.maximumHeight() > 0
 
-        for key in mapping:
-            mapping[key][1].setIcon(self.arrow_down)
+        for _, button in mapping.values():
+            button.setIcon(self.arrow_down)
 
         if is_open:
+            animation = self.animations[target_menu]
+
+            animation.stop()
+            animation.setStartValue(target_menu.maximumHeight())
+            animation.setEndValue(0)
+            animation.start()
+
             self.active_menu = None
-        else:
-            mapping[menu][0].setVisible(True)
-            mapping[menu][1].setIcon(self.arrow_up)
-            self.active_menu = menu
+            return
+
+        for m, _ in mapping.values():
+            if m != target_menu:
+                anim = self.animations[m]
+
+                anim.stop()
+                anim.setStartValue(m.maximumHeight())
+                anim.setEndValue(0)
+                anim.start()
+
+        animation = self.animations[target_menu]
+
+        animation.stop()
+        animation.setStartValue(target_menu.maximumHeight())
+        animation.setEndValue(
+            target_menu.sizeHint().height()
+        )
+        animation.stop()
+        animation.start()
+
+        target_button.setIcon(self.arrow_up)
+        self.active_menu = menu
 
     def navigate(self, page):
         self.page_requested.emit(page)
