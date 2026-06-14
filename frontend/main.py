@@ -19,7 +19,7 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle("SWIMS - Zenith™")
         self.resize(1280, 720)
-        self.setWindowIcon(QIcon("frontend/assets/TEMP_ICON.ico")) # TODO: replace with SWIMS LOGO
+        self.setWindowIcon(QIcon("frontend/assets/logo.svg")) 
 
         central = QWidget()
         self.setCentralWidget(central)

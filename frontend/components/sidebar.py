@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QIcon
 from PySide6.QtCore import Signal, Qt
+from PySide6.QtSvgWidgets import QSvgWidget
 
 class Sidebar(QWidget):
 
@@ -22,10 +23,9 @@ class Sidebar(QWidget):
         self.arrow_up = QIcon("frontend/assets/dropup.svg")
 
         # ---------------- TITLE ----------------
-        self.swims_label = QLabel("SWIMS")
-        self.swims_label.setObjectName("swims_label")
-        self.swims_label.setAlignment(Qt.AlignCenter)
-        self.layout.addWidget(self.swims_label)
+        self.logo = QSvgWidget("frontend/assets/logotext.svg")
+        self.logo.setFixedSize(150, 150)
+        self.layout.addWidget(self.logo, alignment=Qt.AlignCenter)
 
         # ---------------- DASHBOARD ----------------
         self.dashboard_btn = QPushButton("Dashboard")

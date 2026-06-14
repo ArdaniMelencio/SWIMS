@@ -4,7 +4,8 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, 
     QLineEdit, QPushButton
 )
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, Qt
+from PySide6.QtSvgWidgets import QSvgWidget
 from shared.schemas import Login
 import requests
 
@@ -15,7 +16,7 @@ class LoginWindow(QWidget):
 
         # self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setFixedSize(400, 450)
-        self.setWindowIcon(QIcon("frontend/assets/TEMP_ICON.ico"))
+        self.setWindowIcon(QIcon("frontend/assets/logo.svg"))
 
         self.layout = QVBoxLayout()
         self.empid_group = QVBoxLayout()
@@ -34,10 +35,8 @@ class LoginWindow(QWidget):
         self.setup_layout()
         
     def setup_labels(self):
-        self.main_label = QLabel()
-        self.main_label.setObjectName('mainLabel')
-        self.main_label.setText('<span style="letter-spacing: 4px;">SWIMS</span>')
-        self.main_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.logo = QSvgWidget("frontend/assets/logotext.svg")
+        self.logo.setFixedSize(200, 200)
 
         self.error_label = QLabel("")
         self.error_label.setStyleSheet("color: red; font-size: 12px;")
@@ -67,10 +66,9 @@ class LoginWindow(QWidget):
         self.pw_input.addAction(self.visible_action, QLineEdit.TrailingPosition)
 
     def setup_layout(self):
-        self.layout.setSpacing(10)
-        self.layout.setContentsMargins(40, 60, 40, 60)
+        self.layout.setContentsMargins(40, 0, 40, 60)
 
-        self.layout.addWidget(self.main_label)
+        self.layout.addWidget(self.logo, alignment=Qt.AlignCenter)
         self.layout.addSpacing(25)
 
         self.empid_group.setSpacing(5)
