@@ -28,49 +28,6 @@ class ProductInventoryPage(QWidget):
         
 
         
-        self.ui_combobox.combobox_prodinv.setView(QListView())
-        self.ui_combobox.combobox_prodinv.setStyleSheet("""
-            QComboBox{
-            background-color: rgb(34, 34, 34);
-            color: rgb(230, 230, 230); 
-            border: 1px solid rgb(244, 246, 252);
-            font-size: 12pt;
-            padding-left: 5px;
-                                                        }
-
-
-            QComboBox:hover {
-                background-color: rgb(45, 45, 45);
-            }
-
-            QComboBox:selected {
-                background-color: rgb(55, 55, 55);
-                color: white;
-            }
-
-            QComboBox QAbstractItemView {
-            background-color:rgb(40, 40, 40);
-            color:rgb(244, 246, 252);
-            selection-background-color: rgb(55, 55, 55);
-            selection-color: white;
-            border: 1px solid rgb(244, 246, 252);
-            padding: 4px;
-            outline: 0;
-            font-size: 10pt;
-            }
-
-            QComboBox::drop-down {
-            border: none;
-            }
-
-            QComboBox::down-arrow {
-            image: url(frontend/assets/dropdown.svg);
-            width: 15px;
-            height: 15px;
-            padding-right: 10px
-
-            }
-                       """)
         
          # 2. CONTROL BAR
 
@@ -78,8 +35,8 @@ class ProductInventoryPage(QWidget):
 
         control_frame.setStyleSheet ("""
             QFrame{
-            background-color: #1e1e1e;
-            border: 1px solid #2a2a2a;
+            background-color:transparent;
+            border: none;
                      }""")
         
         control_layout = QHBoxLayout(control_frame)
@@ -91,8 +48,8 @@ class ProductInventoryPage(QWidget):
         search_container = QWidget()
         search_container.setStyleSheet("""
             QWidget {
-                background-color: #1e1e1e;
-                border: 1px solid #2a2a2a;
+                background-color: #1e1e1e;;
+                border: #2a2a2a;
                 border-left: 3px solid #FFD8A1;
                 border-radius: 5px;
             }
@@ -120,7 +77,7 @@ class ProductInventoryPage(QWidget):
         search_inner_layout.addWidget(search_input)
         control_layout.addWidget(search_container)
         
-        layout.addLayout(control_layout)
+        #layout.addLayout(control_layout)
         layout.addWidget(control_frame)
 
         #load table view
@@ -133,8 +90,21 @@ class ProductInventoryPage(QWidget):
         self.prodinv_table = self.prodinv_tableview.findChild(QTableView, "prod_inv_view")
         prodinv_tableview_file.close()
 
-        self.prodinv_table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        self.prodinv_tableview.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.prodinv_table.setStyleSheet("""
+            QTableView {
+                background-color: transparent;
+                border: none;
+                color: #E6E6E6;
+                gridline-color: #373737;
+            }
+
+            QHeaderView::section {
+                background-color: rgb(148, 128, 82);
+                color: #F4F6FC;
+                padding: 10px;
+                border: 1px solid #373737;
+            }
+            """)
 
         layout.addWidget(self.prodinv_tableview, 6)
 
