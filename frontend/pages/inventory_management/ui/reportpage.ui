@@ -55,6 +55,7 @@ background-color: transparent;
        <property name="styleSheet">
         <string notr="true">QFrame {
 background-color: transparent;
+border: none;
 }</string>
        </property>
        <property name="frameShape">
@@ -650,7 +651,7 @@ QHeaderView::section {
             <property name="geometry">
              <rect>
               <x>30</x>
-              <y>100</y>
+              <y>110</y>
               <width>371</width>
               <height>201</height>
              </rect>
