@@ -2,50 +2,28 @@ QStackedWidget#mainPages {
     background-color: #121212;
 }
 
-QStackedWidget#mainPages > QWidget {
-    background-color: #121212;
-}
-
 QWidget#topbar {
-    background-color: transparent;
-    border: none;
+    background-color: #121212;
 }
 
 QLabel#topbar_title {
     color: #FFFFFF;
     font-size: 16px;
     font-weight: bold;
-    background-color: transparent; 
 }
 
-
-QPushButton#topbar_profile_btn {
-    background-color: #1c1c1c;
-    color: #D4D4D4;
-    border: 1px solid #3d3d3d;
-    border-radius: 4px;
-    padding: 6px 12px;
+QPushButton#profile_btn {
+    border: 2px solid #777777;
+    border-radius: 20px;
 }
 
-QPushButton#topbar_profile_btn:hover {
-    background-color: #222222;
-    color: #FFFFFF;
+QPushButton#topbar_settings_btn {
+    border: none;
+    background: transparent;
 }
 
 QWidget#sidebar {
     background-color: #121212;
-}
-
-QWidget#sidebar * {
-    background-color: transparent;
-}
-
-QWidget#sidebar QLabel {
-    background-color: transparent;
-}
-
-QWidget#sidebar QFrame {
-    background-color: transparent;
 }
 
 QWidget#sidebar QPushButton {

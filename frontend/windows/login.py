@@ -107,6 +107,12 @@ class LoginWindow(QWidget):
             self.visible_action.setIcon(QIcon("frontend/assets/eye_off.svg"))
 
     def handle_login(self):
+        self.error_label.setText("")
+        self.empid_input.setStyleSheet("")
+        self.pw_input.setStyleSheet("")
+
+        self.on_login_success()
+        self.close()
         empid = self.empid_input.text()
         password = self.pw_input.text()
 

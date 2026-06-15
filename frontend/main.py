@@ -87,7 +87,6 @@ class MainWindow(QMainWindow):
         self.sidebar.page_requested.connect(self.switch_page)
 
         self.pages.setCurrentWidget(self.inventory_page)
-        self.topbar.set_title("Inventory Dashboard") 
 
     def switch_page(self, page_name):
         page = self.page_map.get(page_name)
