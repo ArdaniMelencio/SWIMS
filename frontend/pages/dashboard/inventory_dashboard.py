@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
     QGridLayout, QLabel, QFrame, QComboBox, QPushButton, QMenu
 )
+
 from frontend.utilities.style_loader import load_style
 
 class DashboardCard(QFrame):

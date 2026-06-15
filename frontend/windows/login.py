@@ -14,9 +14,9 @@ class LoginWindow(QWidget):
         super().__init__()
         self.on_login_success = on_login_success
 
-        # self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+        # self.setWindowFlags(QtCore.Qt.FramelessWindowHint) # <--- is this deprecated?
         self.setFixedSize(400, 450)
-        self.setWindowIcon(QIcon("frontend/assets/logo.svg"))
+        self.setWindowIcon(QIcon("frontend/assets/logo.svg")) 
 
         self.layout = QVBoxLayout()
         self.empid_group = QVBoxLayout()
@@ -116,7 +116,7 @@ class LoginWindow(QWidget):
         empid = self.empid_input.text()
         password = self.pw_input.text()
 
-        result = requests.post( 
+        result = requests.post( # Change to zeroconf url and request handler as soon as possible
             url="http://127.0.0.1:8000/system/employees/auth/login",               
             json=Login(
                 id=empid,
@@ -136,7 +136,6 @@ class LoginWindow(QWidget):
         else:
             self.error_label.setText("Invalid credentials. Try Again")
 
-            # make inputs red
             self.empid_input.setStyleSheet("""
                 border: 1px solid red;
                 background-color: #1e1e1e;
