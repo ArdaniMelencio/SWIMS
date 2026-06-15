@@ -109,28 +109,38 @@ class InventoryPage(QMainWindow):
             action.setEnabled(False)
         legends_btn.setMenu(menu)
         
-        
         chart_layout.addWidget(legends_btn)
         self.update_chart("Monthly")
         
         left_column.addWidget(chart_card, stretch=3)
         
+        # --------- BOTTOM-LEFT -----------
         low_stock_card = QFrame()
         low_stock_card.setObjectName("LowStockWarningCard")
         low_stock_layout = QVBoxLayout(low_stock_card)
+        low_stock_layout.setSpacing(0)
+        low_stock_layout.setContentsMargins(0, 0, 0, 0)
         
-        warn_title = QLabel("Low Stock")
-        warn_title.setObjectName("LowStockTitle")
-        warn_title.setFont(QFont("Arial", 11, QFont.Weight.Bold))
-        warn_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        low_stock_title = QLabel("Low Stock")
+        low_stock_title.setObjectName("low_stock_title")
+        low_stock_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
-        warn_text = QLabel("⚠️  Lorem Ipsum")
-        warn_text.setObjectName("LowStockAlertText")
-        warn_text.setFont(QFont("Arial", 12, QFont.Weight.Bold))
-        warn_text.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        line = QFrame()
+        line.setObjectName("low_stock_line")
+        line.setFrameShape(QFrame.Shape.HLine)
+        line.setFrameShadow(QFrame.Shadow.Plain)
+        line.setFixedHeight(2)
+
+        product, qty = self.remaining_stock()
+
+        low_stock_lbl = QLabel(f"⚠️  {product} has {qty} pieces remaining")
+        low_stock_lbl.setObjectName("low_stock_lbl")
+        low_stock_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
-        low_stock_layout.addWidget(warn_title)
-        low_stock_layout.addWidget(warn_text)
+        low_stock_layout.addWidget(low_stock_title)
+        low_stock_layout.setSpacing(0)
+        low_stock_layout.addWidget(line)
+        low_stock_layout.addWidget(low_stock_lbl)
         
         left_column.addWidget(low_stock_card, stretch=1)
 
@@ -140,15 +150,14 @@ class InventoryPage(QMainWindow):
         
         pull_title = QLabel("Stock Pull (Per Day)")
         pull_title.setObjectName("stock_pull")
-        pull_title.setFont(QFont("Arial", 13, QFont.Weight.Bold))
         pull_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         pull_container_layout.addWidget(pull_title)
         
         grid_layout = QGridLayout()
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "first_card"), 0, 0)
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "second_card"), 0, 1)
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "third_card"), 1, 0)
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "fourth_card"), 1, 1)
+        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "first_card"), 0, 0) # TODO: Insert from db
+        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "second_card"), 0, 1) # TODO: Insert from db
+        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "third_card"), 1, 0) # TODO: Insert from db
+        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "fourth_card"), 1, 1) # TODO: Insert from db
         pull_container_layout.addLayout(grid_layout)
         
         right_column.addWidget(pull_container, stretch=3)
@@ -157,16 +166,34 @@ class InventoryPage(QMainWindow):
         notif_layout = QVBoxLayout(notif_card)
         
         notif_title = QLabel("Notifications")
-        notif_title.setObjectName("SectionHeaderTitle")
-        notif_title.setFont(QFont("Arial", 13, QFont.Weight.Bold))
+        notif_title.setObjectName("notif_title")
         notif_layout.addWidget(notif_title)
+
+        for empname, action, qty, product in self.action_done():
+            message = f"{empname} {action} {qty} boxes of {product}"
+            notif_layout.addWidget(self.create_alert_bar(message))
         
-        notif_layout.addWidget(self.create_alert_bar("Lorem Ipsum"))
-        notif_layout.addWidget(self.create_alert_bar("Lorem Ipsum"))
         notif_layout.addStretch()
         
         right_column.addWidget(notif_card, stretch=2)
         self.setStyleSheet(local_qss)
+
+
+    def remaining_stock(self):
+        product = ""
+        qty = 0
+
+        return product, qty
+    def action_done(self):   # TODO: Fetch data from db
+        empname = ""
+        action = ""
+        qty = 0
+        product = ""
+        # empname, action, qty, product
+        return [
+            ("John", "pulled", 5, "Tallow Cream"),
+            ("Jane", "added", 2, "Hair Density Spray"),
+        ]
 
     def create_alert_bar(self, text):
         bar = QFrame()

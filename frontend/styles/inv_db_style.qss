@@ -3,7 +3,7 @@ QMainWindow#InventoryDashboardPage, QWidget#DashboardCentralWidget {
 }
 
 QLabel#stock_pull {
-    color: #ffffff;
+    color: #e0e0e0;
     padding-bottom: 8px;
     font-family: 'Avant Garde Regular';
     font-size: 16px;
@@ -16,11 +16,9 @@ QFrame#DashboardCard {
     border-radius: 12px;
     padding: 15px;
 }
-QLabel#DashboardCard QLabel {
-    color: #ffffff;
-}
 
 QLabel#stock_count {
+    color: #e0e0e0;
     padding-bottom: 15px;
     padding-left: 15px;
     font-family: 'Avant Garde Regular';
@@ -34,11 +32,30 @@ QFrame#LowStockWarningCard {
     border-radius: 12px;
     padding: 15px;
 }
-QLabel#LowStockTitle {
+
+QLabel#low_stock_title {
     color: #121212;
+    font-family: 'Avant Garde Regular';
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding-bottom: 5px;
 }
-QLabel#LowStockAlertText {
+
+QFrame#low_stock_line {
+    background-color: rgba(18, 18, 18, 80);
+    border: none;
+    margin-left: -15px;
+    margin-right: -15px;
+}
+
+QLabel#low_stock_lbl {
     color: #ba2525;
+    padding-top: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-family: 'Avant Garde Regular';
 }
 
 QFrame#first_card, QFrame#fourth_card {
@@ -74,14 +91,26 @@ QLabel#pull_stat_unit {
     letter-spacing: 1px;
 }
 
+QLabel#notif_title {
+    color: #e0e0e0;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Avant Garde Regular';
+    padding-bottom: 10px;
+    letter-spacing: 1px;
+}
+
 QFrame#NotificationAlertBar {
-    background-color: #ffffff;
+    background-color: #e0e0e0;
     border-radius: 8px;
+    border: 2px solid #a0a0a0;
     padding: 10px;
 }
 QLabel#NotificationAlertText {
     color: #121212;
-    font-size: 11px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'Avant Garde Regular';
 }
 
 QComboBox#ChartFilterDropdown {
