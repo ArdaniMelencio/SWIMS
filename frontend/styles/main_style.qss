@@ -1,51 +1,36 @@
-    QStackedWidget#mainPages {
-    background-color: #121212;
-}
-
-QStackedWidget#mainPages > QWidget {
+QStackedWidget#mainPages {
     background-color: #121212;
 }
 
 QWidget#topbar {
-    background-color: transparent;
-    border: none;
+    background-color: #121212;
 }
 
 QLabel#topbar_title {
-    color: #FFFFFF;
-    font-size: 16px;
-    font-weight: bold;
-    background-color: transparent; 
+    font-size: 24px; 
+    font-weight: 900; 
+    color: #E3E3E3;
+    padding-left: 4px;
+    padding-top: 16px;
+    font-family: 'Montserrat', 'Segoe UI', 'sans-serif';
 }
 
-
-QPushButton#topbar_profile_btn {
-    background-color: #1c1c1c;
-    color: #D4D4D4;
-    border: 1px solid #3d3d3d;
-    border-radius: 4px;
-    padding: 6px 12px;
+QPushButton#profile_btn {
+    border: none;
+    background: transparent;
+    padding-top: 4px;
+    padding-right: 8px;
 }
 
-QPushButton#topbar_profile_btn:hover {
-    background-color: #222222;
-    color: #FFFFFF;
+QPushButton#topbar_settings_btn {
+    border: none;
+    background: transparent;
+    padding-top: 4px;
+    padding-right: 8px;
 }
 
 QWidget#sidebar {
     background-color: #121212;
-}
-
-QWidget#sidebar * {
-    background-color: transparent;
-}
-
-QWidget#sidebar QLabel {
-    background-color: transparent;
-}
-
-QWidget#sidebar QFrame {
-    background-color: transparent;
 }
 
 QWidget#sidebar QPushButton {
@@ -59,11 +44,4 @@ QWidget#sidebar QPushButton {
 
 QWidget#sidebar QPushButton:hover {
     background-color: #2a2a2a;
-}
-
-QLabel#swims_label {
-    font-weight: 900;
-    font-size: 18px;
-    color: #D4D4D4;
-    background-color: transparent;
 }

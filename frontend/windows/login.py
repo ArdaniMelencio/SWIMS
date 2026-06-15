@@ -4,15 +4,19 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, 
     QLineEdit, QPushButton
 )
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, Qt
+from PySide6.QtSvgWidgets import QSvgWidget
+from shared.schemas import Login
+import requests
 
 class LoginWindow(QWidget):
     def __init__(self, on_login_success):
         super().__init__()
         self.on_login_success = on_login_success
 
+        # self.setWindowFlags(QtCore.Qt.FramelessWindowHint) # <--- is this deprecated?
         self.setFixedSize(400, 450)
-        self.setWindowIcon(QIcon("frontend/assets/TEMP_ICON.ico"))
+        self.setWindowIcon(QIcon("frontend/assets/logo.svg")) 
 
         self.layout = QVBoxLayout()
         self.empid_group = QVBoxLayout()
@@ -31,10 +35,8 @@ class LoginWindow(QWidget):
         self.setup_layout()
         
     def setup_labels(self):
-        self.main_label = QLabel()
-        self.main_label.setObjectName('mainLabel')
-        self.main_label.setText('<span style="letter-spacing: 4px;">SWIMS</span>')
-        self.main_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.logo = QSvgWidget("frontend/assets/logotext.svg")
+        self.logo.setFixedSize(200, 200)
 
         self.error_label = QLabel("")
         self.error_label.setStyleSheet("color: red; font-size: 12px;")
@@ -64,10 +66,9 @@ class LoginWindow(QWidget):
         self.pw_input.addAction(self.visible_action, QLineEdit.TrailingPosition)
 
     def setup_layout(self):
-        self.layout.setSpacing(10)
-        self.layout.setContentsMargins(40, 60, 40, 60)
+        self.layout.setContentsMargins(40, 0, 40, 60)
 
-        self.layout.addWidget(self.main_label)
+        self.layout.addWidget(self.logo, alignment=Qt.AlignCenter)
         self.layout.addSpacing(25)
 
         self.empid_group.setSpacing(5)
@@ -106,15 +107,30 @@ class LoginWindow(QWidget):
             self.visible_action.setIcon(QIcon("frontend/assets/eye_off.svg"))
 
     def handle_login(self):
+        self.error_label.setText("")
+        self.empid_input.setStyleSheet("")
+        self.pw_input.setStyleSheet("")
+
+        self.on_login_success()
+        self.close()
         empid = self.empid_input.text()
         password = self.pw_input.text()
 
-        if empid == "admin" and password == "1234": #TEMPORARY
+        result = requests.post( # Change to zeroconf url and request handler as soon as possible
+            url="http://127.0.0.1:8000/system/employees/auth/login",               
+            json=Login(
+                id=empid,
+                pwd_hash=password
+            ).model_dump()
+
+        )
+
+        if result: # TEMPORARY
             self.error_label.setText("")
             self.empid_input.setStyleSheet("")
             self.pw_input.setStyleSheet("")
 
-            self.on_login_success(empid)
+            self.on_login_success()
             self.close()
 
         else:

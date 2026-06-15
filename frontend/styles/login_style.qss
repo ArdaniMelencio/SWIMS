@@ -15,7 +15,7 @@ QLineEdit {
     padding-left: 2px;
     font-size: 14px;
     border: 1px solid #2a2a2a;
-    border-left: 3px solid #FFD8A1;
+    border-left: 1px solid #FFD8A1;
     background-color: #1e1e1e;
     color: #ffffff;
     border-radius: 5px;
@@ -24,7 +24,7 @@ QLineEdit {
 QLineEdit:focus {
     border: 1px solid #ffbd59;
     background-color: #252525;
-    border-left: 3px solid #fda528;
+    border-left: 1.5px solid #fda528;
 }
 
 QLineEdit::placeholder {

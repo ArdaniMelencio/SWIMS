@@ -1,8 +1,8 @@
 from enum import Enum
 
 class Roles(Enum):
-    ADMIN = "administrator"
-    STAFF = "staff"
+    ADMIN = 0
+    STAFF = 1
     
 class Status(Enum):
     SHIPPED = "Shipped"
