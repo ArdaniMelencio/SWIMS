@@ -2,12 +2,15 @@ QMainWindow#InventoryDashboardPage, QWidget#DashboardCentralWidget {
     background-color: #121212;
 }
 
-/* Universal Panel Sections */
-QLabel#SectionHeaderTitle {
+QLabel#stock_pull {
     color: #ffffff;
+    padding-bottom: 8px;
+    font-family: 'Avant Garde Regular';
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
-/* Core Dashboard Panels (Dark Cards) */
 QFrame#DashboardCard {
     background-color: #1e1e1e;
     border-radius: 12px;
@@ -15,6 +18,15 @@ QFrame#DashboardCard {
 }
 QLabel#DashboardCard QLabel {
     color: #ffffff;
+}
+
+QLabel#stock_count {
+    padding-bottom: 15px;
+    padding-left: 15px;
+    font-family: 'Avant Garde Regular';
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
 QFrame#LowStockWarningCard {
@@ -29,17 +41,39 @@ QLabel#LowStockAlertText {
     color: #ba2525;
 }
 
-/* Pull Statistics Metrics Cards */
-QFrame#PullStatCard {
-    background-color: #f3dc91;
+QFrame#first_card, QFrame#fourth_card {
+    background-color: #f3c991;
     border-radius: 16px;
     padding: 10px;
 }
-QLabel#PullStatCard QLabel {
-    color: #121212;
+
+QFrame#second_card, QFrame#third_card {
+    background-color: #ffc671;
+    border-radius: 16px;
+    padding: 10px;
 }
 
-/* Notifications Feed Bars */
+QLabel#pull_stat_title {
+    color: #121212;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Avant Garde Regular';
+}
+
+QLabel#pull_stat_count {
+    color: #121212;
+    font-size: 48px;
+    font-weight: bold;
+    font-family: 'Avant Garde Regular';
+}
+
+QLabel#pull_stat_unit {
+    color: #121212;
+    font-size: 14px;
+    font-family: 'Avant Garde Regular';
+    letter-spacing: 1px;
+}
+
 QFrame#NotificationAlertBar {
     background-color: #ffffff;
     border-radius: 8px;
@@ -50,17 +84,45 @@ QLabel#NotificationAlertText {
     font-size: 11px;
 }
 
-/* Filtering Dropdown Controllers */
-QComboBox#ChartFilterDropdown, QComboBox#ChartLegendDropdown {
-    background-color: #2a2a2a;
+QComboBox#ChartFilterDropdown {
+    background-color: #181818;
     color: white;
+    border: 1px solid #474747;
     border-radius: 6px;
-    padding: 4px 10px;
+    padding: 6px 12px;
+    min-width: 50px;
+    font-family: 'Avant Garde Regular';
+    font-weight: 600;
 }
-QComboBox#ChartFilterDropdown::drop-down, QComboBox#ChartLegendDropdown::drop-down {
+
+QComboBox#ChartFilterDropdown:hover {
+    border: 1px solid #777777;
+    background-color: #333333;
+}
+
+QComboBox#ChartFilterDropdown::drop-down {
     border: none;
+    width: 20px;
 }
-QComboBox#ChartLegendDropdown {
-    border-radius: 4px;
-    padding: 5px;
+
+QComboBox#ChartFilterDropdown::down-arrow {
+    image: none;
+}
+
+QPushButton#ChartLegendButton {
+    background-color: #181818;
+    color: white;
+    border: 1px solid #474747;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-weight: bold;
+}
+
+QPushButton#ChartLegendButton:hover {
+    background-color: #353535;
+    border: 1px solid #777777;
+}
+
+QPushButton#ChartLegendButton:pressed {
+    background-color: #1f1f1f;
 }

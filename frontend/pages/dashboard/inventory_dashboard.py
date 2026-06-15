@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
-    QGridLayout, QLabel, QFrame, QComboBox
+    QGridLayout, QLabel, QFrame, QComboBox, QPushButton, QMenu
 )
 from frontend.utilities.style_loader import load_style
 
@@ -13,25 +13,26 @@ class DashboardCard(QFrame):
         self.setObjectName("DashboardCard")
 
 class PullStatCard(QFrame):
-    def __init__(self, title, count):
+    def __init__(self, title, count, card_type):
         super().__init__()
-        self.setObjectName("PullStatCard")
+        self.setObjectName(card_type)
+        self.setFixedHeight(175)
         
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
         title_lbl = QLabel(title)
-        title_lbl.setFont(QFont("Arial", 11, QFont.Weight.Bold))
         title_lbl.setWordWrap(True)
         title_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title_lbl.setObjectName("pull_stat_title")
         
         count_lbl = QLabel(str(count))
-        count_lbl.setFont(QFont("Arial", 28, QFont.Weight.Bold))
         count_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        count_lbl.setObjectName("pull_stat_count")
         
         unit_lbl = QLabel("Boxes")
-        unit_lbl.setFont(QFont("Arial", 10))
         unit_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        unit_lbl.setObjectName("pull_stat_unit")
         
         layout.addWidget(title_lbl)
         layout.addWidget(count_lbl)
@@ -44,7 +45,11 @@ class InventoryPage(QMainWindow):
         self.resize(1000, 650)
 
         local_qss = load_style("inv_db_style.qss")
-        self.setStyleSheet(local_qss)
+        from PySide6.QtGui import QFontDatabase
+
+        font_id = QFontDatabase.addApplicationFont(
+            "frontend/assets/fonts/Avant Garde Regular.ttf"
+        )
 
         main_widget = QWidget()
         main_widget.setObjectName("DashboardCentralWidget")
@@ -68,30 +73,45 @@ class InventoryPage(QMainWindow):
         
         chart_header = QHBoxLayout()
         chart_title = QLabel("Stock Count")
-        chart_title.setObjectName("SectionHeaderTitle")
-        chart_title.setFont(QFont("Arial", 14, QFont.Weight.Bold))
+        chart_title.setObjectName("stock_count")
         
         dropdown = QComboBox()
         dropdown.setObjectName("ChartFilterDropdown")
         dropdown.addItems(["Monthly", "Weekly", "Daily"])
+        dropdown.setMinimumWidth(20)
+        dropdown.setMinimumHeight(25)
+
+        dropdown.currentTextChanged.connect(self.update_chart)
         
         chart_header.addWidget(chart_title)
         chart_header.addStretch()
-        chart_header.addWidget(dropdown)
+        chart_header.addWidget(dropdown, alignment=Qt.AlignmentFlag.AlignTop)
         chart_layout.addLayout(chart_header)
 
         # Live Line Chart Layout (pyqtgraph)
         self.plot_widget = pg.PlotWidget()
         self.plot_widget.setBackground('#1e1e1e')
+        self.plot_widget.hideButtons()
         self.plot_widget.showGrid(x=False, y=True, alpha=0.1)
         self.setup_chart_data()
         chart_layout.addWidget(self.plot_widget)
         
-        legends_btn = QComboBox()
-        legends_btn.setObjectName("ChartLegendDropdown")
-        legends_btn.addItem("Legends  ▼")
-        legends_btn.setFixedWidth(120)
+        self.plot_widget.setMouseEnabled(x=False, y=False)
+    
+        legends_btn = QPushButton("Legend")
+        legends_btn.setObjectName("ChartLegendButton")
+        legends_btn.setFixedWidth(90)
+
+        menu = QMenu(legends_btn)
+
+        for text in ["Tallow Cream", "Tallow Facial Wash", "Tallow Day Cream", "Hair Density Spray"]:
+            action = menu.addAction(text)
+            action.setEnabled(False)
+        legends_btn.setMenu(menu)
+        
+        
         chart_layout.addWidget(legends_btn)
+        self.update_chart("Monthly")
         
         left_column.addWidget(chart_card, stretch=3)
         
@@ -119,16 +139,16 @@ class InventoryPage(QMainWindow):
         pull_container_layout = QVBoxLayout(pull_container)
         
         pull_title = QLabel("Stock Pull (Per Day)")
-        pull_title.setObjectName("SectionHeaderTitle")
+        pull_title.setObjectName("stock_pull")
         pull_title.setFont(QFont("Arial", 13, QFont.Weight.Bold))
         pull_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         pull_container_layout.addWidget(pull_title)
         
         grid_layout = QGridLayout()
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X"), 0, 0)
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X"), 0, 1)
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X"), 1, 0)
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X"), 1, 1)
+        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "first_card"), 0, 0)
+        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "second_card"), 0, 1)
+        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "third_card"), 1, 0)
+        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "fourth_card"), 1, 1)
         pull_container_layout.addLayout(grid_layout)
         
         right_column.addWidget(pull_container, stretch=3)
@@ -146,6 +166,7 @@ class InventoryPage(QMainWindow):
         notif_layout.addStretch()
         
         right_column.addWidget(notif_card, stretch=2)
+        self.setStyleSheet(local_qss)
 
     def create_alert_bar(self, text):
         bar = QFrame()
@@ -160,10 +181,34 @@ class InventoryPage(QMainWindow):
         return bar
 
     def setup_chart_data(self):
-        days = [1, 2, 3, 4, 5, 6, 7]
-        self.plot_widget.plot(days, [9000, 8900, 9200, 9000, 8800, 8500, 8300], pen=pg.mkPen('#d1c277', width=2), symbol='o', symbolSize=4)
-        self.plot_widget.plot(days, [10000, 9900, 9500, 9100, 8500, 8300, 8000], pen=pg.mkPen('#785ef0', width=2), symbol='o', symbolSize=4)
-        self.plot_widget.plot(days, [5000, 5000, 3000, 2900, 2700, 2500, 2000], pen=pg.mkPen('#fe6100', width=2), symbol='o', symbolSize=4)
         
-        self.plot_widget.getAxis('left').setPen('#ffffff')
-        self.plot_widget.getAxis('bottom').setPen('#ffffff')
+        self.plot_widget.getAxis('left').setPen("#9B9B9B")
+        self.plot_widget.getAxis('bottom').setPen("#9B9B9B")
+    
+    def update_chart(self, period):
+        self.plot_widget.clear()
+
+        if period == "Daily":
+            categories = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+            values = [] # TODO: Insert from db
+
+        elif period == "Weekly":
+            categories = [str(i) for i in range(1, 32)]
+            values = [] # TODO: Insert from db
+
+        else:  # Monthly
+            categories = [
+                "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+            ]
+            values = [] # TODO: Insert from db
+
+        ticks = [(i, label) for i, label in enumerate(categories)]
+
+        self.plot_widget.getAxis("bottom").setTicks([ticks])
+
+        self.plot_widget.setXRange(-0.5, len(categories) - 0.5)
+
+        if values:
+            x = list(range(len(values)))
+            self.plot_widget.plot(x, values, pen="w")
