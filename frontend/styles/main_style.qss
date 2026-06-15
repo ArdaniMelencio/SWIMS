@@ -11,13 +11,15 @@ QLabel#topbar_title {
     font-weight: 900; 
     color: #E3E3E3;
     padding-left: 4px;
-    padding-top: 8px;
+    padding-top: 16px;
     font-family: 'Montserrat', 'Segoe UI', 'sans-serif';
 }
 
 QPushButton#profile_btn {
-    border: 2px solid #777777;
-    border-radius: 20px;
+    border: none;
+    background: transparent;
+    padding-top: 4px;
+    padding-right: 8px;
 }
 
 QPushButton#topbar_settings_btn {
@@ -42,11 +44,4 @@ QWidget#sidebar QPushButton {
 
 QWidget#sidebar QPushButton:hover {
     background-color: #2a2a2a;
-}
-
-QLabel#swims_label {
-    font-weight: 900;
-    font-size: 18px;
-    color: #D4D4D4;
-    background-color: transparent;
 }
