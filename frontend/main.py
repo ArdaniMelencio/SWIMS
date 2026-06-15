@@ -84,6 +84,20 @@ class MainWindow(QMainWindow):
             "rts_status": self.rts_status_page,
         }
 
+        self.page_titles = {
+            "inventory": "INVENTORY",
+            "rts": "RTS",
+            "inventory_report": "INVENTORY REPORT",
+            "product_inventory": "PRODUCT INVENTORY",
+            "stock_movement": "STOCK MOVEMENT",
+            "stock_in": "STOCK IN",
+            "stock_out": "STOCK OUT",
+            "stock_pull": "STOCK PULL",
+            "rts_record": "RTS RECORDS",
+            "rts_report": "RTS REPORTS",
+            "rts_status": "RTS STATUS",
+        }
+
         self.sidebar.page_requested.connect(self.switch_page)
 
         self.pages.setCurrentWidget(self.inventory_page)
@@ -93,12 +107,18 @@ class MainWindow(QMainWindow):
 
         if page:
             self.pages.setCurrentWidget(page)
-            
-            clean_title = page_name.replace("_", " ").title()
-            self.topbar.set_title(clean_title)
-    
+
+            title = self.page_titles.get(page_name, page_name)
+            self.topbar.set_title(title)
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    
+    from PySide6.QtGui import QFontDatabase
+
+    font_id = QFontDatabase.addApplicationFont(
+        "frontend/assets/fonts/Montserrat-Regular.ttf"
+    )
 
     login_stylesheet = load_style("login_style.qss")
     app.setStyleSheet(login_stylesheet)

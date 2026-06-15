@@ -16,8 +16,8 @@ class Topbar(QWidget):
         self.layout.setContentsMargins(20, 0, 20, 0) 
         self.layout.setSpacing(15)
 
-        self.title_label = QLabel("Inventory")
-        self.title_label.setObjectName("toadminpbar_title")
+        self.title_label = QLabel("INVENTORY")
+        self.title_label.setObjectName("topbar_title")
         self.layout.addWidget(self.title_label)
 
         self.layout.addStretch()
@@ -30,6 +30,8 @@ class Topbar(QWidget):
         self.profile_btn.clicked.connect(self.show_profile_menu)
         self.layout.addWidget(self.profile_btn)
 
+        self.layout.addSpacing(10)
+
         self.settings_btn = QPushButton()
         self.settings_btn.setObjectName("topbar_settings_btn")
         self.settings_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -37,6 +39,15 @@ class Topbar(QWidget):
         self.settings_btn.setFixedSize(40, 40)
         self.settings_btn.setIconSize(QSize(30, 30))
         self.layout.addWidget(self.settings_btn)
+
+        buttons_container = QWidget()
+        buttons_layout = QHBoxLayout(buttons_container)
+        buttons_layout.setContentsMargins(0, 10, 0, 0)
+        buttons_layout.addWidget(self.profile_btn)
+        buttons_layout.addSpacing(10)
+        buttons_layout.addWidget(self.settings_btn)
+
+        self.layout.addWidget(buttons_container)
 
     def set_title(self, text: str):
         self.title_label.setText(text)
