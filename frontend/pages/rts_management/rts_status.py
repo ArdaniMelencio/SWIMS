@@ -2,10 +2,10 @@ import sys
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QTableView, QHeaderView, QAbstractItemView, QApplication, QDialog,
-    QComboBox, QMessageBox, QDateEdit
+    QComboBox, QMessageBox, QDateEdit, QGraphicsDropShadowEffect
 )
-from PySide6.QtCore import Qt, QDate
-from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem
+from PySide6.QtCore import Qt, QDate, QRegularExpression
+from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QRegularExpressionValidator, QColor
 
 
 class UpdateStatusDialog(QDialog):
@@ -29,7 +29,7 @@ class UpdateStatusDialog(QDialog):
         self.setAttribute(Qt.WA_TranslucentBackground)
 
     def setup_ui(self):
-        """Assembles internal framing wrappers cleanly."""
+        """Assembles internal framing wrappers and sets up soft background drop shadow elements cleanly."""
         dialog_layout = QVBoxLayout(self)
         dialog_layout.setContentsMargins(10, 10, 10, 10)
 
@@ -41,6 +41,13 @@ class UpdateStatusDialog(QDialog):
         wrapper_layout.setContentsMargins(0, 0, 0, 25)
         wrapper_layout.setSpacing(15)
         wrapper_layout.setAlignment(Qt.AlignTop)
+
+        shadow = QGraphicsDropShadowEffect(self)
+        shadow.setBlurRadius(25)          # How soft/spread out the shadow is
+        shadow.setXOffset(0)              # Center the shadow horizontally
+        shadow.setYOffset(4)              # Push the shadow slightly downward for a natural hang
+        shadow.setColor(QColor(0, 0, 0, 180)) # Dark black shadow with a smooth alpha opacity
+        wrapper.setGraphicsEffect(shadow)
 
         # Title Header Styling
         header_bar = QLabel("Update RTS Status")
@@ -64,7 +71,7 @@ class UpdateStatusDialog(QDialog):
         dialog_layout.addWidget(wrapper)
 
     def build_form_fields(self):
-        """Constructs input components and connects structural value listeners."""
+        """Constructs input components and connects structured formatting regex validator constraints."""
         form_layout = QVBoxLayout()
         form_layout.setContentsMargins(25, 5, 25, 5)
         form_layout.setSpacing(12)
@@ -94,12 +101,17 @@ class UpdateStatusDialog(QDialog):
         form_layout.addWidget(waybill_label)
         form_layout.addWidget(self.waybill_dropdown)
 
-        # Reason Entry Field Textbox
+        # Reason Entry Field Textbox (Alphanumeric with basic sentence formatting punctuation rules)
         reason_label = QLabel("Reason of Return")
         reason_label.setStyleSheet(label_css)
         self.reason_input = QLineEdit()
-        self.reason_input.setPlaceholderText("Enter reason for return status")
+        self.reason_input.setPlaceholderText("Enter reason description details")
         self.reason_input.setStyleSheet(input_css)
+        
+        # Regex: Letters, numbers, spaces, commas, hyphens, and single full stops allowed
+        reason_regex = QRegularExpression(r"^[a-zA-Z0-9\s\,\.\-]*$")
+        self.reason_input.setValidator(QRegularExpressionValidator(reason_regex, self))
+        
         form_layout.addWidget(reason_label)
         form_layout.addWidget(self.reason_input)
 
