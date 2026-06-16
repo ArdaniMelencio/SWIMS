@@ -107,17 +107,11 @@ class LoginWindow(QWidget):
             self.visible_action.setIcon(QIcon("frontend/assets/eye_off.svg"))
 
     def handle_login(self):
-        self.error_label.setText("")
-        self.empid_input.setStyleSheet("")
-        self.pw_input.setStyleSheet("")
-
-        self.on_login_success()
-        self.close()
         empid = self.empid_input.text()
         password = self.pw_input.text()
 
         result = requests.post( # Change to zeroconf url and request handler as soon as possible
-            url="http://127.0.0.1:8000/system/employees/auth/login",               
+            url="http://127.0.0.1:6700/system/employees/auth/login",               
             json=Login(
                 id=empid,
                 pwd_hash=password

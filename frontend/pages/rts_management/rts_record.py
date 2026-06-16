@@ -104,8 +104,8 @@ class AddRecordDialog(QDialog):
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
         self.sku_dropdown.addItems([
-            "Choose Product SKU", "hairdensityspray", "tallowcleanser", 
-            "tallowcream", "tallowdaycream"
+            "Choose Product SKU", "Tallow Hair Spray", "Tallow Facial Wash", 
+            "Tallow Cream", "Tallow Sun Screen"
         ])
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
