@@ -1,0 +1,47 @@
+QStackedWidget#mainPages {
+    background-color: #121212;
+}
+
+QWidget#topbar {
+    background-color: #121212;
+}
+
+QLabel#topbar_title {
+    font-size: 24px; 
+    font-weight: 900; 
+    color: #E3E3E3;
+    padding-left: 4px;
+    padding-top: 16px;
+    font-family: 'Montserrat', 'Segoe UI', 'sans-serif';
+}
+
+QPushButton#profile_btn {
+    border: none;
+    background: transparent;
+    padding-top: 4px;
+    padding-right: 8px;
+}
+
+QPushButton#topbar_settings_btn {
+    border: none;
+    background: transparent;
+    padding-top: 4px;
+    padding-right: 8px;
+}
+
+QWidget#sidebar {
+    background-color: #121212;
+}
+
+QWidget#sidebar QPushButton {
+    background-color: transparent;
+    color: white;
+    padding: 12px;
+    text-align: left;
+    border: none;
+    font-size: 14px;
+}
+
+QWidget#sidebar QPushButton:hover {
+    background-color: #2a2a2a;
+}
