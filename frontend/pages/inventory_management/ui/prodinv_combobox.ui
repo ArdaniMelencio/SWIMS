@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1124</width>
+    <height>96</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <widget class="QFrame" name="frame">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>10</y>
+     <width>191</width>
+     <height>49</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QFrame{
+background-color: transparent;
+border: none; }</string>
+   </property>
+   <property name="frameShape">
+    <enum>QFrame::StyledPanel</enum>
+   </property>
+   <property name="frameShadow">
+    <enum>QFrame::Raised</enum>
+   </property>
+   <widget class="QComboBox" name="combobox_prodinv">
+    <property name="geometry">
+     <rect>
+      <x>20</x>
+      <y>10</y>
+      <width>149</width>
+      <height>33</height>
+     </rect>
+    </property>
+    <property name="font">
+     <font>
+      <pointsize>10</pointsize>
+     </font>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QComboBox {
+    background-color: #252525;
+    color: white;
+
+    border: 1px solid white;
+    border-radius: 3px;
+
+    padding: 4px 8px;
+}
+
+QComboBox:hover {
+    border: 1px solid #F0CB76;
+}
+
+QComboBox::drop-down {
+    border: none;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #252525;
+    color: white;
+
+    border: 1px solid white;
+
+    selection-background-color: #F0CB76;
+    selection-color: black;
+	font-size: 10px
+}
+QComboBox::down-arrow {
+    image: url(frontend/assets/dropdown.svg);
+    width: 12px;
+    height: 12px;
+}</string>
+    </property>
+    <item>
+     <property name="text">
+      <string>Tallow Cream</string>
+     </property>
+    </item>
+    <item>
+     <property name="text">
+      <string>Tallow Day Cream</string>
+     </property>
+    </item>
+    <item>
+     <property name="text">
+      <string>Tallow Facial Wash</string>
+     </property>
+    </item>
+    <item>
+     <property name="text">
+      <string>Hair Density Spray</string>
+     </property>
+    </item>
+   </widget>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

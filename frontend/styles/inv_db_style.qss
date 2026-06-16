@@ -1,0 +1,157 @@
+QMainWindow#InventoryDashboardPage, QWidget#DashboardCentralWidget {
+    background-color: #121212;
+}
+
+QLabel#stock_pull {
+    color: #e0e0e0;
+    padding-bottom: 8px;
+    font-family: 'Avant Garde Regular';
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QFrame#DashboardCard {
+    background-color: #1e1e1e;
+    border-radius: 12px;
+    padding: 15px;
+}
+
+QLabel#stock_count {
+    color: #e0e0e0;
+    padding-bottom: 15px;
+    padding-left: 15px;
+    font-family: 'Avant Garde Regular';
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QFrame#LowStockWarningCard {
+    background-color: #ecbe72;
+    border-radius: 12px;
+    padding: 15px;
+}
+
+QLabel#low_stock_title {
+    color: #121212;
+    font-family: 'Avant Garde Regular';
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding-bottom: 5px;
+}
+
+QFrame#low_stock_line {
+    background-color: rgba(18, 18, 18, 80);
+    border: none;
+    margin-left: -15px;
+    margin-right: -15px;
+}
+
+QLabel#low_stock_lbl {
+    color: #ba2525;
+    padding-top: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-family: 'Avant Garde Regular';
+}
+
+QFrame#first_card, QFrame#fourth_card {
+    background-color: #f3c991;
+    border-radius: 16px;
+    padding: 10px;
+}
+
+QFrame#second_card, QFrame#third_card {
+    background-color: #ffc671;
+    border-radius: 16px;
+    padding: 10px;
+}
+
+QLabel#pull_stat_title {
+    color: #121212;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Avant Garde Regular';
+}
+
+QLabel#pull_stat_count {
+    color: #121212;
+    font-size: 48px;
+    font-weight: bold;
+    font-family: 'Avant Garde Regular';
+}
+
+QLabel#pull_stat_unit {
+    color: #121212;
+    font-size: 14px;
+    font-family: 'Avant Garde Regular';
+    letter-spacing: 1px;
+}
+
+QLabel#notif_title {
+    color: #e0e0e0;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Avant Garde Regular';
+    padding-bottom: 10px;
+    letter-spacing: 1px;
+}
+
+QFrame#NotificationAlertBar {
+    background-color: #e0e0e0;
+    border-radius: 8px;
+    border: 2px solid #a0a0a0;
+    padding: 10px;
+}
+QLabel#NotificationAlertText {
+    color: #121212;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'Avant Garde Regular';
+}
+
+QComboBox#ChartFilterDropdown {
+    background-color: #181818;
+    color: white;
+    border: 1px solid #474747;
+    border-radius: 6px;
+    padding: 6px 12px;
+    min-width: 50px;
+    font-family: 'Avant Garde Regular';
+    font-weight: 600;
+}
+
+QComboBox#ChartFilterDropdown:hover {
+    border: 1px solid #777777;
+    background-color: #333333;
+}
+
+QComboBox#ChartFilterDropdown::drop-down {
+    border: none;
+    width: 20px;
+}
+
+QComboBox#ChartFilterDropdown::down-arrow {
+    image: none;
+}
+
+QPushButton#ChartLegendButton {
+    background-color: #181818;
+    color: white;
+    border: 1px solid #474747;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-weight: bold;
+}
+
+QPushButton#ChartLegendButton:hover {
+    background-color: #353535;
+    border: 1px solid #777777;
+}
+
+QPushButton#ChartLegendButton:pressed {
+    background-color: #1f1f1f;
+}
