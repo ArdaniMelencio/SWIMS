@@ -358,6 +358,7 @@ class StockPullPage(QWidget):
         header.setSectionResizeMode(QHeaderView.Stretch)
         self.main_layout.addWidget(self.table)
 
+    #remove if wala na mock
     def load_initial_data(self):
         """Loads dataset rows into baseline model matrix containers on startup initialization."""
         for req_id, sku, qty, location, emp in DUMMY_STOCK_PULL_RECORDS:

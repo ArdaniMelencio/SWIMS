@@ -334,6 +334,7 @@ class StockInPage(QWidget):
         header.setSectionResizeMode(QHeaderView.Stretch)
         self.main_layout.addWidget(self.table)
 
+    #Remove pag wala na mock data
     def load_initial_data(self):
         """Loads dataset rows into target backend storage structures."""
         for ack, sku, qty_box, qty_per, emp in DUMMY_STOCK_RECORDS:
