@@ -2,10 +2,10 @@ import sys
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QTableView, QHeaderView, QAbstractItemView, QApplication, QDialog,
-    QComboBox, QMessageBox
+    QComboBox, QMessageBox, QGraphicsDropShadowEffect
 )
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem
+from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QColor
 
 class DispatchStockDialog(QDialog):
     """
@@ -20,7 +20,7 @@ class DispatchStockDialog(QDialog):
         """Maps fixed boundaries and sets transparency tracking canvas properties."""
         self.setWindowTitle("Dispatch Stock")
         self.setModal(True)
-        self.setFixedSize(550, 430)
+        self.setFixedSize(550, 360)  # Shrunk height slightly since Waybill field is removed
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
 
@@ -37,6 +37,13 @@ class DispatchStockDialog(QDialog):
         wrapper_layout.setContentsMargins(0, 0, 0, 25)
         wrapper_layout.setSpacing(20)
         wrapper_layout.setAlignment(Qt.AlignTop)
+
+        shadow = QGraphicsDropShadowEffect(self)
+        shadow.setBlurRadius(25)          # How soft/spread out the shadow is
+        shadow.setXOffset(0)              # Center the shadow horizontally
+        shadow.setYOffset(4)              # Push the shadow slightly downward for a natural hang
+        shadow.setColor(QColor(0, 0, 0, 180)) # Dark black shadow with a smooth alpha opacity
+        wrapper.setGraphicsEffect(shadow)
 
         # Title Label Definition
         header_bar = QLabel("Dispatch Stock")
@@ -60,32 +67,23 @@ class DispatchStockDialog(QDialog):
         dialog_layout.addWidget(wrapper)
 
     def build_form_layout(self):
-        """Encapsulates input field properties and styles text headings."""
+        """Encapsulates input field properties and applies formatting constraints to numeric values."""
         form_layout = QVBoxLayout()
         form_layout.setContentsMargins(25, 5, 25, 5)
         form_layout.setSpacing(15)
 
         input_css = """
-            QLineEdit, QComboBox {
+            QComboBox, QLineEdit {
                 background-color: #242424; border: 1px solid #3a3a3a; border-radius: 6px;
                 color: #ffffff; padding: 8px 12px; font-size: 14px;
             }
-            QLineEdit:focus, QComboBox:focus { border: 1px solid #fda528; }
+            QComboBox:focus, QLineEdit:focus { border: 1px solid #fda528; }
             QComboBox::drop-down { border: none; padding-right: 10px; }
             QAbstractItemView { background-color: #242424; color: #ffffff; border: 1px solid #3a3a3a; selection-background-color: #A38A53; }
         """
         label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
 
-        # Waybill Element
-        waybill_label = QLabel("Waybill Number")
-        waybill_label.setStyleSheet(label_css)
-        self.waybill_input = QLineEdit()
-        self.waybill_input.setPlaceholderText("Enter Waybill / Tracking Reference Number")
-        self.waybill_input.setStyleSheet(input_css)
-        form_layout.addWidget(waybill_label)
-        form_layout.addWidget(self.waybill_input)
-
-        # SKU Element
+        # 1. SKU Element Dropdown Selector
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
@@ -94,12 +92,14 @@ class DispatchStockDialog(QDialog):
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
 
-        # Quantity Dispatched Element
+        # 2. Quantity Dispatched Element (Positive Numeric Constraint)
         qty_label = QLabel("Quantity (per Product)")
         qty_label.setStyleSheet(label_css)
         self.qty_input = QLineEdit()
-        self.qty_input.setPlaceholderText("Enter Individual Item Quantity Dispatched")
+        self.qty_input.setPlaceholderText("Enter Quantity per Item Dispatched")
         self.qty_input.setStyleSheet(input_css)
+        # Rejects negative signs or zeros directly, locks entry range from 1 to 999999
+        self.qty_input.setValidator(QIntValidator(1, 999999, self))
         form_layout.addWidget(qty_label)
         form_layout.addWidget(self.qty_input)
 
@@ -132,29 +132,50 @@ class DispatchStockDialog(QDialog):
         return btn_layout
 
     def validate_and_accept(self):
-        """Mandates all fields are answered with data values before submitting."""
-        waybill = self.waybill_input.text().strip()
+        """Mandates all fields are answered with valid data values before submitting."""
         sku = self.sku_dropdown.currentText()
         qty = self.qty_input.text().strip()
 
-        if not waybill or sku == "Choose Product SKU" or not qty:
-            error_msg = QMessageBox(self)
-            error_msg.setIcon(QMessageBox.Warning)
-            error_msg.setWindowTitle("Incomplete Data")
-            error_msg.setText("All input fields must be answered before saving.")
-            error_msg.setStyleSheet("""
-                QMessageBox { background-color: #1a1a1a; } QLabel { color: #ffffff; font-size: 14px; }
-                QPushButton { background-color: #fda528; color: #121212; padding: 5px 15px; border-radius: 4px; }
-            """)
-            error_msg.exec()
+        if sku == "Choose Product SKU" or not qty:
+            self.show_validation_error("All input fields must be answered before saving.")
             return
+
+        if int(qty) <= 0:
+            self.show_validation_error("Quantity must be a positive number greater than zero.")
+            return
+
         self.accept()
 
+    def show_validation_error(self, message):
+        """Displays formatted error validation box responses."""
+        error_msg = QMessageBox(self)
+        error_msg.setIcon(QMessageBox.Warning)
+        error_msg.setWindowTitle("Invalid Entry Data")
+        error_msg.setText(message)
+        error_msg.setStyleSheet("""
+            QMessageBox { background-color: #1a1a1a; } QLabel { color: #ffffff; font-size: 14px; }
+            QPushButton { background-color: #fda528; color: #121212; padding: 5px 15px; border-radius: 4px; }
+        """)
+        error_msg.exec()
+
     def get_form_data(self):
-        """Exposes raw text components outside the dialog space canvas."""
+        """Exposes raw items and automatically maps the text values into official descriptions."""
+        sku_key = self.sku_dropdown.currentText()
+        
+        # Dictionary lookup selector for auto-generating product titles based on SKU choices
+        product_mappings = {
+            "tallowcream": "Anti-Aging Tallow Cream",
+            "tallowdaycream": "Anti-Aging Tallow Day Cream",
+            "tallowcleanser": "Anti-Aging Tallow Cleanser",
+            "hairdensityspray": "Advanced Hair Density Spray"
+        }
+        
+        # Grabs description name fallback matching value if key mapping breaks down
+        product_name = product_mappings.get(sku_key, "Unknown Product Name")
+
         return {
-            "waybill": self.waybill_input.text().strip(),
-            "sku": self.sku_dropdown.currentText(),
+            "product_name": product_name,
+            "sku": sku_key,
             "qty": self.qty_input.text().strip()
         }
 
@@ -193,7 +214,7 @@ class StockOutPage(QWidget):
         search_icon.setStyleSheet("border: none; background: transparent;")
 
         search_input = QLineEdit()
-        search_input.setPlaceholderText("Search Waybill, SKU, etc....")
+        search_input.setPlaceholderText("Search Product Name, SKU, etc....")
         search_input.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
 
         search_inner_layout.addWidget(search_icon)
@@ -217,7 +238,9 @@ class StockOutPage(QWidget):
         """Assembles specific horizontal item tracking matrix grids."""
         self.table = QTableView()
         self.table_model = QStandardItemModel()
-        self.table_model.setHorizontalHeaderLabels(["Waybill Number", "SKU", "Quantity (per Product)", "Employee ID"])
+        
+        # Updated header mapping: Waybill replaced by Product Name column header block
+        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Quantity (per Product)", "Employee ID"])
         self.table.setModel(self.table_model)
 
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -248,11 +271,11 @@ class StockOutPage(QWidget):
             data = dialog.get_form_data()
             
             # TODO: Backend Database Integration Hooks
-            # payload = {"waybill": data["waybill"], "sku": data["sku"], "qty": int(data["qty"]), "dispatcher": self.current_user}
+            # payload = {"product_name": data["product_name"], "sku": data["sku"], "qty": int(data["qty"]), "dispatcher": self.current_user}
             # requests.post("http://127.0.0.1:8000/system/inventory/stock-out", json=payload)
             
             new_row_items = [
-                QStandardItem(data["waybill"]),
+                QStandardItem(data["product_name"]), # Dynamic lookup name inserted cleanly here
                 QStandardItem(data["sku"]),
                 QStandardItem(data["qty"]),
                 QStandardItem(self.current_user)

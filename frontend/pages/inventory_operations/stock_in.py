@@ -2,16 +2,17 @@ import sys
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QTableView, QHeaderView, QAbstractItemView, QApplication, QDialog,
-    QComboBox, QMessageBox
+    QComboBox, QMessageBox, QGraphicsDropShadowEffect
 )
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem
+from PySide6.QtCore import Qt, QRegularExpression
+from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QRegularExpressionValidator, QColor
 
 class AddStockDialog(QDialog):
     """
     Modal Dialog form for recording new inventory allocations (Stock In).
     
-    Validates user entry inputs before committing changes to the visual dashboard.
+    Validates user entry constraints (alphanumeric requirements, positive integer limits)
+    and formats visual structures with clean layout styling metrics.
     """
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -35,6 +36,15 @@ class AddStockDialog(QDialog):
         wrapper.setStyleSheet("""
             QWidget { background-color: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 16px; }
         """)
+        
+        # Soft ambient depth drop shadow initialization
+        shadow = QGraphicsDropShadowEffect(self)
+        shadow.setBlurRadius(25)
+        shadow.setXOffset(0)
+        shadow.setYOffset(4)
+        shadow.setColor(QColor(0, 0, 0, 180))
+        wrapper.setGraphicsEffect(shadow)
+
         wrapper_layout = QVBoxLayout(wrapper)
         wrapper_layout.setContentsMargins(0, 0, 0, 25)
         wrapper_layout.setSpacing(20)
@@ -62,7 +72,7 @@ class AddStockDialog(QDialog):
         dialog_layout.addWidget(wrapper)
 
     def build_form_layout(self):
-        """Constructs entry data components and styles container labels."""
+        """Constructs entry data components and applies strict input formatting constraints."""
         form_layout = QVBoxLayout()
         form_layout.setContentsMargins(25, 5, 25, 5)
         form_layout.setSpacing(15)
@@ -78,16 +88,21 @@ class AddStockDialog(QDialog):
         """
         label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
 
-        # Acknowledgement Element
+        # 1. Acknowledgement Element (Alphanumeric constraint)
         ack_label = QLabel("Acknowledgement")
         ack_label.setStyleSheet(label_css)
         self.ack_input = QLineEdit()
         self.ack_input.setPlaceholderText("Enter Acknowledgement Receipt")
         self.ack_input.setStyleSheet(input_css)
+        
+        # Regex: Allows letters, numbers, hyphens, and spaces only
+        alphanumeric_regex = QRegularExpression(r"^[a-zA-Z0-9\s\-]*$")
+        self.ack_input.setValidator(QRegularExpressionValidator(alphanumeric_regex, self))
+        
         form_layout.addWidget(ack_label)
         form_layout.addWidget(self.ack_input)
 
-        # SKU Element
+        # 2. SKU Element
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
@@ -96,21 +111,26 @@ class AddStockDialog(QDialog):
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
 
-        # Master Box Quantity Element
+        # Positive Numeric Constraint (Locks values starting from 1 to avoid zeros or negatives)
+        positive_int_validator = QIntValidator(1, 999999, self)
+
+        # 3. Master Box Quantity Element (Positive Numeric)
         qty_box_label = QLabel("Quantity (Box)")
         qty_box_label.setStyleSheet(label_css)
         self.qty_box_input = QLineEdit()
         self.qty_box_input.setPlaceholderText("Enter Box Quantity")
         self.qty_box_input.setStyleSheet(input_css)
+        self.qty_box_input.setValidator(positive_int_validator)
         form_layout.addWidget(qty_box_label)
         form_layout.addWidget(self.qty_box_input)
 
-        # Unit Capacity Count Element
+        # 4. Unit Capacity Count Element (Positive Numeric)
         qty_per_label = QLabel("Quantity per Box")
         qty_per_label.setStyleSheet(label_css)
         self.qty_per_input = QLineEdit()
         self.qty_per_input.setPlaceholderText("Enter Quantity in Box")
         self.qty_per_input.setStyleSheet(input_css)
+        self.qty_per_input.setValidator(positive_int_validator)
         form_layout.addWidget(qty_per_label)
         form_layout.addWidget(self.qty_per_input)
 
@@ -149,21 +169,37 @@ class AddStockDialog(QDialog):
         qty_box = self.qty_box_input.text().strip()
         qty_per = self.qty_per_input.text().strip()
 
+        # Structural Empty Field Trap Guard
         if not ack or sku == "Choose Product SKU" or not qty_box or not qty_per:
-            error_msg = QMessageBox(self)
-            error_msg.setIcon(QMessageBox.Warning)
-            error_msg.setWindowTitle("Incomplete Data")
-            error_msg.setText("All input fields must be answered before saving.")
-            error_msg.setStyleSheet("""
-                QMessageBox { background-color: #1a1a1a; } QLabel { color: #ffffff; font-size: 14px; }
-                QPushButton { background-color: #fda528; color: #121212; padding: 5px 15px; border-radius: 4px; }
-            """)
-            error_msg.exec()
+            self.show_validation_error("All input fields must be answered before saving.")
             return
+
+        # Double check to prevent 0 entries slipping past the validator logic boundaries
+        if int(qty_box) <= 0 or int(qty_per) <= 0:
+            self.show_validation_error("Quantities cannot be zero or negative values.")
+            return
+
         self.accept()
 
+    def show_validation_error(self, message):
+        """Helper to show uniform error dialog feedback popups."""
+        error_msg = QMessageBox(self)
+        error_msg.setIcon(QMessageBox.Warning)
+        error_msg.setWindowTitle("Invalid Entry Data")
+        error_msg.setText(message)
+        error_msg.setStyleSheet("""
+            QMessageBox { background-color: #1a1a1a; } QLabel { color: #ffffff; font-size: 14px; }
+            QPushButton { background-color: #fda528; color: #121212; padding: 5px 15px; border-radius: 4px; }
+        """)
+        error_msg.exec()
+
     def get_form_data(self):
-        """Packages validated dictionary fields for parent model retrieval."""
+        """
+        Gathers raw contextual input text references from input slots.
+        
+        Returns:
+            dict: Structured keys tracking string layout form parameters.
+        """
         return {
             "ack": self.ack_input.text().strip(),
             "sku": self.sku_dropdown.currentText(),

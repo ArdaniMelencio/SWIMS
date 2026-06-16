@@ -2,14 +2,16 @@ import sys
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QTableView, QHeaderView, QAbstractItemView, QApplication, QDialog,
-    QComboBox, QMessageBox
+    QComboBox, QMessageBox, QGraphicsDropShadowEffect
 )
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem
+from PySide6.QtCore import Qt, QRegularExpression
+from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QRegularExpressionValidator, QColor
 
 class PullStockDialog(QDialog):
     """
     Dialog modal prompt window for establishing internal location staging requests (Stock Pull).
+    
+    Validates user constraints such as data types and empty rules before allowing save choice updates.
     """
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -37,6 +39,13 @@ class PullStockDialog(QDialog):
         wrapper_layout.setContentsMargins(0, 0, 0, 25)
         wrapper_layout.setSpacing(20)
 
+        shadow = QGraphicsDropShadowEffect(self)
+        shadow.setBlurRadius(25)          # How soft/spread out the shadow is
+        shadow.setXOffset(0)              # Center the shadow horizontally
+        shadow.setYOffset(4)              # Push the shadow slightly downward for a natural hang
+        shadow.setColor(QColor(0, 0, 0, 180)) # Dark black shadow with a smooth alpha opacity
+        wrapper.setGraphicsEffect(shadow)
+
         # Title Branding Field Construction
         header_bar = QLabel("Pull Stock Request")
         header_bar.setAlignment(Qt.AlignCenter)
@@ -60,7 +69,7 @@ class PullStockDialog(QDialog):
         dialog_layout.addWidget(wrapper)
 
     def build_form_layout(self):
-        """Generates item parameter dropdown pickers and stylized string entry textboxes."""
+        """Generates item parameter dropdown pickers and stylized string entry textboxes with validators."""
         form_layout = QVBoxLayout()
         form_layout.setContentsMargins(25, 5, 25, 5)
         form_layout.setSpacing(15)
@@ -76,16 +85,21 @@ class PullStockDialog(QDialog):
         """
         label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
 
-        # Transaction Key Registration Field
+        # Standard Alphanumeric Regex (Allows letters, digits, spaces, and hyphens)
+        alphanumeric_regex = QRegularExpression(r"^[a-zA-Z0-9\s\-]*$")
+        alphanumeric_validator = QRegularExpressionValidator(alphanumeric_regex, self)
+
+        # 1. Transaction Key Registration Field (Alphanumeric constraint)
         pull_id_label = QLabel("Pull Request ID")
         pull_id_label.setStyleSheet(label_css)
         self.pull_id_input = QLineEdit()
-        self.pull_id_input.setPlaceholderText("Enter Internal Pull Transaction Reference ID")
+        self.pull_id_input.setPlaceholderText("Enter Pull ID Reference")
         self.pull_id_input.setStyleSheet(input_css)
+        self.pull_id_input.setValidator(alphanumeric_validator)
         form_layout.addWidget(pull_id_label)
         form_layout.addWidget(self.pull_id_input)
 
-        # Stock SKU Target Picker
+        # 2. Stock SKU Target Picker
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
@@ -94,21 +108,28 @@ class PullStockDialog(QDialog):
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
 
-        # Quantity Box Field
+        # 3. Quantity Box Field (Positive Numeric constraint)
         qty_box_label = QLabel("Quantity (Box)")
         qty_box_label.setStyleSheet(label_css)
         self.qty_box_input = QLineEdit()
         self.qty_box_input.setPlaceholderText("Enter Number of Master Boxes to Pull")
         self.qty_box_input.setStyleSheet(input_css)
+        # Rejects 0 or negative ranges, strictly 1 up to 999999
+        self.qty_box_input.setValidator(QIntValidator(1, 999999, self))
         form_layout.addWidget(qty_box_label)
         form_layout.addWidget(self.qty_box_input)
 
-        # Source Tracking Location Field
+        # 4. Source Tracking Location Field (Alphanumeric with comma options)
         location_label = QLabel("Source Location")
         location_label.setStyleSheet(label_css)
         self.location_input = QLineEdit()
-        self.location_input.setPlaceholderText("Enter Source Inventory Location (e.g., Aisle 4, Shelf B)")
+        self.location_input.setPlaceholderText("Enter Location (e.g., Aisle 4, Shelf B)")
         self.location_input.setStyleSheet(input_css)
+        
+        # Location Regex: Allows alphanumeric characters, spaces, hyphens, and commas
+        location_regex = QRegularExpression(r"^[a-zA-Z0-9\s\,\-]*$")
+        self.location_input.setValidator(QRegularExpressionValidator(location_regex, self))
+        
         form_layout.addWidget(location_label)
         form_layout.addWidget(self.location_input)
 
@@ -147,18 +168,29 @@ class PullStockDialog(QDialog):
         qty_box = self.qty_box_input.text().strip()
         location = self.location_input.text().strip()
 
+        # Input data validation traps
         if not pull_id or sku == "Choose Product SKU" or not qty_box or not location:
-            error_msg = QMessageBox(self)
-            error_msg.setIcon(QMessageBox.Warning)
-            error_msg.setWindowTitle("Incomplete Data")
-            error_msg.setText("All input fields must be answered before saving.")
-            error_msg.setStyleSheet("""
-                QMessageBox { background-color: #1a1a1a; } QLabel { color: #ffffff; font-size: 14px; }
-                QPushButton { background-color: #fda528; color: #121212; padding: 5px 15px; border-radius: 4px; }
-            """)
-            error_msg.exec()
+            self.show_validation_error("All input fields must be answered before saving.")
             return
+
+        # Double security check to protect against zero value configurations
+        if int(qty_box) <= 0:
+            self.show_validation_error("Box quantity must be a positive number greater than zero.")
+            return
+
         self.accept()
+
+    def show_validation_error(self, message):
+        """Displays formatted error tracking alert messages to the user view."""
+        error_msg = QMessageBox(self)
+        error_msg.setIcon(QMessageBox.Warning)
+        error_msg.setWindowTitle("Invalid Entry Data")
+        error_msg.setText(message)
+        error_msg.setStyleSheet("""
+            QMessageBox { background-color: #1a1a1a; } QLabel { color: #ffffff; font-size: 14px; }
+            QPushButton { background-color: #fda528; color: #121212; padding: 5px 15px; border-radius: 4px; }
+        """)
+        error_msg.exec()
 
     def get_form_data(self):
         """Returns standard compiled row attributes cleanly."""
