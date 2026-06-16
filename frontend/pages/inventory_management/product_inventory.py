@@ -17,21 +17,35 @@ class ProductInventoryPage(QWidget):
         font.setPointSize(15)
         font.setBold(True)
 
+
+        self.dropdown_menu()
+
+        search_bar = self.load_searchbar()
+        layout.addWidget(search_bar)
+
+        table_inventory = self.inventory_table()
+        layout.addWidget(table_inventory,1)
+
+        
+
       
 
         #Load dropdown menu
-        loader = QUiLoader()
-        ui_combobox_file = QFile ("frontend/pages/inventory_management/ui/prodinv_combobox.ui")
-        ui_combobox_file.open(QFile.ReadOnly)
-        self.ui_combobox = loader.load(ui_combobox_file, self)
-        ui_combobox_file.close()
-        
+    def dropdown_menu(self):
 
+        loader = QUiLoader()
+        ui_combobox_file = QFile ("frontend/pages/inventory_management/ui/prodinv_combobox.ui") #get ui file
+        ui_combobox_file.open(QFile.ReadOnly) #to open the file in readonly state
+        self.ui_combobox = loader.load(ui_combobox_file, self) #to load the file
+        ui_combobox_file.close()
+
+        return self.ui_combobox
         
         
          # 2. CONTROL BAR
-
+    def load_searchbar(self):
         control_frame = QFrame()
+        control_frame.setFixedHeight(55)
 
         control_frame.setStyleSheet ("""
             QFrame{
@@ -49,7 +63,7 @@ class ProductInventoryPage(QWidget):
         search_container.setStyleSheet("""
             QWidget {
                 background-color: #1e1e1e;;
-                border: #2a2a2a;
+                border: 1px solid #2a2a2a;
                 border-left: 3px solid #FFD8A1;
                 border-radius: 5px;
             }
@@ -60,7 +74,6 @@ class ProductInventoryPage(QWidget):
         search_inner_layout.setContentsMargins(10, 0, 10, 0)
         search_inner_layout.setSpacing(10)
        
-        
 
         search_icon = QLabel()
         search_icon.setFixedSize(16, 16)
@@ -75,10 +88,11 @@ class ProductInventoryPage(QWidget):
       
         search_inner_layout.addWidget(search_icon)
         search_inner_layout.addWidget(search_input)
-        control_layout.addWidget(search_container)
+        control_layout.addWidget(search_container, 1)
         
-        #layout.addLayout(control_layout)
-        layout.addWidget(control_frame)
+        return control_frame
+
+    def inventory_table (self):
 
         #load table view
         loader = QUiLoader()
@@ -87,8 +101,23 @@ class ProductInventoryPage(QWidget):
         prodinv_tableview_file.open(QFile.ReadOnly)
         self.prodinv_tableview =loader.load(prodinv_tableview_file, self)
 
+        self.prodinv_tableview.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Expanding
+        )
+
+
         self.prodinv_table = self.prodinv_tableview.findChild(QTableView, "prod_inv_view")
         prodinv_tableview_file.close()
+
+        self.prodinv_table.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Expanding
+        )
+
+        header = self.prodinv_table.horizontalHeader()
+
+        header.setSectionResizeMode(QHeaderView.Stretch)
 
         self.prodinv_table.setStyleSheet("""
             QTableView {
@@ -106,6 +135,8 @@ class ProductInventoryPage(QWidget):
             }
             """)
 
-        layout.addWidget(self.prodinv_tableview, 6)
+        return self.prodinv_tableview
+    
+        
 
 

@@ -54,9 +54,10 @@ class MainWindow(QMainWindow):
         self.inventory_report_page = InventoryReportPage()
         self.product_inventory_page = ProductInventoryPage()
         self.stock_movement_page = StockMovementPage()
-        self.stock_in_page = StockInPage(current_user=self.current_user) #BEFORE (self.stock_in_page = StockInPage())
-        self.stock_out_page = StockOutPage()
-        self.stock_pull_page = StockPullPage()
+        
+        self.stock_in_page = StockInPage(current_user=self.current_user)
+        self.stock_out_page = StockOutPage(current_user=self.current_user)
+        self.stock_pull_page = StockPullPage(current_user=self.current_user)
         self.rts_record_page = RTSRecordPage(current_user=self.current_user)
         self.rts_report_page = RTSReportPage()
         self.rts_status_page = RTSStatusPage(current_user=self.current_user)
@@ -137,13 +138,13 @@ if __name__ == "__main__":
     login_stylesheet = load_style("login_style.qss")
     app.setStyleSheet(login_stylesheet)
 
-    def open_dashboard():
+    def open_dashboard(username="admin"):
         global main_win
         
         dashboard_stylesheet = load_style("main_style.qss")
         app.setStyleSheet(dashboard_stylesheet)
         
-        main_win = MainWindow(current_user=id)
+        main_win = MainWindow(current_user=username)
         main_win.show()
 
     login_win = LoginWindow(on_login_success=open_dashboard)

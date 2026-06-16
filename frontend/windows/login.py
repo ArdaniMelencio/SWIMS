@@ -148,4 +148,4 @@ class LoginWindow(QWidget):
     def clear_error_style(self):
         self.error_label.setText("")
         self.empid_input.setStyleSheet("")
-        self.pw_input.setStyleSheet("")   
+        self.pw_input.setStyleSheet("")
