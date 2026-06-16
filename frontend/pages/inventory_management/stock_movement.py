@@ -73,7 +73,7 @@ class StockMovementPage(QWidget):
         self.table_frame.layout().setContentsMargins(0, 0, 0, 0)
         self.table_frame.layout().setSpacing(0)
 
-        self.table.setStyleSheet("""
+        '''self.table.setStyleSheet("""
             QTableView {
                 background-color: transparent;
                 border: none;
@@ -87,7 +87,7 @@ class StockMovementPage(QWidget):
                 padding: 10px;
                 border: 1px solid #373737;
             }
-            """)
+            """) '''
 
         stock_movement_model = QStandardItemModel()
 
