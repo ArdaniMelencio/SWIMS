@@ -15,8 +15,10 @@ from frontend.pages.inventory_management import InventoryReportPage, ProductInve
 from frontend.pages.rts_management import RTSRecordPage, RTSReportPage, RTSStatusPage
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, current_user="admin"):
         super().__init__()
+
+        self.current_user = current_user
 
         self.setWindowTitle("SWIMS - Zenith™")
         self.resize(1280, 720)
@@ -52,12 +54,13 @@ class MainWindow(QMainWindow):
         self.inventory_report_page = InventoryReportPage()
         self.product_inventory_page = ProductInventoryPage()
         self.stock_movement_page = StockMovementPage()
-        self.stock_in_page = StockInPage()
+        self.stock_in_page = StockInPage(current_user=self.current_user) #BEFORE (self.stock_in_page = StockInPage())
         self.stock_out_page = StockOutPage()
         self.stock_pull_page = StockPullPage()
-        self.rts_record_page = RTSRecordPage()
+        self.rts_record_page = RTSRecordPage(current_user=self.current_user)
         self.rts_report_page = RTSReportPage()
-        self.rts_status_page = RTSStatusPage()
+        self.rts_status_page = RTSStatusPage(current_user=self.current_user)
+        self.rts_record_page.record_added.connect(self.rts_status_page.add_new_waybill_placeholder)
 
         self.pages.addWidget(self.inventory_page)
         self.pages.addWidget(self.rts_page)
@@ -140,7 +143,7 @@ if __name__ == "__main__":
         dashboard_stylesheet = load_style("main_style.qss")
         app.setStyleSheet(dashboard_stylesheet)
         
-        main_win = MainWindow()
+        main_win = MainWindow(current_user=id)
         main_win.show()
 
     login_win = LoginWindow(on_login_success=open_dashboard)
