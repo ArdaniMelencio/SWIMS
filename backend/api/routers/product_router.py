@@ -27,23 +27,23 @@ product_router = APIRouter(prefix="/product", tags=["inventory:product"])
 """Router for all product-related endpoints."""
 
 @product_router.post("/create")
-async def create_product(payload : CreateProduct, service : ProductService = Depends()):
+async def create_product(payload : CreateProduct, service : ProductService = Depends(), authorization = Depends(PermissionChecker("inventory.product.create"))):
     try:
-        result = await service.create_product(payload.model_dump())
+        result = await service.create_product(payload.model_dump(), authorization)
         LOG.debug(f"Created {result}")
         return {"details":result}
-    except:
-        raise HTTPException(status_code=400, detail="Update pending on httpexceptions")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"error: {e}")
 
 @product_router.get("/read")
-async def read_product(service : ProductService = Depends(), authorization = Depends(PermissionChecker("system.product.read"))) -> Sequence:
+async def read_product(service : ProductService = Depends(), authorization = Depends(PermissionChecker("inventory.product.read"))) -> Sequence:
     try:
         return await service.list_range()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     
 @product_router.post("/delete")
-async def delete_product(payload, service: ProductService = Depends(), authorization = Depends(PermissionChecker("system.product.delete"))):
+async def delete_product(payload, service: ProductService = Depends(), authorization = Depends(PermissionChecker("inventory.product.delete"))):
     
     try:
         return await service.delete(payload.get("id"))

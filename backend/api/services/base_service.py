@@ -25,8 +25,11 @@ class BaseService(Generic[ModelType]):
     
     async def get(self, primary_key : Any):
         """Single record getter"""
-        return await self.session.get(self.model, primary_key)
-    
+        try:
+            return await self.session.get(self.model, primary_key)
+        except IntegrityError as e:
+            raise RecordNotFound(self.model, primary_key)
+            
     async def list_range(self, offset : int = 0, limit : int = 100) -> Sequence[ModelType]:
         """
         Takes a list of selected table. (default span: 0-100)

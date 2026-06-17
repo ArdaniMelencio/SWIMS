@@ -151,7 +151,7 @@ from backend.api.routers import *
 employee_router.include_router(auth_router)
 for router in [employee_router, warehouse_router, role_router, product_router]:
     system_router.include_router(router)
-for router in [stock_in_router, stock_out_router]:
+for router in [stock_in_router, stock_out_router, stock_pull_router]:
     inventory_router.include_router(router)
 app.include_router(system_router)
 app.include_router(inventory_router)

@@ -16,3 +16,8 @@ class CreateStockIn(BaseModel):
 class CreateStockOut(BaseModel):
     inventory_id : str
     quantity_out : int
+    
+    
+class CreateStockPull(BaseModel):
+    inventory_id : str
+    quantity_pulled : int

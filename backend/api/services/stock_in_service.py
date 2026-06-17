@@ -17,8 +17,6 @@ class StockInService(BaseService[StockIn]):
 
     async def create_stockin(self, payload : dict, authorization):
         
-        self.model(**payload)
-        
         acknowledgement_service = AcknowledgementService(self.session)
         inventory_service = InventoryService(self.session)
         acknowledgement_dict = {

@@ -14,6 +14,6 @@ class StockOutService(BaseService[StockOut]):
     async def create_stockout(self, payload):
         inventory_service = InventoryService(self.session)
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
-        payload["inventory"].system_count -= payload.get("quantity_out")
+        payload["inventory"].system_count -= payload.get("quantity_out") or 0
         
         return await super().create(payload)
