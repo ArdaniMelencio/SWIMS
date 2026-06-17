@@ -17,7 +17,15 @@ class InventoryDashboardService:
         return result.json()
     
     def notifications(self):
-        pass
+        result = requests.get(
+            f"{self.session.base_url}/inventory/audit",
+            headers=self.session.get_headers()
+        )
+
+        if result.status_code != 200:
+            return None
+
+        return result.json()
 
     def stock_pull(self):
         result = requests.get(
@@ -31,4 +39,13 @@ class InventoryDashboardService:
         return result.json()
 
     def stock_count(self):
-        pass
+        return [
+            {
+                "name": "Tallow Cream",
+                "values": [120, 115, 130, 125, 140, 135, 128]
+            },
+            {
+                "name": "Tallow Facial Wash",
+                "values": [80, 85, 90, 88, 92, 95, 97]
+            }
+        ] # TODO: TEMPORARY 

@@ -222,7 +222,7 @@ class InventoryPage(QMainWindow):
         notif_layout.addWidget(notif_title)
 
         for empname, action, qty, product in self.action_done():
-            message = f"{empname} {action} {qty} boxes of {product}"
+            message = f"<span style='font-weight:600'>{empname}</span> {action} {qty} pieces of {product}"
             notif_layout.addWidget(self.create_alert_bar(message))
         
         notif_layout.addStretch()
@@ -246,15 +246,18 @@ class InventoryPage(QMainWindow):
 
         return lowest["name"], lowest["system_count"]
     
-    def action_done(self):   # TODO: Fetch data from db
-        empname = ""
-        action = ""
-        qty = 0
-        product = ""
-        # empname, action, qty, product
+    def action_done(self):
+        if not self.notifications_data:
+            return []
+
         return [
-            ("John", "pulled", 5, "Tallow Cream"),
-            ("Jane", "added", 2, "Hair Density Spray"),
+            (
+                item["employee_id"], # temporary
+                item["event_type"],
+                item["old_value"],
+                item["target_table"]
+            )
+            for item in self.notifications_data
         ]
 
     def create_alert_bar(self, text):
@@ -279,25 +282,25 @@ class InventoryPage(QMainWindow):
 
         if period == "Daily":
             categories = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-            values = [] # TODO: Insert from db
 
         elif period == "Weekly":
-            categories = [str(i) for i in range(1, 32)]
-            values = [] # TODO: Insert from db
+            categories = ["Week 1", "Week 2", "Week 3", "Week 4"]
 
-        else:  # Monthly
+        else:
             categories = [
                 "Jan", "Feb", "Mar", "Apr", "May", "Jun",
                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
             ]
-            values = [] # TODO: Insert from db
+
+        products = self.chart_data
 
         ticks = [(i, label) for i, label in enumerate(categories)]
-
         self.plot_widget.getAxis("bottom").setTicks([ticks])
 
-        self.plot_widget.setXRange(-0.5, len(categories) - 0.5)
-
-        if values:
-            x = list(range(len(values)))
-            self.plot_widget.plot(x, values, pen="w")
+        for product in products:
+            x = list(range(len(product["values"])))
+            self.plot_widget.plot(
+                x,
+                product["values"],
+                name=product["name"]
+            )
