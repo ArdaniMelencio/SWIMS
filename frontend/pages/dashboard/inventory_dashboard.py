@@ -1,11 +1,12 @@
 import pyqtgraph as pg
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
     QGridLayout, QLabel, QFrame, QComboBox, QPushButton, QMenu
 )
-
+from PySide6.QtGui import QFontDatabase
+from PySide6.QtSvgWidgets import QSvgWidget
+from frontend.services.invdashboard_service import InventoryDashboardService
 from frontend.utilities.style_loader import load_style
 
 class DashboardCard(QFrame):
@@ -40,18 +41,36 @@ class PullStatCard(QFrame):
         layout.addWidget(unit_lbl)
 
 class InventoryPage(QMainWindow):
-    def __init__(self):
+    def __init__(self, session, base_url):
         super().__init__()
+
+        self.session = session
+        self.base_url = base_url
+
+        self.setup_services()
+        self.load_resources()
+        self.setup_window()
+
+        self.setup_layout()
+        self.build_dashboard()
+
+    def setup_services(self):
+        self.dashboard_service = InventoryDashboardService(
+            session=self.session,
+            base_url=self.base_url
+        )
+
+    def setup_window(self):
         self.setObjectName("InventoryDashboardPage")
         self.resize(1000, 650)
 
-        local_qss = load_style("inv_db_style.qss")
-        from PySide6.QtGui import QFontDatabase
-
-        font_id = QFontDatabase.addApplicationFont(
+    def load_resources(self):
+        QFontDatabase.addApplicationFont(
             "frontend/assets/fonts/Avant Garde Regular.ttf"
         )
+        self.setStyleSheet(load_style("inv_db_style.qss"))
 
+    def setup_layout(self):
         main_widget = QWidget()
         main_widget.setObjectName("DashboardCentralWidget")
         self.setCentralWidget(main_widget)
@@ -60,15 +79,16 @@ class InventoryPage(QMainWindow):
         main_layout.setSpacing(20)
         main_layout.setContentsMargins(20, 20, 20, 20)
 
-        left_column = QVBoxLayout()
-        right_column = QVBoxLayout()
-        left_column.setSpacing(20)
-        right_column.setSpacing(20)
-        
-        main_layout.addLayout(left_column, stretch=3)
-        main_layout.addLayout(right_column, stretch=2)
+        self.left_column = QVBoxLayout()
+        self.right_column = QVBoxLayout()
 
-        # ─── LEFT COLUMN ──────────────────────────────────────────────────
+        self.left_column.setSpacing(20)
+        self.right_column.setSpacing(20)
+
+        main_layout.addLayout(self.left_column, stretch=3)
+        main_layout.addLayout(self.right_column, stretch=2)
+
+    def create_stock_chart_card(self):
         chart_card = DashboardCard()
         chart_layout = QVBoxLayout(chart_card)
         
@@ -112,10 +132,10 @@ class InventoryPage(QMainWindow):
         
         chart_layout.addWidget(legends_btn)
         self.update_chart("Monthly")
-        
-        left_column.addWidget(chart_card, stretch=3)
-        
-        # --------- BOTTOM-LEFT -----------
+
+        return chart_card
+
+    def create_low_stock_card(self):
         low_stock_card = QFrame()
         low_stock_card.setObjectName("LowStockWarningCard")
         low_stock_layout = QVBoxLayout(low_stock_card)
@@ -134,35 +154,47 @@ class InventoryPage(QMainWindow):
 
         product, qty = self.remaining_stock()
 
-        low_stock_lbl = QLabel(f"⚠️  {product} has {qty} pieces remaining")
-        low_stock_lbl.setObjectName("low_stock_lbl")
-        low_stock_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        warning_widget = QWidget()
+        warning_layout = QHBoxLayout(warning_widget)
+        warning_layout.setContentsMargins(0, 0, 0, 0)
+        warning_layout.setSpacing(6)
+
+        warning_icon = QSvgWidget("frontend/assets/warning.svg")
+        warning_icon.setFixedSize(50, 50)
+
+        text_label = QLabel(f"{product} has {qty} pieces remaining")
+        text_label.setObjectName("low_stock_lbl")
+
+        warning_layout.addWidget(warning_icon, alignment=Qt.AlignmentFlag.AlignBottom)
+        warning_layout.addWidget(text_label)
+        warning_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
         low_stock_layout.addWidget(low_stock_title)
         low_stock_layout.setSpacing(0)
         low_stock_layout.addWidget(line)
-        low_stock_layout.addWidget(low_stock_lbl)
-        
-        left_column.addWidget(low_stock_card, stretch=1)
+        low_stock_layout.addWidget(warning_widget)
 
-        # ─── RIGHT COLUMN ─────────────────────────────────────────────────
-        pull_container = DashboardCard()
-        pull_container_layout = QVBoxLayout(pull_container)
+        return low_stock_card
+
+    def create_stock_pull_card(self):
+        stock_pull_card = DashboardCard()
+        stock_pull_card_layout = QVBoxLayout(stock_pull_card)
         
         pull_title = QLabel("Stock Pull (Per Day)")
         pull_title.setObjectName("stock_pull")
         pull_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        pull_container_layout.addWidget(pull_title)
+        stock_pull_card_layout.addWidget(pull_title)
         
         grid_layout = QGridLayout()
         grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "first_card"), 0, 0) # TODO: Insert from db
         grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "second_card"), 0, 1) # TODO: Insert from db
         grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "third_card"), 1, 0) # TODO: Insert from db
         grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "fourth_card"), 1, 1) # TODO: Insert from db
-        pull_container_layout.addLayout(grid_layout)
-        
-        right_column.addWidget(pull_container, stretch=3)
+        stock_pull_card_layout.addLayout(grid_layout)
 
+        return stock_pull_card
+
+    def create_notifications_card(self):
         notif_card = DashboardCard()
         notif_layout = QVBoxLayout(notif_card)
         
@@ -175,16 +207,27 @@ class InventoryPage(QMainWindow):
             notif_layout.addWidget(self.create_alert_bar(message))
         
         notif_layout.addStretch()
-        
-        right_column.addWidget(notif_card, stretch=2)
-        self.setStyleSheet(local_qss)
 
+        return notif_card
+    
+    def build_dashboard(self):
+        # LEFT COLUMN 
+        self.left_column.addWidget(self.create_stock_chart_card(), stretch=3)
+        self.left_column.addWidget(self.create_low_stock_card(), stretch=1)
+
+        # RIGHT COLUMN
+        self.right_column.addWidget(self.create_stock_pull_card(), stretch=3)
+        self.right_column.addWidget(self.create_notifications_card(), stretch=2)
 
     def remaining_stock(self):
-        product = ""
-        qty = 0
+        data = self.dashboard_service.remaining_stock()
 
-        return product, qty
+        if not data:
+            return "No Product", 0
+
+        lowest = min(data, key=lambda x: x["system_count"])
+        return lowest["product"], lowest["system_count"]
+    
     def action_done(self):   # TODO: Fetch data from db
         empname = ""
         action = ""

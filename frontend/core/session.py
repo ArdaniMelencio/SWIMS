@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 @dataclass
 class Session:
+    base_url: str | None = None
     access_token: str | None = None
     refresh_token: str | None = None
     employee_id: str | None = None
@@ -22,11 +23,5 @@ class Session:
         self.access_token = None
         self.refresh_token = None
         self.employee_id = None
-
-@dataclass
-class Session:
-    base_url: str | None = None
-    access_token: str | None = None
-    refresh_token: str | None = None
 
 session = Session()

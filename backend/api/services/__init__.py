@@ -5,7 +5,8 @@ from backend.api.services.employee_services import EmployeeService
 from backend.api.services.warehouse_services import WarehouseService
 from backend.api.services.product_services import ProductService
 from backend.api.services.role_services import RoleService
+from backend.api.services.inventory_service import InventoryService
 
 # pending - product, role, rts, inventory, stock in-pull-out, audit
 
-__all__ = ["BaseService", "EmployeeService", "WarehouseService", "ProductService", "RoleService"]
+__all__ = ["BaseService", "EmployeeService", "WarehouseService", "ProductService", "RoleService", "InventoryService"]

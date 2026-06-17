@@ -1,11 +1,10 @@
 import sys
-
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, 
     QHBoxLayout, QVBoxLayout, QStackedWidget
 )
 from PySide6.QtGui import QIcon
-
+from frontend.core.session import session
 from frontend.components import Sidebar, Topbar
 from frontend.windows import LoginWindow
 from frontend.utilities import load_style
@@ -15,9 +14,11 @@ from frontend.pages.inventory_management import InventoryReportPage, ProductInve
 from frontend.pages.rts_management import RTSRecordPage, RTSReportPage, RTSStatusPage
 
 class MainWindow(QMainWindow):
-    def __init__(self, current_user="admin"):
+    def __init__(self, session, base_url, current_user=None):
         super().__init__()
 
+        self.session = session
+        self.base_url = base_url
         self.current_user = current_user
 
         self.setWindowTitle("SWIMS - Zenith™")
@@ -49,7 +50,10 @@ class MainWindow(QMainWindow):
         self.main_layout.addWidget(self.sidebar, 0)
         self.main_layout.addLayout(right_column_layout, 1)
 
-        self.inventory_page = InventoryPage()
+        self.inventory_page = InventoryPage(
+            session=self.session,
+            base_url=self.base_url
+        )
         self.rts_page = RTSPage()
         self.inventory_report_page = InventoryReportPage()
         self.product_inventory_page = ProductInventoryPage()
@@ -138,13 +142,17 @@ if __name__ == "__main__":
     login_stylesheet = load_style("login_style.qss")
     app.setStyleSheet(login_stylesheet)
 
-    def open_dashboard(username="admin"):
+    def open_dashboard(username):
         global main_win
         
         dashboard_stylesheet = load_style("main_style.qss")
         app.setStyleSheet(dashboard_stylesheet)
         
-        main_win = MainWindow(current_user=username)
+        main_win = MainWindow(
+            current_user=username,
+            session=session,
+            base_url=session.base_url
+        )
         main_win.show()
 
     login_win = LoginWindow(on_login_success=open_dashboard)

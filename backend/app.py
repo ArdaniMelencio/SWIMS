@@ -88,9 +88,10 @@ async def create_default(args: list):
         async with get_session() as session:
 
             employee = Employee(
-                id = "root",
+                id="root",
                 role_id=1,
-                name = "root",
+                name="root",
+                email="root@swims.local",
                 pwd_hash=get_hashed("admin123")
             )
             
@@ -135,7 +136,7 @@ app = FastAPI(lifespan=lifespan)
 
 from backend.api.routers import *
 employee_router.include_router(auth_router)
-for router in [employee_router, warehouse_router, role_router]:
+for router in [employee_router, warehouse_router, role_router, product_router, inventory_router]:
     system_router.include_router(router)
 app.include_router(system_router)
 
