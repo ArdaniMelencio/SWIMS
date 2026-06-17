@@ -120,7 +120,7 @@ class LoginWindow(QWidget):
             self.empid_input.setStyleSheet("")
             self.pw_input.setStyleSheet("")
 
-            self.on_login_success(empid)
+            self.on_login_success()
             self.close()
 
         else:

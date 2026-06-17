@@ -22,22 +22,29 @@ class MainWindow(QMainWindow):
 
         self.services = ServiceContainer(self.session)
 
+        self.setup_window()
+        self.setup_ui()
+        self.setup_pages()
+        self.setup_connections()
+
+    def setup_window(self):
         self.setWindowTitle("SWIMS - Zenith™")
         self.resize(1280, 720)
-        self.setWindowIcon(QIcon("frontend/assets/logo.svg")) 
+        self.setWindowIcon(QIcon("frontend/assets/logo.svg"))
 
+    def setup_ui(self):
         central = QWidget()
         self.setCentralWidget(central)
 
         self.main_layout = QHBoxLayout(central)
         self.main_layout.setContentsMargins(0, 0, 0, 0)
-        self.main_layout.setSpacing(0)  
-        self.active_menu = None
+        self.main_layout.setSpacing(0)
 
         self.sidebar = Sidebar()
         self.sidebar.setObjectName("sidebar")
 
         self.topbar = Topbar()
+
         self.pages = QStackedWidget()
         self.pages.setObjectName("mainPages")
 
@@ -45,12 +52,13 @@ class MainWindow(QMainWindow):
         right_column_layout.setContentsMargins(0, 0, 0, 0)
         right_column_layout.setSpacing(0)
 
-        right_column_layout.addWidget(self.topbar)    
-        right_column_layout.addWidget(self.pages, 1) 
+        right_column_layout.addWidget(self.topbar)
+        right_column_layout.addWidget(self.pages, 1)
 
         self.main_layout.addWidget(self.sidebar, 0)
         self.main_layout.addLayout(right_column_layout, 1)
 
+    def setup_pages(self):
         page_classes = {
             "inventory": InventoryPage,
             "rts": RTSPage,
@@ -66,15 +74,14 @@ class MainWindow(QMainWindow):
         }
 
         self.page_map = {}
-        for key, cls in page_classes.items():
-            page_instance = cls(services=self.services)
-        
-            setattr(self, f"{key}_page", page_instance) 
-            
-            self.page_map[key] = page_instance
-            self.pages.addWidget(page_instance)
 
-        self.rts_record_page.record_added.connect(self.rts_status_page.add_new_waybill_placeholder)
+        for key, cls in page_classes.items():
+            page = cls(services=self.services)
+
+            setattr(self, f"{key}_page", page)
+
+            self.page_map[key] = page
+            self.pages.addWidget(page)
 
         self.page_titles = {
             "inventory": "INVENTORY",
@@ -90,9 +97,14 @@ class MainWindow(QMainWindow):
             "rts_status": "RTS STATUS",
         }
 
+        self.pages.setCurrentWidget(self.inventory_page)
+    
+    def setup_connections(self):
         self.sidebar.page_requested.connect(self.switch_page)
 
-        self.pages.setCurrentWidget(self.inventory_page)
+        self.rts_record_page.record_added.connect(
+            self.rts_status_page.add_new_waybill_placeholder
+        )
 
     def switch_page(self, page_name):
         page = self.page_map.get(page_name)
@@ -115,7 +127,7 @@ if __name__ == "__main__":
     login_stylesheet = load_style("login_style.qss")
     app.setStyleSheet(login_stylesheet)
 
-    def open_dashboard(username):
+    def open_dashboard():
         global main_win
         
         dashboard_stylesheet = load_style("main_style.qss")
