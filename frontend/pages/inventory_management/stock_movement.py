@@ -81,7 +81,7 @@ class StockMovementPage(QWidget):
         self.table.setShowGrid(True)
         self.table.horizontalHeader().setVisible(True)
         self.table.verticalHeader().setVisible(False)
-
+        self.table.verticalHeader().setDefaultSectionSize(48)
         if self.ui.layout() is None:
             ui_layout = QVBoxLayout(self.ui)
             ui_layout.setContentsMargins(0, 0, 0, 0)

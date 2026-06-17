@@ -181,6 +181,7 @@ class ProductInventoryPage(QWidget):
             QSizePolicy.Expanding
         )
 
+        self.prodinv_table.verticalHeader().setDefaultSectionSize(48)
         self.prodinv_table.horizontalHeader().setVisible(True)
         self.prodinv_table.verticalHeader().setVisible(False)
 
