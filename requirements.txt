@@ -5,6 +5,7 @@
     SQLAlchemy>=2.0.49           # SQLAlchemy  + Postgres
     psycopg>=3.3.4               # Postgresql Adapter
     asyncpg>=0.31.0              # Asyncio Postgresql Adapter
+    psycopg-binary>=3.3.4
     cryptography>=47.0.0         # For database auth encryption
     bcrypt>=4.1.0                # Secure password hashing
     PyJWT>=2.8.0                 # JWT token handling
