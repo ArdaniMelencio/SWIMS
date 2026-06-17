@@ -8,3 +8,11 @@ class CreateInventory(BaseModel):
 class ReadInventory(BaseModel):
     sku: str | None = None
     system_count: int | None = None
+    
+class CreateStockIn(BaseModel):
+    inventory_id : str 
+    quantity_received : int
+    
+class CreateStockOut(BaseModel):
+    inventory_id : str
+    quantity_out : int

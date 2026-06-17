@@ -42,7 +42,7 @@ class PermissionChecker:
     async def __call__(self, credentials : HTTPAuthorizationCredentials = Depends(bearer_scheme)) -> Dict:
         
         payload = await decode_token(credentials.credentials)
-        async with Redis(connection_pool=CONNECTION_POOL) as r:
+        async with Redis(connection_pool=CONNECTION_POOL, protocol=2) as r:
             
             key = f"employee:{payload['jti']}"
             
@@ -108,16 +108,16 @@ async def store_session(payload : dict, permissions : dict):
     jti = payload["jti"]
     emp_id = payload["emp_id"]
     
-    async with Redis(connection_pool=CONNECTION_POOL) as r:
+    async with Redis(connection_pool=CONNECTION_POOL, protocol=2) as r:
         await r.hset(f"employee:{jti}", mapping={"emp_id":emp_id,"perms":json.dumps(permissions)})  # type: ignore[misc] Ignores bug thinking hset is not async
         await refresh_session(jti)
 
 async def drop_session(jti : str):
     
-    async with Redis(connection_pool=CONNECTION_POOL) as r:
+    async with Redis(connection_pool=CONNECTION_POOL, protocol=2) as r:
         await r.delete(f"employee:{jti}")
         
 async def refresh_session(jti : str):
     
-    async with Redis(connection_pool=CONNECTION_POOL) as r:
+    async with Redis(connection_pool=CONNECTION_POOL, protocol=2) as r:
         await r.expire(f"employee:{jti}",  int((datetime.now() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES+REDIS_BUFFER)).timestamp() - int(datetime.now(tz=timezone.utc).timestamp())))

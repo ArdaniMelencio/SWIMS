@@ -31,7 +31,10 @@ class CustomSession(Session):
                 }
             )
 
-            self.headers.update({"Authorization":f"bearer {result.json()}"})
+            self.headers.update({
+                "Authorization":f"bearer {result.json()}",
+                'Content-Type': 'application/json',
+                'accept': 'application/json',})
             return True
         except:
             return False
@@ -73,7 +76,10 @@ class CLI:
     async def zeroconf_startup(self, port : int = 6700):
         async with AsyncZeroconf() as zeroconf:
             service_information = await zeroconf.async_get_service_info("_http._tcp.local.", "swims._http._tcp.local.")
-        self.base_url = "http://" + str(socket.inet_ntoa(service_information.addresses[0]) or "127.0.0.1") + ":" + str((service_information.port) or port)
+            ip_address = str(socket.inet_ntoa(service_information.addresses[0]) or "127.0.0.1")
+        if ip_address == "0.0.0.0":
+            ip_address = "127.0.0.1"
+        self.base_url = "http://" + ip_address + ":" + str((service_information.port) or port)
     
     def run_application(self, stdscr):
         
@@ -134,6 +140,7 @@ class CLI:
         result = self.session.post(
             url  = self.base_url + "/system/employees/auth/login",
             json = login.model_dump(),
+            timeout=30
             ).json()
         
         self.access_token = result["access_token"]

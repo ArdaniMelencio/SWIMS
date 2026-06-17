@@ -12,6 +12,7 @@ from backend.core.exceptions import (
     RecordNotFound, 
     RecordUpdateError
     )
+from shared.log_handler import LOG
 
 ModelType = TypeVar("ModelType")
 
@@ -61,13 +62,15 @@ class BaseService(Generic[ModelType]):
                     raise RecordExists(self.model, payload["id"])
                     
             obj = self.model(**payload)
+            
             self.session.add(obj)
             await self.session.flush()
             await self.session.commit()
             return obj
-        except IntegrityError:
+        except IntegrityError as e:
             await self.session.rollback()
-            raise RecordCreateError
+            print(e)
+            raise RecordCreateError(e)
 
     async def update(self, primary_key : Any, payload : dict) -> Optional[ModelType]:
         if not await self.get(payload["id"]):
@@ -77,11 +80,17 @@ class BaseService(Generic[ModelType]):
             statement = (update(self.model)
                             .where(self.model.id == primary_key) # type: ignore[misc]
                             .values(**payload)
-                            .execution_options(synchronize_session="fetch")
                     )
+            
             await self.session.execute(statement)
+            LOG.info(statement)
+            await self.session.flush()
+            await self.session.commit()
             return await self.get(primary_key)
-        except IntegrityError:
+        except Exception as e:
+            
+            LOG.critical(e)
+            await self.session.rollback()
             raise RecordUpdateError
     
     

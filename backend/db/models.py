@@ -148,7 +148,7 @@ class Acknowledgement(TimestampMixin, Base):
      - warehouse_id (int, FK) : warehouse where the acknowledgement occurred
     """
     __tablename__ = "acknowledgement"
-    id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
+    id                  : Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     employee_id         : Mapped[str] = mapped_column(
         String,
         ForeignKey(
@@ -326,7 +326,7 @@ class StockCount(TimestampMixin, Base):
 @dataclass
 class StockIn(TimestampMixin, Base):
     __tablename__ = "stock_in"
-    id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
+    id                  : Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     acknowledgement_id  : Mapped[int] = mapped_column(
         Integer,
         ForeignKey(
@@ -350,6 +350,8 @@ class StockIn(TimestampMixin, Base):
     acknowledgement = relationship("Acknowledgement")
     inventory = relationship("Inventory")
     
+    sku = synonym("inventory_id")
+    
     
 @dataclass
 class StockPull(TimestampMixin, Base):
@@ -371,7 +373,7 @@ class StockPull(TimestampMixin, Base):
 @dataclass
 class StockOut(TimestampMixin, Base):
     __tablename__ = "stock_out"
-    id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
+    id                  : Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     inventory_id        : Mapped[str] = mapped_column(
         String, 
         ForeignKey(
