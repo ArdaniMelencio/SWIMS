@@ -27,4 +27,10 @@ async def create_inventory(
 async def read_inventory(
     service: InventoryService = Depends()
 ):
-    return await service.list_range()
+    try:
+        return await service.list_range()
+    except NoRecords:
+        raise HTTPException(
+            status_code=404,
+            detail="No inventory records found"
+        )
