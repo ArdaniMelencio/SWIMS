@@ -23,4 +23,11 @@ class AuthService:
             }
         )
 
+        if result.ok:
+            data = result.json()
+
+            session.access_token = data.get("access_token")
+            session.refresh_token = data.get("refresh_token")
+            session.employee_id = empid
+
         return result

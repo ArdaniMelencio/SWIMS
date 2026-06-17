@@ -185,10 +185,30 @@ class InventoryPage(QMainWindow):
         stock_pull_card_layout.addWidget(pull_title)
         
         grid_layout = QGridLayout()
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "first_card"), 0, 0) # TODO: Insert from db
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "second_card"), 0, 1) # TODO: Insert from db
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "third_card"), 1, 0) # TODO: Insert from db
-        grid_layout.addWidget(PullStatCard("Lorem Ipsum", "X", "fourth_card"), 1, 1) # TODO: Insert from db
+        cards = [
+            "first_card",
+            "second_card",
+            "third_card",
+            "fourth_card"
+        ]
+
+        positions = [
+            (0, 0),
+            (0, 1),
+            (1, 0),
+            (1, 1)
+        ]
+
+        for item, card_name, (row, col) in zip(
+            self.stock_pull_data,
+            cards,
+            positions
+        ):
+            grid_layout.addWidget(PullStatCard(
+                    item["name"],   
+                    str(item["quantity_pulled"]),
+                    card_name
+                ), row, col)
         stock_pull_card_layout.addLayout(grid_layout)
 
         return stock_pull_card
@@ -222,12 +242,9 @@ class InventoryPage(QMainWindow):
         if not self.lowest_stock_data:
             return "No Product", 0
 
-        lowest = min(
-            self.lowest_stock_data,
-            key=lambda item: item["system_count"]
-        )
+        lowest = self.lowest_stock_data
 
-        return lowest["product"], lowest["system_count"]
+        return lowest["name"], lowest["system_count"]
     
     def action_done(self):   # TODO: Fetch data from db
         empname = ""

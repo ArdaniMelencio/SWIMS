@@ -34,3 +34,9 @@ async def read_inventory(
             status_code=404,
             detail="No inventory records found"
         )
+
+@inventory_router.get("/lowest_stock")
+async def lowest_stock(
+    service: InventoryService = Depends()
+):
+    return await service.lowest_stock()

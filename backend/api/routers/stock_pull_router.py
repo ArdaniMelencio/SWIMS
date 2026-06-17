@@ -30,9 +30,11 @@ async def create_role(payload : CreateStockPull, service : StockPullService = De
     except:
         raise HTTPException(status_code=400, detail="Update pending on httpexceptions")
 
-@stock_pull_router.get("/read") #wrong 
-async def read_roles(service : RoleService = Depends(), authorization = Depends(PermissionChecker("system.role.read"))) -> Sequence:
+@stock_pull_router.get("/dashboard")
+async def dashboard_stockpulls(
+    service: StockPullService = Depends()
+):
     try:
-        return await service.list_range()
+        return await service.top_stock_pulls()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

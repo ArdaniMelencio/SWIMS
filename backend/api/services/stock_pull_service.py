@@ -1,11 +1,12 @@
 import json
 
+from sqlalchemy                 import select
 from sqlalchemy.ext.asyncio     import AsyncSession
 from fastapi                    import Depends
 
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.inventory_service import InventoryService
-from backend.db.models          import StockPull
+from backend.db.models          import StockPull, Product
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
 
@@ -31,3 +32,30 @@ class StockPullService(BaseService[StockPull]):
         })
         
         return await super().create(payload)
+    
+    async def top_stock_pulls(self):
+
+        statement = (
+            select(
+                Product.name,
+                StockPull.quantity_pulled
+            )
+            .join(
+                Product,
+                StockPull.inventory_id == Product.sku
+            )
+            .order_by(
+                StockPull.quantity_pulled.desc()
+            )
+            .limit(4)
+        )
+
+        result = await self.session.execute(statement)
+
+        return [
+            {
+                "name": row.name,
+                "quantity_pulled": row.quantity_pulled
+            }
+            for row in result
+        ]
