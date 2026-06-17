@@ -7,14 +7,6 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QRegularExpression, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QRegularExpressionValidator, QColor
 
-# Dummy records to populate table on startup
-DUMMY_STOCK_PULL_RECORDS = [
-    ("REQ-001", "tallowcream", "5", "Aisle 4, Shelf B", "EMP001"),
-    ("REQ-002", "hairdensityspray", "12", "Aisle 2, Shelf A", "EMP002"),
-    ("REQ-003", "tallowdaycream", "8", "Aisle 4, Shelf C", "EMP001"),
-    ("REQ-004", "tallowcleanser", "20", "Aisle 1, Shelf D", "EMP003"),
-]
-
 SKU_CHOICES = ["hairdensityspray", "tallowcleanser", "tallowcream", "tallowdaycream"]
 
 
@@ -23,7 +15,7 @@ class StockPullProxyModel(QSortFilterProxyModel):
     Custom filter engine routing rule for inbound tracking staging operations.
     
     Filters data rows by an exact SKU selection dropdown while simultaneously 
-    searching via text matching against Pull Request IDs OR Source Tracking Locations.
+    searching via text matching against ALL properties (ID, SKU, Box Qty, Location, Employee).
     """
     def __init__(self):
         super().__init__()
@@ -44,15 +36,23 @@ class StockPullProxyModel(QSortFilterProxyModel):
         # Grab explicit cell values across target horizontal index layouts
         id_val  = (model.index(source_row, 0, source_parent).data() or "").lower()
         sku_val = (model.index(source_row, 1, source_parent).data() or "").strip()
+        qty_val = (model.index(source_row, 2, source_parent).data() or "").strip()
         loc_val = (model.index(source_row, 3, source_parent).data() or "").lower()
+        emp_val = (model.index(source_row, 4, source_parent).data() or "").lower()
 
         # SKU drop-down criteria check
         sku_ok = (sku_val == self._sku_filter) if self._sku_filter else True
         
-        # Text query criteria check: matches Pull Request ID OR Source Location columns
+        # FIXED: Expanded multi-field match parameters to support comprehensive string lookups
         search_ok = True
         if self._search_query:
-            search_ok = (self._search_query in id_val) or (self._search_query in loc_val)
+            search_ok = (
+                (self._search_query in id_val) or
+                (self._search_query in sku_val.lower()) or
+                (self._search_query in qty_val) or
+                (self._search_query in loc_val) or
+                (self._search_query in emp_val)
+            )
 
         return sku_ok and search_ok
 
@@ -254,12 +254,11 @@ class PullStockDialog(QDialog):
 
 class StockPullPage(QWidget):
     """Presentation management view container displaying stock-pull logistics entries."""
-    def __init__(self, services, current_user="admin"):
+    def __init__(self, services=None, current_user="admin"):
         super().__init__()
         self.central_user_session = current_user
         self.setup_layouts()
         self.setup_table()
-        self.load_initial_data()
 
     def setup_layouts(self):
         """Builds standard workspace control panels with dual multi-field filter configurations."""
@@ -270,7 +269,7 @@ class StockPullPage(QWidget):
         control_layout = QHBoxLayout()
         control_layout.setSpacing(15)
 
-        # Mixed Query Search Container Box (Queries Pull Request ID OR Source Location)
+        # Mixed Query Search Container Box
         search_container = QWidget()
         search_container.setStyleSheet("""
             QWidget { background-color: #1e1e1e; border: 1px solid #2a2a2a; border-left: 3px solid #FFD8A1; border-radius: 5px; }
@@ -287,7 +286,7 @@ class StockPullPage(QWidget):
         search_icon.setStyleSheet("border: none; background: transparent;")
 
         self.mixed_text_search = QLineEdit()
-        self.mixed_text_search.setPlaceholderText("Search Pull ID or Source Location...")
+        self.mixed_text_search.setPlaceholderText("Search ID, SKU, Box, Location, or Employee...")
         self.mixed_text_search.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
         self.mixed_text_search.textChanged.connect(self._on_search_query_changed)
 
@@ -357,18 +356,6 @@ class StockPullPage(QWidget):
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Stretch)
         self.main_layout.addWidget(self.table)
-
-    #remove if wala na mock
-    def load_initial_data(self):
-        """Loads dataset rows into baseline model matrix containers on startup initialization."""
-        for req_id, sku, qty, location, emp in DUMMY_STOCK_PULL_RECORDS:
-            self.table_model.appendRow([
-                QStandardItem(req_id),
-                QStandardItem(sku),
-                QStandardItem(qty),
-                QStandardItem(location),
-                QStandardItem(emp)
-            ])
 
     def _on_search_query_changed(self, text):
         """Pushes real-time search field content mutations down to the proxy model query rules."""
