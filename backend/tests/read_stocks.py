@@ -3,9 +3,12 @@ import requests
 from backend.tests.login_wrapper import setup
 
 with setup() as auth:
+    
+    headers = {"Authorization":f"Bearer {auth.json()["access_token"]}"}
+    
     result = requests.get(
         url="http://127.0.0.1:6700/inventory/stockin/get_weekly",
-        headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
+        headers=headers
     )
     
     print("Stock In Weekly Count")
@@ -14,7 +17,7 @@ with setup() as auth:
     
     result = requests.get(
         url="http://127.0.0.1:6700/inventory/stockout/get_weekly",
-        headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
+        headers=headers
     )
     
     print("Stock Out Weekly Count")
@@ -23,9 +26,17 @@ with setup() as auth:
     
     result = requests.get(
         url="http://127.0.0.1:6700/inventory/stockpull/get_weekly",
-        headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
+        headers=headers
     )
     
     print("Stock Pull Weekly Count")
     for i in result.json():
         print("\t" + i.get("product_id"), i.get("quantity"))
+        
+    stockin = requests.post(
+        url="http://127.0.0.1:6700/inventory/get_daily",
+        json={"inventory_id":"SKU002"},
+        headers=headers
+    )
+    
+    print(stockin.json())

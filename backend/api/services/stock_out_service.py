@@ -1,7 +1,7 @@
 import datetime
 import json
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio     import AsyncSession
 from fastapi                    import Depends
@@ -12,6 +12,7 @@ from backend.core.exceptions import RecordException
 from backend.db.models          import StockOut
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
+from shared.log_handler import LOG
 
 class StockOutService(BaseService[StockOut]):
     
@@ -39,7 +40,7 @@ class StockOutService(BaseService[StockOut]):
     async def get_weekly(self):
         
         try:
-            statement = select(func.sum(StockOut.quantity_out).label("Total"), StockOut.inventory_id).where(StockOut.created_at > (datetime.datetime.now()- datetime.timedelta(days=7))).group_by(StockOut.inventory_id)
+            statement = select(func.sum(StockOut.quantity_out).label("Total"), StockOut.inventory_id).where(StockOut.created_at > (datetime.datetime.now()- datetime.timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)).group_by(StockOut.inventory_id)
             result = (await self.session.execute(statement))
             data_list = []
             
@@ -52,4 +53,38 @@ class StockOutService(BaseService[StockOut]):
             
             return data_list
         except IntegrityError as e:
+            raise RecordException
+    
+    async def get_day(self, payload : dict):
+        
+        try:
+            statement = select(func.sum(
+                StockOut.quantity_out).label("Total")).where(and_(
+                    StockOut.created_at >=(
+                        datetime.datetime.now()-datetime.timedelta(days=payload.get("days") or 0)).replace(
+                            hour=0, minute=0, second=0, microsecond=0),
+                    StockOut.created_at < (datetime.datetime.now()-datetime.timedelta(days=(payload.get("days") or 0)-1)).replace(
+                            hour=0, minute=0, second=0, microsecond=0),
+                        StockOut.inventory_id == payload.get("inventory_id"))
+                            ).group_by(StockOut.inventory_id)
+                
+            result = (await self.session.execute(statement)).scalars().all()
+            
+            return result
+                
+        except IntegrityError as e:
+            LOG.critical(e)
+            raise RecordException
+
+    async def get_week(self, payload : dict):
+        try:
+            data_list = []
+            
+            for day in range(1, 7):
+                data_list.append(await self.get_day({"days":day, "inventory_id":payload.get("inventory_id")}))
+                
+            return data_list
+            
+        except Exception as e:
+            LOG.critical(e)
             raise RecordException

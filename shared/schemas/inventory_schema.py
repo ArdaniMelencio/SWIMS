@@ -21,3 +21,6 @@ class CreateStockOut(BaseModel):
 class CreateStockPull(BaseModel):
     inventory_id : str
     quantity_pulled : int
+    
+class GetDays(BaseModel):
+    inventory_id : str

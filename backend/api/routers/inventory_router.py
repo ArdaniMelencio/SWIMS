@@ -10,8 +10,11 @@ from backend.core.exceptions import (
 from backend.core.token import PermissionChecker
 from backend.core.hashing import get_hashed
 from backend.api.services import *
+from shared.log_handler import LOG
 from shared.schemas import CreateInventory, ReadInventory
 from fastapi import APIRouter, Depends, HTTPException
+
+from shared.schemas.inventory_schema import GetDays
 
 
 inventory_router = APIRouter(prefix="/inventory", tags=["inventory"])
@@ -64,4 +67,32 @@ async def get_stock_movement(
         raise HTTPException(
             status_code=404,
             detail="No stock movements"
+        )
+        
+@inventory_router.post("/get_daily")
+async def get_daily(
+    payload : GetDays,
+    service: InventoryService = Depends(),
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))
+):
+    try:
+        return await service.get_stock_count_daily(payload.model_dump()["inventory_id"])
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+        )
+    
+    
+@inventory_router.get("/product_inventory")
+async def get_all_products(
+    service : InventoryService = Depends(),
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))
+):
+    try:
+        return await service.get_all_products()
+    except Exception as e:
+        LOG.critical(e)
+        raise HTTPException(
+            status_code=500,
+            
         )

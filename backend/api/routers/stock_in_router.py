@@ -1,3 +1,4 @@
+import json
 from typing import Any, Optional, Sequence
 from fastapi import (
     HTTPException,
@@ -16,7 +17,7 @@ from backend.core.exceptions import (
 from backend.core.token import PermissionChecker
 from backend.core.hashing import get_hashed
 from backend.api.services import *
-from shared.schemas.inventory_schema import CreateStockIn
+from shared.schemas.inventory_schema import CreateStockIn, GetDays
 
 
 stock_in_router = APIRouter(prefix="/stockin", tags=["inventory:stockin"])
@@ -43,3 +44,14 @@ async def get_weekly(service : StockInService = Depends(), authorization = Depen
         return await service.get_weekly()
     except Exception as e:
         raise HTTPException(status_code=500, detail="internal error")
+    
+@stock_in_router.post("/get_day")
+async def get_day(
+    payload : GetDays, 
+    service : StockInService = Depends(),
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))
+):
+    try:
+        return await service.get_week(payload.model_dump())
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Error")

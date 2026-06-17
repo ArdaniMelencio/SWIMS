@@ -40,7 +40,7 @@ class StockPullService(BaseService[StockPull]):
     async def get_weekly(self):
         
         try:
-            statement = select(func.sum(StockPull.quantity_pulled).label("Total"), StockPull.inventory_id).where(StockPull.created_at > (datetime.datetime.now()- datetime.timedelta(days=7))).group_by(StockPull.inventory_id)
+            statement = select(func.sum(StockPull.quantity_pulled).label("Total"), StockPull.inventory_id).where(StockPull.created_at > (datetime.datetime.now()- datetime.timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)).group_by(StockPull.inventory_id)
             result = (await self.session.execute(statement))
             data_list = []
             

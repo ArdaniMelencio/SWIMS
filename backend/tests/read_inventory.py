@@ -17,6 +17,12 @@ with setup() as auth:
         headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
     )
 
-    for i in result.json():
-        print(i)
+    #for i in result.json():
+    #    print(i)
         
+    result = requests.get(
+        url="http://127.0.0.1:6700/inventory/product_inventory",
+        headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
+    )
+    
+    print(result.json())

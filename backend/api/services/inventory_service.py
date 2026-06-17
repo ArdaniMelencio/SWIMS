@@ -1,9 +1,10 @@
 import datetime
 from typing import Sequence
-from sqlalchemy import  and_, select
+from sqlalchemy import  and_, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio     import AsyncSession
 from fastapi                    import Depends
-from backend.core.exceptions    import NoRecords
+from backend.core.exceptions    import NoRecords, RecordException
 from backend.db.models          import Inventory, Product
 from sqlalchemy.orm import selectinload, state
 from sqlalchemy.sql import or_
@@ -93,6 +94,95 @@ class InventoryService(BaseService[Inventory]):
             LOG.critical(e)
             raise NoRecords
         
-    async def get_stock_count_daily(self, sku: str):
+    async def get_days_stock_in(self, payload : dict):
+        try:
+            statement = select(func.sum(
+                StockIn.quantity_received).label("Total")).where(and_(
+                    StockIn.created_at >=(
+                        datetime.datetime.now()-datetime.timedelta(days=payload.get("days") or 0)).replace(
+                            hour=0, minute=0, second=0, microsecond=0),
+                    StockIn.created_at < (datetime.datetime.now()-datetime.timedelta(days=(payload.get("days") or 0)-1)).replace(
+                            hour=0, minute=0, second=0, microsecond=0),
+                        StockIn.inventory_id == payload.get("inventory_id"))
+                            ).limit(1)
+                
+            return (await self.session.execute(statement)).scalar_one_or_none()
+        except IntegrityError as e:
+            LOG.critical(e)
+            raise RecordException
+
+    async def get_days_stock_out(self, payload : dict):
         
-        pass
+        try:
+            statement = select(func.sum(
+                StockOut.quantity_out).label("Total")).where(and_(
+                    StockOut.created_at >=(
+                        datetime.datetime.now()-datetime.timedelta(days=payload.get("days") or 0)).replace(
+                            hour=0, minute=0, second=0, microsecond=0),
+                    StockOut.created_at < (datetime.datetime.now()-datetime.timedelta(days=(payload.get("days") or 0)-1)).replace(
+                            hour=0, minute=0, second=0, microsecond=0),
+                        StockOut.inventory_id == payload.get("inventory_id"))
+                            ).limit(1)
+                
+            return (await self.session.execute(statement)).scalar_one_or_none()
+            
+        except IntegrityError as e:
+            LOG.critical(e)
+            raise RecordException
+        
+    async def get_stock_count_daily(self, inventory_id : str):
+        try:
+            
+            stock_in = []
+            stock_out = []
+            for i in range(1, 7):
+                stock_in.append(await self.get_days_stock_in({"days":i, "inventory_id":inventory_id}))
+                stock_out.append(await self.get_days_stock_out({"days":i, "inventory_id":inventory_id}))
+
+            stock_count = []
+            for i, item in enumerate(stock_in):
+
+                stockin = item if item != None else 0
+                stocks= stock_out[i] if stock_out[i] != None else 0
+
+                stock_count.append(stockin - stocks)
+
+            return {"stock_count_daily":stock_count}
+                
+        except:
+            raise
+
+    async def get_all_products(self):
+        try:
+            statement = select(Product.name, 
+                               Product.sku, 
+                               func.sum(StockIn.quantity_received).label("stock_in"),
+                               func.sum(StockPull.quantity_pulled).label("stock_pull"),
+                               func.sum(StockOut.quantity_out).label("stock_out"),
+                               (func.sum(StockIn.quantity_received)-func.sum(StockOut.quantity_out)).label("stock_count")
+                ).select_from(Product).join_from(
+                    Product, StockIn, Product.sku == StockIn.inventory_id
+                ).join_from(
+                    Product, StockPull, Product.sku == StockPull.inventory_id
+                ).join_from(
+                    Product, StockOut, Product.sku == StockOut.inventory_id
+                ).group_by(Product.sku).order_by(Product.sku.desc())
+
+            result = await self.session.execute(statement)
+            data_list = []
+            
+            for row in result:
+                data_list.append({
+                    "product_name":row[0],
+                    "inventory_id":row[1],
+                    "stock_in":row[2],
+                    "stock_pull":row[3],
+                    "stock_out":row[4],
+                    "stock_count":row[5]
+                })
+                
+            return data_list 
+
+        except Exception as e:
+            LOG.critical(e)
+            raise RecordException

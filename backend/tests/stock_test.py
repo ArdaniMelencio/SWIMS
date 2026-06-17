@@ -5,13 +5,15 @@ from backend.tests.login_wrapper import setup
 
 with setup() as auth:
 
+    headers = {"Authorization":f"Bearer {auth.json()["access_token"]}"}
+    
     result = requests.post(
         url="http://localhost:6700/inventory/stockin/create",
         json={
             "inventory_id":"SKU002",
             "quantity_received":20
         },
-        headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
+        headers=headers
     )
 
     print(result.json())
@@ -22,7 +24,7 @@ with setup() as auth:
         "inventory_id":"SKU002",
         "quantity_pulled":5
     },
-        headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
+        headers=headers
     )
     print(result.json())
 
@@ -32,7 +34,8 @@ with setup() as auth:
             "inventory_id":"SKU002",
             "quantity_out":5
         },
-        headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
+        headers=headers
     )
     print(result.json())
+
 
