@@ -9,7 +9,7 @@ with setup() as auth:
         url="http://localhost:6700/inventory/stockin/create",
         json={
             "inventory_id":"SKU001",
-            "quantity_received":100
+            "quantity_received":20
         },
         headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
     )
@@ -20,7 +20,7 @@ with setup() as auth:
         url="http://localhost:6700/inventory/stockpull/create",
         json={
         "inventory_id":"SKU001",
-        "quantity_pulled":50
+        "quantity_pulled":5
     },
         headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
     )
@@ -30,7 +30,7 @@ with setup() as auth:
         url="http://localhost:6700/inventory/stockout/create",
         json={
             "inventory_id":"SKU001",
-            "quantity_out":50
+            "quantity_out":5
         },
         headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
     )
