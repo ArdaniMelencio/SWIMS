@@ -7,14 +7,6 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QColor
 
-# Dummy records to populate table on startup
-DUMMY_STOCK_OUT_RECORDS = [
-    ("Anti-Aging Tallow Cream", "tallowcream", "15", "EMP001"),
-    ("Advanced Hair Density Spray", "hairdensityspray", "30", "EMP002"),
-    ("Anti-Aging Tallow Day Cream", "tallowdaycream", "12", "EMP001"),
-    ("Anti-Aging Tallow Cleanser", "tallowcleanser", "25", "EMP003"),
-]
-
 PRODUCT_NAMES = [
     "Advanced Hair Density Spray",
     "Anti-Aging Tallow Cleanser",
@@ -28,7 +20,7 @@ class StockOutProxyModel(QSortFilterProxyModel):
     Custom filter engine routing rule for outbound transactions.
     
     Filters data rows by an exact Product Name selection dropdown while simultaneously 
-    searching via text matching against SKU substrings OR Employee IDs.
+    searching via text matching against Product Name, SKU, Quantity, OR Employee ID.
     """
     def __init__(self):
         super().__init__()
@@ -49,15 +41,21 @@ class StockOutProxyModel(QSortFilterProxyModel):
         # Grab explicit cell values across target horizontal indices
         name_val = (model.index(source_row, 0, source_parent).data() or "").strip()
         sku_val  = (model.index(source_row, 1, source_parent).data() or "").lower()
+        qty_val  = (model.index(source_row, 2, source_parent).data() or "").strip()
         emp_val  = (model.index(source_row, 3, source_parent).data() or "").lower()
 
         # Product name drop-down exact filter matching check
         name_ok = (name_val == self._product_filter) if self._product_filter else True
         
-        # Search text block verification: checks against SKU OR Employee ID columns
+        # FIXED: Expanded search criteria to match against ALL table metadata properties
         search_ok = True
         if self._search_query:
-            search_ok = (self._search_query in sku_val) or (self._search_query in emp_val)
+            search_ok = (
+                (self._search_query in name_val.lower()) or
+                (self._search_query in sku_val) or
+                (self._search_query in qty_val) or
+                (self._search_query in emp_val)
+            )
 
         return name_ok and search_ok
 
@@ -236,12 +234,11 @@ class DispatchStockDialog(QDialog):
 
 class StockOutPage(QWidget):
     """Container workspace layout for tracking outbound fulfillment distribution rows."""
-    def __init__(self, services, current_user="admin"):
+    def __init__(self, services=None, current_user="admin"):
         super().__init__()
         self.central_user_session = current_user
         self.setup_layouts()
         self.setup_table()
-        self.load_initial_data()
 
     def setup_layouts(self):
         """Builds standardized bounding paddings and initializes interactive multi-field filters."""
@@ -252,7 +249,7 @@ class StockOutPage(QWidget):
         control_layout = QHBoxLayout()
         control_layout.setSpacing(15)
 
-        # Mixed Text Search Box (Queries SKU strings OR Employee ID cells dynamically)
+        # Mixed Text Search Box
         search_container = QWidget()
         search_container.setStyleSheet("""
             QWidget { background-color: #1e1e1e; border: 1px solid #2a2a2a; border-left: 3px solid #FFD8A1; border-radius: 5px; }
@@ -269,7 +266,7 @@ class StockOutPage(QWidget):
         search_icon.setStyleSheet("border: none; background: transparent;")
 
         self.mixed_text_search = QLineEdit()
-        self.mixed_text_search.setPlaceholderText("Search by SKU or Employee ID...")
+        self.mixed_text_search.setPlaceholderText("Search Name, SKU, Qty, or Employee ID...")
         self.mixed_text_search.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
         self.mixed_text_search.textChanged.connect(self._on_search_query_changed)
 
@@ -340,17 +337,6 @@ class StockOutPage(QWidget):
         header.setSectionResizeMode(QHeaderView.Stretch)
         self.main_layout.addWidget(self.table)
 
-    #mock mock
-    def load_initial_data(self):
-        """Pre-populates the source dataset model rows on startup instantiation."""
-        for name, sku, qty, emp in DUMMY_STOCK_OUT_RECORDS:
-            self.table_model.appendRow([
-                QStandardItem(name),
-                QStandardItem(sku),
-                QStandardItem(qty),
-                QStandardItem(emp)
-            ])
-
     def _on_search_query_changed(self, text):
         """Pushes current search textbox keystrokes to the filtering query execution pipeline."""
         self.proxy_model.set_search_query(text)
@@ -384,6 +370,7 @@ class StockOutPage(QWidget):
                 QStandardItem(str(self.central_user_session))
             ]
             self.table_model.appendRow(new_row_items)
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
