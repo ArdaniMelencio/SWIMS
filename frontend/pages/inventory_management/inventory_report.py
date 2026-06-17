@@ -11,7 +11,7 @@ class InventoryReportPage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
-        layout.addWidget(self.report_dashboard())
+        layout.addWidget(self.report_cards())
 
         #cards
     def report_cards (self):

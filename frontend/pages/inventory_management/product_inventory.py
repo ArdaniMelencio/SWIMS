@@ -1,9 +1,44 @@
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QListView, QComboBox, QHeaderView, QTableView, QSizePolicy, QFrame, QHBoxLayout, QLineEdit
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QSortFilterProxyModel
 from PySide6.QtCore import QFile
 from PySide6.QtUiTools import QUiLoader 
-from PySide6.QtGui import QFont, QPixmap
+from PySide6.QtGui import QFont, QPixmap, QStandardItemModel, QStandardItem
+
+class ProductInventoryFilterProxy(QSortFilterProxyModel):
+    def __init__ (self):
+        super().__init__()
+        self.text_search = ""
+        self.text_dropdown = "All Products"
+
+    def search_text_set (self, text):
+            self.text_search = text.lower() #to make searching case insensitive
+            self.invalidateFilter()
+
+    def dropdown_text_set (self, text):
+            self.text_dropdown = text
+            self.invalidateFilter()
+
+    def filterAcceptsRow (self, row_source, parent_source):
+        model = self.sourceModel()
         
+        if self.text_dropdown != "All Products":
+            item_name= model.index(row_source, 0, parent_source)
+            item = model.data(item_name)
+
+            if item != self.text_dropdown:
+                return False
+        
+        if self.text_search:
+             for column in range (model.columnCount()):
+                  row_index = model.index(row_source, column, parent_source)
+                  row_value = str(model.data(row_index)).lower()
+
+                  if self.text_search in row_value:
+                       return True
+                  
+             return False
+        return True
+
 
 class ProductInventoryPage(QWidget):
     def __init__(self):
@@ -25,10 +60,25 @@ class ProductInventoryPage(QWidget):
 
         table_inventory = self.inventory_table()
         layout.addWidget(table_inventory,1)
-
-        
-
       
+    def get_product_inventory(self):
+        #TODO: Insert from DB
+
+        return[(
+             "Tallow Cream",
+             "500",
+             "200",
+             "100",
+             "400"
+        ),
+        (
+             "Tallow Facial Wash",
+             "1000",
+             "300",
+             "300",
+             "800"
+        )]
+    
 
         #Load dropdown menu
     def dropdown_menu(self):
@@ -56,8 +106,8 @@ class ProductInventoryPage(QWidget):
         control_layout = QHBoxLayout(control_frame)
         control_layout.setSpacing(15)
 
-        combobox = self.ui_combobox.findChild(QComboBox, "combobox_prodinv")
-        control_layout.addWidget(combobox)
+        self.combobox = self.ui_combobox.findChild(QComboBox, "combobox_prodinv")
+        control_layout.addWidget(self.combobox)
         
         search_container = QWidget()
         search_container.setStyleSheet("""
@@ -82,12 +132,12 @@ class ProductInventoryPage(QWidget):
             search_icon.setPixmap(pixmap.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         search_icon.setStyleSheet("border: none; background: transparent;")
         
-        search_input = QLineEdit()
-        search_input.setPlaceholderText("Search ID, SKU, etc....")
-        search_input.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
+        self.search_input = QLineEdit()
+        self.search_input.setPlaceholderText("Search ID, SKU, etc....")
+        self.search_input.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
       
         search_inner_layout.addWidget(search_icon)
-        search_inner_layout.addWidget(search_input)
+        search_inner_layout.addWidget(self.search_input)
         control_layout.addWidget(search_container, 1)
         
         return control_frame
@@ -99,15 +149,16 @@ class ProductInventoryPage(QWidget):
 
         prodinv_tableview_file = QFile("frontend/pages/inventory_management/ui/prod_inv_tableview.ui")
         prodinv_tableview_file.open(QFile.ReadOnly)
-        self.prodinv_tableview =loader.load(prodinv_tableview_file, self)
 
+        self.prodinv_tableview =loader.load(prodinv_tableview_file, self)
+        self.table_frame = self.prodinv_tableview.findChild(QFrame, "table_frame")
+        self.table_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.prodinv_tableview.setSizePolicy(
             QSizePolicy.Expanding,
             QSizePolicy.Expanding
         )
 
-
-        self.prodinv_table = self.prodinv_tableview.findChild(QTableView, "prod_inv_view")
+        self.prodinv_table = self.prodinv_tableview.findChild(QTableView, "inv_table")
         prodinv_tableview_file.close()
 
         self.prodinv_table.setSizePolicy(
@@ -115,26 +166,65 @@ class ProductInventoryPage(QWidget):
             QSizePolicy.Expanding
         )
 
+        self.prodinv_table.horizontalHeader().setVisible(True)
+        self.prodinv_table.verticalHeader().setVisible(False)
+
+        if self.prodinv_tableview.layout() is None:
+            ui_layout = QVBoxLayout(self.prodinv_tableview)
+            ui_layout.setContentsMargins(0, 0, 0, 0)
+            ui_layout.setSpacing(0)
+            ui_layout.addWidget(self.table_frame)
+
+        if self.table_frame.layout() is None:
+            frame_layout = QVBoxLayout(self.table_frame)
+            frame_layout.setContentsMargins(0, 0, 0, 0)
+            frame_layout.setSpacing(0)
+            frame_layout.addWidget(self.prodinv_table)
+
+
+
         header = self.prodinv_table.horizontalHeader()
 
         header.setSectionResizeMode(QHeaderView.Stretch)
 
-        self.prodinv_table.setStyleSheet("""
-            QTableView {
-                background-color: transparent;
-                border: none;
-                color: #E6E6E6;
-                gridline-color: #373737;
-            }
+        
+        #create table model
+        product_inventory_model = QStandardItemModel()
 
-            QHeaderView::section {
-                background-color: rgb(148, 128, 82);
-                color: #F4F6FC;
-                padding: 10px;
-                border: 1px solid #373737;
-            }
-            """)
+        #Headers
+        product_inventory_model.setHorizontalHeaderLabels([
+            "Product",
+            "Stock In",
+            "Stock Pull",
+            "Stock Out",
+            "Stock Count"
+        ])
 
+        #for loop to fetch row data (dummmy) using def get_product_inventory
+        for row in self.get_product_inventory():
+             product_inventory_model.appendRow([
+                  QStandardItem(str(value))
+                  for value in row
+             ])
+        
+        
+      
+
+        self.product_inventory_model = product_inventory_model
+        self.proxy_model = ProductInventoryFilterProxy()
+        self.proxy_model.setSourceModel(product_inventory_model)
+
+        self.prodinv_table.setModel(self.proxy_model)
+
+        self.search_input.textChanged.connect(
+        self.proxy_model.search_text_set
+            )
+
+        self.combobox.currentTextChanged.connect(
+        self.proxy_model.dropdown_text_set
+            )
+
+        
         return self.prodinv_tableview
     
         
