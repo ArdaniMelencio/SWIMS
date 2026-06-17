@@ -34,8 +34,8 @@ class StockInService(BaseService[StockIn]):
         payload["acknowledgement_id"] = result.id
         payload["acknowledgement"] = result
         payload["inventory"] = inventory
-        
-        result = await super().create(payload)
+                
+        stockin = await super().create(payload)
         
         audit = AuditLogService(self.session)
         await audit.create({
@@ -43,10 +43,10 @@ class StockInService(BaseService[StockIn]):
             "employee_id": authorization.get("emp_id"),
             "resource_type":"inventory",
             "target_table":"stock_in",
-            "target_id":"None",
+            "target_id":stockin.id,
             "old_value":"None",
             "new_value":json.dumps({"item":str(self.model)})
         })
         
-        return result
+        return stockin
     

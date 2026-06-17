@@ -24,7 +24,7 @@ class StockOutService(BaseService[StockOut]):
             "event_type":"create",
             "employee_id": authorization.get("emp_id"),
             "resource_type":"inventory",
-            "target_table":"stock_pull",
+            "target_table":"stock_out",
             "target_id":"None",
             "old_value":"None",
             "new_value":json.dumps({"item":str(self.model)})

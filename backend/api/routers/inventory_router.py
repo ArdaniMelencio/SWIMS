@@ -40,3 +40,28 @@ async def lowest_stock(
     service: InventoryService = Depends()
 ):
     return await service.lowest_stock()
+        
+@inventory_router.get("/audit")
+async def audit_logs(
+    service: AuditLogService = Depends(),
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))
+):
+    try:
+        return await service.get_audits_by_order()
+    except NoRecords:
+        raise HTTPException(
+            status_code=404,
+            detail="No audit logs found"
+        )
+        
+@inventory_router.get("/stock_movement")
+async def get_stock_movement(
+    service: InventoryService = Depends(),
+):
+    try:
+        return await service.get_stock_movement()
+    except NoRecords:
+        raise HTTPException(
+            status_code=404,
+            detail="No stock movements"
+        )

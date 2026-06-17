@@ -19,7 +19,7 @@ class ProductService(BaseService[Product]):
 
     async def create_product(self, payload : dict, auth):
         
-        self.model(**payload)
+        result = await super().create(payload)
         
         inventory_service = InventoryService(self.session)
         
@@ -48,4 +48,4 @@ class ProductService(BaseService[Product]):
             "new_value":json.dumps({"item":str(self.model)})
         })
         
-        return await super().create(payload)
+        return result

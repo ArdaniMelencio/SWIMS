@@ -27,6 +27,7 @@ from backend.db.models import Employee, Role, RolePermission
 from backend.db.session_helper import as_session
 from backend.api.services.base_service import BaseService
 from shared.schemas import Login
+from shared.log_handler import LOG
 
 class EmployeeService(BaseService[Employee]):
     """
@@ -144,7 +145,7 @@ class EmployeeService(BaseService[Employee]):
          - InvalidCredentials
         """    
         login = (await self.get_employee_with_permissions(payload.id)).scalar_one_or_none()
-        
+
         if not login:
             raise RecordNotFound(self.model.__name__, payload.id)
         if not compare_password(login.pwd_hash, payload.pwd_hash):
