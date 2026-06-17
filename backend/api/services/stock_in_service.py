@@ -1,8 +1,11 @@
+import json
+
 from sqlalchemy.ext.asyncio     import AsyncSession
 from fastapi                    import Depends
 
 from backend.api.services import acknowledgement_service
 from backend.api.services.acknowledgement_service import AcknowledgementService
+from backend.api.services.audit_service import AuditLogService
 from backend.api.services.employee_services import EmployeeService
 from backend.api.services.inventory_service import InventoryService
 from backend.db.models          import Acknowledgement, Employee, Inventory, StockIn
@@ -33,6 +36,17 @@ class StockInService(BaseService[StockIn]):
         payload["inventory"] = inventory
         
         result = await super().create(payload)
+        
+        audit = AuditLogService(self.session)
+        await audit.create({
+            "event_type":"create",
+            "employee_id": authorization.get("emp_id"),
+            "resource_type":"stockin",
+            "target_table":"stockin",
+            "target_id":"None",
+            "old_value":"None",
+            "new_value":json.dumps({"item":str(self.model)})
+        })
         
         return result
     

@@ -25,7 +25,7 @@ stock_pull_router = APIRouter(prefix="/stockpull", tags=["inventory:stockpull"])
 @stock_pull_router.post("/create")
 async def create_role(payload : CreateStockPull, service : StockPullService = Depends(), authorization = Depends(PermissionChecker("inventory.transaction.out"))):
     try:
-        result = await service.create_stockpull(payload.model_dump())
+        result = await service.create_stockpull(payload.model_dump(), authorization)
         return result
     except:
         raise HTTPException(status_code=400, detail="Update pending on httpexceptions")
