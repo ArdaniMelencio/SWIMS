@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHeaderView, QTableView, QSizePolicy, QHBoxLayout, QLineEdit, QFrame
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QSortFilterProxyModel
 from PySide6.QtCore import QFile
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtGui import QStandardItemModel, QStandardItem, QFont, QPixmap
@@ -12,11 +12,43 @@ class StockMovementPage(QWidget):
         layout_top = QVBoxLayout(self)
         layout_top.setContentsMargins(30, 20, 30, 20)
         layout_top.setSpacing(20)
+
+        layout_top.addWidget(self.search_bar())
+        layout_top.addWidget(self.stock_movement_table(),1)
     
+    def get_stock_movements (self):
+        #TODO: Insert from DB
+
+        # return [] // to return values from db
+
+        #use fake data to mimic for now
+
+        return [
+            (
+           "Anti-Aging Tallow Cream",
+            "tallowcream",
+            "Stock Out",
+            "500",
+            "00001",
+            "05-29-26 6:45PM"
+            ),
+            (
+            "Anti-Aging Facial Wash",
+            "tallowcleanser",
+            "Stock In",
+            "10000",
+            "00002",
+            "05-30-26 11:33AM"
+            )
+        ]
     
 
+    
+    def search_bar (self):
         #Search Bar
-        control_layout = QHBoxLayout()
+
+        control_frame = QFrame()
+        control_layout = QHBoxLayout(control_frame)
 
         control_layout.setSpacing(15)
         
@@ -41,56 +73,52 @@ class StockMovementPage(QWidget):
             search_icon.setPixmap(pixmap.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         search_icon.setStyleSheet("border: none; background: transparent;")
         
-        search_input = QLineEdit()
-        search_input.setPlaceholderText("Search ID, SKU, etc....")
-        search_input.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
+        self.search_input = QLineEdit()
+        self.search_input.setPlaceholderText("Search ID, SKU, etc....")
+        self.search_input.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
         
         search_inner_layout.addWidget(search_icon)
-        search_inner_layout.addWidget(search_input)
+        search_inner_layout.addWidget(self.search_input)
         control_layout.addWidget(search_container, stretch=4)
 
-        layout_top.addLayout(control_layout)
+        return control_frame
         
 
+    def stock_movement_table(self):
         #Loading Table UI#
 
         loader = QUiLoader()
         table_file = QFile ("frontend/pages/inventory_management/ui/stock_movement.ui")
         table_file.open(QFile.ReadOnly)
+
         self.ui = loader.load(table_file, self)
-        layout_top.addWidget(self.ui, 10)
+
         self.table_frame = self.ui.findChild(QFrame, "table_frame")
         self.table = self.ui.findChild(QTableView, "stock_movement_view")
+
         self.table_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.ui.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.table.setShowGrid(True)
         self.table.horizontalHeader().setVisible(True)
+        self.table.verticalHeader().setVisible(False)
 
-        self.ui.layout().setContentsMargins(0, 0, 0, 0)
-        self.ui.layout().setSpacing(0)
+        if self.ui.layout() is None:
+            ui_layout = QVBoxLayout(self.ui)
+            ui_layout.setContentsMargins(0, 0, 0, 0)
+            ui_layout.setSpacing(0)
+            ui_layout.addWidget(self.table_frame)
 
-        self.table_frame.layout().setContentsMargins(0, 0, 0, 0)
-        self.table_frame.layout().setSpacing(0)
-
-        '''self.table.setStyleSheet("""
-            QTableView {
-                background-color: transparent;
-                border: none;
-                color: #E6E6E6;
-                gridline-color: #373737;
-            }
-
-            QHeaderView::section {
-                background-color: rgb(148, 128, 82);
-                color: #F4F6FC;
-                padding: 10px;
-                border: 1px solid #373737;
-            }
-            """) '''
+        if self.table_frame.layout() is None:
+            frame_layout = QVBoxLayout(self.table_frame)
+            frame_layout.setContentsMargins(0, 0, 0, 0)
+            frame_layout.setSpacing(0)
+            frame_layout.addWidget(self.table)
+        
 
         stock_movement_model = QStandardItemModel()
 
+        #Headers
         stock_movement_model.setHorizontalHeaderLabels([
         "Product Name",
         "SKU",
@@ -100,23 +128,34 @@ class StockMovementPage(QWidget):
         "Date & Time"
         ])
 
-
-        stock_movement_model.appendRow ([
-            QStandardItem("Anti-Aging Tallow Cream"),
-            QStandardItem("tallowcream"),
-            QStandardItem("Stock Out"),
-            QStandardItem("500"),
-            QStandardItem("00001"),
-            QStandardItem("05-29-26 6:45PM")
-
-        ])
+        #for loop to fetch row data (dummmy) using def get_stock_movements
+        for row in self.get_stock_movements():
+            stock_movement_model.appendRow([
+                QStandardItem(str(value))
+                for value in row
+            ])
 
         self.table.setModel(stock_movement_model)
         
         table_file.close()
 
+        self.proxy_model = QSortFilterProxyModel()
+        self.proxy_model.setSourceModel(stock_movement_model)
+        self.proxy_model.setFilterCaseSensitivity(Qt.CaseInsensitive)
+        self.proxy_model.setFilterKeyColumn(-1) #to search all possible columns
+        
+        self.table.setModel(self.proxy_model)
+
+        self.search_input.textChanged.connect(
+            self.proxy_model.setFilterFixedString
+        )
+
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
 
+
+        return self.ui
+    
+        
         
 
         

@@ -84,6 +84,11 @@ QComboBox::down-arrow {
     </property>
     <item>
      <property name="text">
+      <string>All Products</string>
+     </property>
+    </item>
+    <item>
+     <property name="text">
       <string>Tallow Cream</string>
      </property>
     </item>
