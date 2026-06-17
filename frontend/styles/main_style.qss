@@ -15,6 +15,15 @@ QLabel#topbar_title {
     font-family: 'Montserrat', 'Segoe UI', 'sans-serif';
 }
 
+QLabel#profile_name {
+    font-size: 20px;
+    font-weight: 500;
+    color: #e0e0e0;
+    padding-right: 8px;
+    font-family: 'Avant Garde Regular';
+    letter-spacing: 2px;
+}
+
 QPushButton#profile_btn {
     border: none;
     background: transparent;

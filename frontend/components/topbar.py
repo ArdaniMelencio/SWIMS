@@ -1,6 +1,7 @@
 from PySide6.QtCore import Qt, QSize, QPoint, Signal
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel, QPushButton, QMenu
 from PySide6.QtGui import QIcon
+from frontend.core.session import session
 
 class Topbar(QWidget):
 
@@ -32,6 +33,17 @@ class Topbar(QWidget):
         self.profile_btn.setFixedSize(45, 45)
         self.profile_btn.setIconSize(QSize(35, 35))
         self.profile_btn.clicked.connect(self.show_profile_menu)
+        
+        self.profile_name = QLabel(session.employee_id) # TEMP
+        self.profile_name.setObjectName("profile_name")
+
+        profile_container = QWidget()
+        profile_layout = QHBoxLayout(profile_container)
+        profile_layout.setContentsMargins(0, 0, 0, 0)
+        profile_layout.setSpacing(8)
+
+        profile_layout.addWidget(self.profile_name)
+        profile_layout.addWidget(self.profile_btn)
 
         self.layout.addSpacing(10)
 
@@ -47,7 +59,7 @@ class Topbar(QWidget):
         buttons_container = QWidget()
         buttons_layout = QHBoxLayout(buttons_container)
         buttons_layout.setContentsMargins(0, 15, 0, 0)
-        buttons_layout.addWidget(self.profile_btn)
+        buttons_layout.addWidget(profile_container)
         buttons_layout.addSpacing(10)
         buttons_layout.addWidget(self.settings_btn)
 
