@@ -44,16 +44,20 @@ class InventoryPage(QMainWindow):
         super().__init__()
 
         self.services = services
+        self.dashboard_service = services.inventory_dashboard
 
-        self.setup_services()
+        self.load_dashboard_data()
         self.load_resources()
         self.setup_window()
 
         self.setup_layout()
         self.build_dashboard()
 
-    def setup_services(self):
-        self.dashboard_service = self.services.inventory_dashboard
+    def load_dashboard_data(self):
+        self.lowest_stock_data = self.dashboard_service.lowest_stock()
+        self.notifications_data = self.dashboard_service.notifications()
+        self.stock_pull_data = self.dashboard_service.stock_pull()
+        self.chart_data = self.dashboard_service.stock_count()
 
     def setup_window(self):
         self.setObjectName("InventoryDashboardPage")
@@ -147,7 +151,7 @@ class InventoryPage(QMainWindow):
         line.setFrameShadow(QFrame.Shadow.Plain)
         line.setFixedHeight(2)
 
-        product, qty = self.remaining_stock()
+        product, qty = self.get_lowest_stock()
 
         warning_widget = QWidget()
         warning_layout = QHBoxLayout(warning_widget)
@@ -214,13 +218,15 @@ class InventoryPage(QMainWindow):
         self.right_column.addWidget(self.create_stock_pull_card(), stretch=3)
         self.right_column.addWidget(self.create_notifications_card(), stretch=2)
 
-    def remaining_stock(self):
-        data = self.dashboard_service.remaining_stock()
-
-        if not data:
+    def get_lowest_stock(self):
+        if not self.lowest_stock_data:
             return "No Product", 0
 
-        lowest = min(data, key=lambda x: x["system_count"])
+        lowest = min(
+            self.lowest_stock_data,
+            key=lambda item: item["system_count"]
+        )
+
         return lowest["product"], lowest["system_count"]
     
     def action_done(self):   # TODO: Fetch data from db
