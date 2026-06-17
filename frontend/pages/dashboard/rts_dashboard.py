@@ -6,36 +6,64 @@ from PySide6.QtCharts import (
     QChart, QChartView, QBarSeries,
     QBarSet, QBarCategoryAxis, QValueAxis
 )
+from PySide6.QtGui import QFontDatabase
 from PySide6.QtCore import Qt
 from PySide6.QtSvgWidgets import QSvgWidget
+from frontend.utilities.style_loader import load_style
 
 class RTSPage(QWidget):
     def __init__(self, services):
         super().__init__()
 
-        self.setup_ui()
+        self.services = services
+        self.rtsdashboard_service = services.rts_dashboard
 
-    def setup_ui(self):
-        main_layout = QHBoxLayout(self)
-        main_layout.setContentsMargins(10, 10, 10, 10)
-        main_layout.setSpacing(10)
+        self.setup_window()
+        self.load_dashboard_data()
+        self.load_resources()
+        self.setup_layout()
+        self.build_dashboard()
+
+    def load_dashboard_data(self):
+        self.rts_rate_data = self.rtsdashboard_service.rts_rate()
+        self.daily_rts_data = self.rtsdashboard_service.daily_rts()
+        self.weekly_rts_data = self.rtsdashboard_service.weekly_rts()
+        self.monthly_rts_data = self.rtsdashboard_service.monthly_rts()
+
+    def load_resources(self):
+        QFontDatabase.addApplicationFont(
+            "frontend/assets/fonts/Avant Garde Regular.ttf"
+        )
+        self.setStyleSheet(load_style("rts_db_style.qss"))
+
+    def setup_window(self):
+        self.setObjectName("RTSDashboardPage")
+
+    def setup_layout(self):
+        # MAIN
+        self.main_layout = QHBoxLayout(self)
+        self.main_layout.setContentsMargins(10, 10, 10, 10)
+        self.main_layout.setSpacing(10)
 
         # LEFT COLUMN
-        left_column = QVBoxLayout()
-        left_column.setSpacing(10)
-
-        left_column.addWidget(self.create_total_rts_card(), 5)
-        left_column.addWidget(self.create_rts_rate_card(), 6)
+        self.left_column = QVBoxLayout()
+        self.left_column.setSpacing(10)
 
         # RIGHT COLUMN
-        right_column = QVBoxLayout()
-        right_column.addWidget(self.create_daily_rts_card())
+        self.right_column = QVBoxLayout()
 
-        main_layout.addLayout(left_column, 3)
-        main_layout.addLayout(right_column, 2)
+        self.main_layout.addLayout(self.left_column, 3)
+        self.main_layout.addLayout(self.right_column, 2)
+
+    def build_dashboard(self):
+        self.left_column.addWidget(self.create_total_rts_card(), 5)
+        self.left_column.addWidget(self.create_rts_rate_card(), 6)
+
+        self.right_column.addWidget(self.create_daily_rts_card())
 
     def create_total_rts_card(self):
         card = QFrame()
+        card.setObjectName("total_rts_card")
         card.setFrameShape(QFrame.StyledPanel)
 
         layout = QVBoxLayout(card)
@@ -43,12 +71,14 @@ class RTSPage(QWidget):
         layout.setSpacing(10)
 
         title = QLabel("Total RTS Parcels")
+        title.setObjectName("total_rts_title")
         title.setAlignment(Qt.AlignCenter)
 
         stats_layout = QHBoxLayout()
 
         # Weekly
         weekly_card = QFrame()
+        weekly_card.setObjectName("weekly_stat_card")
         weekly_card.setFrameShape(QFrame.StyledPanel)
 
         weekly_layout = QVBoxLayout(weekly_card)
@@ -56,22 +86,15 @@ class RTSPage(QWidget):
 
         weekly_title = QLabel("Weekly RTS Parcels")
         weekly_title.setAlignment(Qt.AlignCenter)
-        weekly_title.setStyleSheet("""
-            border-bottom: 1px solid gray;
-            padding-bottom: 5px;
-            font-weight: bold;
-        """)
+        weekly_title.setObjectName("weekly_stat_title")
 
         weekly_icon = QSvgWidget("frontend/assets/rts_box.svg")
         weekly_icon.setFixedSize(100, 100)
 
         self.weekly_count = QLabel("0")
-        self.weekly_count.setStyleSheet("""
-            font-size: 24px;
-            font-weight: bold;
-        """)
-
+        self.weekly_count.setObjectName("weekly_stat_count")
         weekly_parcels = QLabel("parcels")
+        weekly_parcels.setObjectName("weekly_stat_desc")
 
         text_layout = QVBoxLayout()
         text_layout.setSpacing(0)
@@ -91,6 +114,7 @@ class RTSPage(QWidget):
 
         # Monthly
         monthly_card = QFrame()
+        monthly_card.setObjectName("monthly_stat_card")
         monthly_card.setFrameShape(QFrame.StyledPanel)
 
         monthly_layout = QVBoxLayout(monthly_card)
@@ -98,22 +122,16 @@ class RTSPage(QWidget):
 
         monthly_title = QLabel("Monthly RTS Parcels")
         monthly_title.setAlignment(Qt.AlignCenter)
-        monthly_title.setStyleSheet("""
-            border-bottom: 1px solid gray;
-            padding-bottom: 5px;
-            font-weight: bold;
-        """)
+        monthly_title.setObjectName("monthly_stat_title")
 
         monthly_icon = QSvgWidget("frontend/assets/rts_box.svg")
         monthly_icon.setFixedSize(100, 100)
 
         self.monthly_count = QLabel("0")
-        self.monthly_count.setStyleSheet("""
-            font-size: 24px;
-            font-weight: bold;
-        """)
+        self.monthly_count.setObjectName("monthly_stat_count")
 
         monthly_parcels = QLabel("parcels")
+        monthly_parcels.setObjectName("monthly_stat_desc")
 
         monthly_text_layout = QVBoxLayout()
         monthly_text_layout.setSpacing(0)
@@ -143,11 +161,13 @@ class RTSPage(QWidget):
 
     def create_rts_rate_card(self):
         card = QFrame()
+        card.setObjectName("rts_rate_card")
         card.setFrameShape(QFrame.StyledPanel)
 
         layout = QVBoxLayout(card)
 
         title = QLabel("RTS Rate Per Platform")
+        title.setObjectName("rts_rate_title")
         title.setAlignment(Qt.AlignCenter)
 
         # Placeholder for graph
@@ -190,16 +210,19 @@ class RTSPage(QWidget):
         chart.legend().hide()
 
         chart_view = QChartView(chart)
+        chart_view.setObjectName("rts_rate_chart")
 
         return chart_view
 
     def create_daily_rts_card(self):
         card = QFrame()
+        card.setObjectName("daily_rts_card")
         card.setFrameShape(QFrame.StyledPanel)
 
         layout = QVBoxLayout(card)
 
         title = QLabel("Daily RTS Parcels (Per Product)")
+        title.setObjectName("daily_rts_title")
         title.setAlignment(Qt.AlignCenter)
 
         layout.addWidget(title)
@@ -219,23 +242,27 @@ class RTSPage(QWidget):
 
             # Product Box
             product_box = QFrame()
+            product_box.setObjectName("product_box")
             product_box.setFrameShape(QFrame.StyledPanel)
 
             product_layout = QVBoxLayout(product_box)
 
             product_name = QLabel(product)
+            product_name.setObjectName("product_name")
             product_name.setAlignment(Qt.AlignCenter)
 
             product_layout.addWidget(product_name)
 
             # Count Box
             count_box = QFrame()
+            count_box.setObjectName("count_box")
             count_box.setFrameShape(QFrame.StyledPanel)
             count_box.setFixedWidth(60)
 
             count_layout = QVBoxLayout(count_box)
 
             product_count = QLabel("0")
+            product_count.setObjectName("count_value")
             product_count.setAlignment(Qt.AlignCenter)
 
             self.product_labels.append(product_count)
