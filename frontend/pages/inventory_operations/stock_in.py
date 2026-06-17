@@ -7,15 +7,6 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QRegularExpression, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QRegularExpressionValidator, QColor
 
-# Dummy records to populate table on startup
-DUMMY_STOCK_RECORDS = [
-    ("ACK-20240601-001", "tallowcream",       "10", "24", "EMP001"),
-    ("ACK-20240601-002", "hairdensityspray",  "5",  "12", "EMP002"),
-    ("ACK-20240602-003", "tallowdaycream",    "15", "24", "EMP001"),
-    ("ACK-20240602-004", "tallowcleanser",    "8",  "12", "EMP003"),
-    ("ACK-20240603-005", "hairdensityspray",  "20", "12", "EMP002"),
-]
-
 SKU_CHOICES = ["hairdensityspray", "tallowcleanser", "tallowcream", "tallowdaycream"]
 
 
@@ -24,7 +15,8 @@ class StockInProxyModel(QSortFilterProxyModel):
     Custom filter engine routing rule.
     
     Allows filtering rows by an exact SKU selection dropdown while simultaneously 
-    searching via text matching against Acknowledgement OR Employee ID.
+    searching via text matching against Acknowledgement, Quantity (Box), 
+    Quantity per Box, OR Employee ID.
     """
     def __init__(self):
         super().__init__()
@@ -42,18 +34,25 @@ class StockInProxyModel(QSortFilterProxyModel):
     def filterAcceptsRow(self, source_row, source_parent):
         model = self.sourceModel()
         
-        # Grab cell values across target tracking indices
-        ack_val = (model.index(source_row, 0, source_parent).data() or "").lower()
-        sku_val = (model.index(source_row, 1, source_parent).data() or "").strip()
-        emp_val = (model.index(source_row, 4, source_parent).data() or "").lower()
+        # Grab cell values across all target tracking columns
+        ack_val     = (model.index(source_row, 0, source_parent).data() or "").lower()
+        sku_val     = (model.index(source_row, 1, source_parent).data() or "").strip()
+        qty_box_val = (model.index(source_row, 2, source_parent).data() or "").strip()
+        qty_per_val = (model.index(source_row, 3, source_parent).data() or "").strip()
+        emp_val     = (model.index(source_row, 4, source_parent).data() or "").lower()
 
         # SKU drop-down criteria check
         sku_ok = (sku_val == self._sku_filter) if self._sku_filter else True
         
-        # Search query criteria check: matches Acknowledgement OR Employee ID strings
+        # FIXED: Multi-field search mapping matching text query against ALL metadata parameters
         search_ok = True
         if self._search_query:
-            search_ok = (self._search_query in ack_val) or (self._search_query in emp_val)
+            search_ok = (
+                (self._search_query in ack_val) or 
+                (self._search_query in qty_box_val) or 
+                (self._search_query in qty_per_val) or 
+                (self._search_query in emp_val)
+            )
 
         return sku_ok and search_ok
 
@@ -122,7 +121,7 @@ class AddStockDialog(QDialog):
         """
         label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
 
-        # Acknowledgement Field (Alphanumeric layout constraint format rules)
+        # Acknowledgement Field
         ack_label = QLabel("Acknowledgement")
         ack_label.setStyleSheet(label_css)
         self.ack_input = QLineEdit()
@@ -133,7 +132,7 @@ class AddStockDialog(QDialog):
         form_layout.addWidget(ack_label)
         form_layout.addWidget(self.ack_input)
 
-        # SKU Dropdown Selection Box Field
+        # SKU Dropdown
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
@@ -230,12 +229,11 @@ class AddStockDialog(QDialog):
 
 class StockInPage(QWidget):
     """Main administrative presentation layout class handling item registration lists."""
-    def __init__(self, services, current_user="admin"):
+    def __init__(self, services=None, current_user="admin"):
         super().__init__()
         self.central_user_session = current_user
         self.setup_layouts()
         self.setup_table()
-        self.load_initial_data()
 
     def setup_layouts(self):
         """Initializes fundamental page layouts and multi-field filtering query search components."""
@@ -246,7 +244,7 @@ class StockInPage(QWidget):
         control_layout = QHBoxLayout()
         control_layout.setSpacing(15)
 
-        # Mixed Text Search Box (Queries Acknowledgement OR Employee ID strings)
+        # Mixed Text Search Box
         search_container = QWidget()
         search_container.setStyleSheet("""
             QWidget { background-color: #1e1e1e; border: 1px solid #2a2a2a; border-left: 3px solid #FFD8A1; border-radius: 5px; }
@@ -263,7 +261,7 @@ class StockInPage(QWidget):
         search_icon.setStyleSheet("border: none; background: transparent;")
 
         self.mixed_text_search = QLineEdit()
-        self.mixed_text_search.setPlaceholderText("Search Acknowledgement or Employee ID...")
+        self.mixed_text_search.setPlaceholderText("Search Acknowledgement, Box, Qty, or Employee ID...")
         self.mixed_text_search.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
         self.mixed_text_search.textChanged.connect(self._on_search_query_changed)
 
@@ -333,18 +331,6 @@ class StockInPage(QWidget):
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Stretch)
         self.main_layout.addWidget(self.table)
-
-    #Remove pag wala na mock data
-    def load_initial_data(self):
-        """Loads dataset rows into target backend storage structures."""
-        for ack, sku, qty_box, qty_per, emp in DUMMY_STOCK_RECORDS:
-            self.table_model.appendRow([
-                QStandardItem(ack),
-                QStandardItem(sku),
-                QStandardItem(qty_box),
-                QStandardItem(qty_per),
-                QStandardItem(emp)
-            ])
 
     def _on_search_query_changed(self, text):
         """Pushes textual keystroke content down to proxy parameters query pipelines."""
