@@ -31,3 +31,16 @@ class AuthService:
             session.employee_id = empid
 
         return result
+    
+    def logout(self):
+        result = requests.get(
+            url=f"{session.base_url}/system/employees/auth/logout",
+            headers=session.get_headers()
+        )
+
+        if result.ok:
+            session.access_token = None
+            session.refresh_token = None
+            session.employee_id = None
+
+        return result

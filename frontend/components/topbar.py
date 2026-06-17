@@ -1,8 +1,11 @@
-from PySide6.QtCore import Qt, QSize, QPoint
+from PySide6.QtCore import Qt, QSize, QPoint, Signal
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel, QPushButton, QMenu
 from PySide6.QtGui import QIcon
 
 class Topbar(QWidget):
+
+    logout_requested = Signal()
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setupUi()
@@ -55,16 +58,32 @@ class Topbar(QWidget):
     
     def show_profile_menu(self):
         profile_menu = QMenu(self)
-        profile_menu.addAction("Profile")
-        profile_menu.addAction("Change Password")
-        profile_menu.addSeparator()
-        profile_menu.addAction("Logout")
 
-        profile_menu.exec(self.profile_btn.mapToGlobal(
-            self.profile_btn.rect().bottomLeft()
-            )  + QPoint(-65, 5)
+        profile_action = profile_menu.addAction("Profile")
+        change_password_action = profile_menu.addAction("Change Password")
+
+        profile_menu.addSeparator()
+
+        logout_action = profile_menu.addAction("Logout")
+
+        action = profile_menu.exec(
+            self.profile_btn.mapToGlobal(
+                self.profile_btn.rect().bottomLeft()
+            ) + QPoint(-65, 5)
         )
-    
+
+        if action == profile_action:
+            self.open_profile()
+
+        elif action == change_password_action:
+            self.change_password()
+
+        elif action == logout_action:
+            self.logout()
+
+    def logout(self):
+        self.logout_requested.emit()
+        
     def show_settings_menu(self):
         settings_menu = QMenu(self)
 

@@ -8,7 +8,7 @@ from frontend.core.session import session
 from frontend.components import Sidebar, Topbar
 from frontend.windows import LoginWindow
 from frontend.utilities import load_style
-from frontend.services import ServiceContainer
+from frontend.services import ServiceContainer, AuthService
 from frontend.pages.dashboard import InventoryPage, RTSPage
 from frontend.pages.inventory_operations import StockInPage, StockOutPage, StockPullPage
 from frontend.pages.inventory_management import InventoryReportPage, ProductInventoryPage, StockMovementPage
@@ -102,6 +102,8 @@ class MainWindow(QMainWindow):
     def setup_connections(self):
         self.sidebar.page_requested.connect(self.switch_page)
 
+        self.topbar.logout_requested.connect(self.logout)
+
         self.rts_record_page.record_added.connect(
             self.rts_status_page.add_new_waybill_placeholder
         )
@@ -114,6 +116,29 @@ class MainWindow(QMainWindow):
 
             title = self.page_titles.get(page_name, page_name)
             self.topbar.set_title(title)
+    
+    def logout(self):
+        try:
+            AuthService().logout()
+        except Exception as e:
+            print(f"Logout failed: {e}")
+
+        app = QApplication.instance()
+        app.setStyleSheet(load_style("login_style.qss"))
+        
+        self.close()
+
+        self.login_window = LoginWindow(
+            on_login_success=self.open_dashboard_again
+        )
+        self.login_window.show()
+
+    def open_dashboard_again(self):
+        app = QApplication.instance()
+        app.setStyleSheet(load_style("main_style.qss"))
+
+        self.new_main_window = MainWindow(self.session)
+        self.new_main_window.show()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
