@@ -15,7 +15,7 @@ class AuditLogService(BaseService[AuditLog]):
 
     async def get_audits_by_order(self):
         
-        statement = select(AuditLog, AuditLog.created_at).order_by(AuditLog.created_at.desc())
+        statement = select(AuditLog, AuditLog.created_at).order_by(AuditLog.created_at.desc()).limit(2)
         try:
             result = (await self.session.execute(statement)).scalars().all()
             return result

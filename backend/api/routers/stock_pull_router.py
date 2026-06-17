@@ -38,3 +38,10 @@ async def dashboard_stockpulls(
         return await service.top_stock_pulls()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    
+@stock_pull_router.get("/get_weekly")
+async def get_weekly(service : StockPullService = Depends(), authorization = Depends(PermissionChecker("inventory.stocks.read"))):
+    try:
+        return await service.get_weekly()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="internal error")

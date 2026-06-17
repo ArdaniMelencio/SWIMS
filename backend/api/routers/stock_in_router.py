@@ -36,3 +36,10 @@ async def read_roles(service : RoleService = Depends(), authorization = Depends(
         return await service.list_range()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    
+@stock_in_router.get("/get_weekly")
+async def get_weekly(service : StockInService = Depends(), authorization = Depends(PermissionChecker("inventory.stocks.read"))):
+    try:
+        return await service.get_weekly()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="internal error")

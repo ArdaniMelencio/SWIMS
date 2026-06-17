@@ -1,5 +1,9 @@
+from datetime import timedelta
+import datetime
 import json
 
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio     import AsyncSession
 from fastapi                    import Depends
 
@@ -8,6 +12,7 @@ from backend.api.services.acknowledgement_service import AcknowledgementService
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.employee_services import EmployeeService
 from backend.api.services.inventory_service import InventoryService
+from backend.core.exceptions import RecordException
 from backend.db.models          import Acknowledgement, Employee, Inventory, StockIn
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
@@ -50,3 +55,20 @@ class StockInService(BaseService[StockIn]):
         
         return stockin
     
+    async def get_weekly(self):
+        
+        try:
+            statement = select(func.sum(StockIn.quantity_received).label("Total"), StockIn.inventory_id).where(StockIn.created_at > (datetime.datetime.now()- timedelta(days=7))).group_by(StockIn.inventory_id)
+            result = (await self.session.execute(statement))
+            data_list = []
+            
+            for row in result:
+                data_dict = {
+                    "quantity":row[0],
+                    "product_id":row[1]
+                }
+                data_list.append(data_dict)
+            
+            return data_list
+        except IntegrityError as e:
+            raise RecordException        

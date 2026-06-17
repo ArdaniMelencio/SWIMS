@@ -92,3 +92,7 @@ class InventoryService(BaseService[Inventory]):
         except Exception as e:
             LOG.critical(e)
             raise NoRecords
+        
+    async def get_stock_count_daily(self, sku: str):
+        
+        pass
