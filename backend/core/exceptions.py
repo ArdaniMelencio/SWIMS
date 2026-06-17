@@ -32,8 +32,8 @@ class NoRecords(RecordException):
         super().__init__(f"No entries in table")
         
 class RecordCreateError(RecordException):
-    def __init__(self):
-        super().__init__(f"Invalid Creation")
+    def __init__(self, exc = None):
+        super().__init__(f"Invalid Creation {exc}")
         
 class RecordUpdateError(RecordException):
     def __init__(self):

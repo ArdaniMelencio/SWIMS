@@ -1,24 +1,24 @@
-# UI & GUI
-PySide6>=6.5.0
+    # UI & GUI
+    PySide6>=6.5.0
 
-# Database & Auth
-SQLAlchemy>=2.0.49           # SQLAlchemy  + Postgres
-psycopg>=3.3.4               # Postgresql Adapter
-asyncpg>=0.31.0              # Asyncio Postgresql Adapter
-cryptography>=47.0.0         # For database auth encryption
-bcrypt>=4.1.0                # Secure password hashing
-PyJWT>=2.8.0                 # JWT token handling
+    # Database & Auth
+    SQLAlchemy>=2.0.49           # SQLAlchemy  + Postgres
+    psycopg>=3.3.4               # Postgresql Adapter
+    asyncpg>=0.31.0              # Asyncio Postgresql Adapter
+    cryptography>=47.0.0         # For database auth encryption
+    bcrypt>=4.1.0                # Secure password hashing
+    PyJWT>=2.8.0                 # JWT token handling
 
 
-# Network & Discovery
-zeroconf>=0.32.0             # mDNS service discovery for server auto-find
-aiozeroconf>=0.1.8           # Async zeroconf service
-fastapi>=0.136.1             # Modern async web framework
-uvicorn[standard]>=0.46.0    # ASGI server for FastAPI (production-ready)
-redis>=7.4.0                 # Caching
+    # Network & Discovery
+    zeroconf>=0.32.0             # mDNS service discovery for server auto-find
+    aiozeroconf>=0.1.8           # Async zeroconf service
+    fastapi>=0.136.1             # Modern async web framework
+    uvicorn[standard]>=0.46.0    # ASGI server for FastAPI (production-ready)
+    redis>=7.4.0                 # Caching
 
-requests>=2.34.0             # Python request handlers (POST and get)
+    requests>=2.34.0             # Python request handlers (POST and get)
 
-# Development/Testing
-pytest>=7.4.0                # For unit tests
-aiosqlite>=0.22.1
+    # Development/Testing
+    pytest>=7.4.0                # For unit tests
+    aiosqlite>=0.22.1

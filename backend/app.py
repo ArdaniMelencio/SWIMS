@@ -9,6 +9,7 @@ from redis.asyncio               import Redis
 from sqlalchemy                  import select
 from fastapi                     import FastAPI
 
+from backend.api.routers import stock_in_router
 from backend.api.services.zeroconf_service import get_swims_service, register_swims_service
 from backend.db.session_helper   import *
 from backend.core.hashing        import get_hashed
@@ -39,12 +40,11 @@ async def check_employees() -> list:
         permissions = (await session.execute(select(Permission))).scalars().all()
         role = (await session.execute(select(Role))).scalars().all()
         employee = (await session.execute(select(Employee))).scalars().all()
+        warehouse = (await session.execute(select(Warehouse))).scalars().all()
+        checks = []
         
-        checks = [False, False, False]
-        
-        checks[0] = True if permissions == [] else False
-        checks[1] = True if role == [] else False
-        checks[2] = True if employee == [] else False
+        for item in [permissions, role, employee, warehouse]:
+            checks.append(True if item==[] else False)
         
         return checks
        
@@ -98,6 +98,19 @@ async def create_default(args: list):
             session.add(employee)
             
             LOG.info(f"Generated employee account {employee.name} with default password admin123")
+            
+    if args[3]:
+        
+        LOG.info("Initializing default warehouse")
+        async with get_session() as session:
+            
+            warehouse = Warehouse(
+                address= "dummy address",
+                contact="09398239182"
+            )
+            session.add(warehouse)
+            
+            LOG.info(f"Generated default warehouse")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -136,9 +149,12 @@ app = FastAPI(lifespan=lifespan)
 
 from backend.api.routers import *
 employee_router.include_router(auth_router)
-for router in [employee_router, warehouse_router, role_router, product_router, inventory_router]:
+for router in [employee_router, warehouse_router, role_router, product_router]:
     system_router.include_router(router)
+for router in [stock_in_router, stock_out_router, stock_pull_router]:
+    inventory_router.include_router(router)
 app.include_router(system_router)
+app.include_router(inventory_router)
 
 @app.get("/")
 async def root():
@@ -151,6 +167,6 @@ async def root():
             },
         "Redis":str(app.state.redis),
         "ZeroConf":str(await get_swims_service()),
-        "rooters":str(app.routes)
+        "Routers":str(app.routes)
     }
 
