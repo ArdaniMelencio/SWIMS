@@ -136,7 +136,7 @@ app = FastAPI(lifespan=lifespan)
 
 from backend.api.routers import *
 employee_router.include_router(auth_router)
-for router in [employee_router, warehouse_router, role_router, product_router,]:
+for router in [employee_router, warehouse_router, role_router, product_router, inventory_router]:
     system_router.include_router(router)
 app.include_router(system_router)
 

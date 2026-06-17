@@ -8,8 +8,11 @@ class InventoryDashboardService:
 
     def remaining_stock(self):
         result = requests.get(
-            f"{self.base_url}/system/product/remaining-stock",
+            f"{self.base_url}/system/inventory/read",
             headers=self.session.get_headers()
         )
+
+        if result.status_code != 200:
+            return []
 
         return result.json()

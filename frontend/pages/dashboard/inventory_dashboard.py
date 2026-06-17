@@ -190,15 +190,13 @@ class InventoryPage(QMainWindow):
 
 
     def remaining_stock(self):
-        try:
-            data = self.dashboard_service.remaining_stock()
-            print("Remaining Stock Response:", data)
+        data = self.dashboard_service.remaining_stock()
 
-            return data["product"], data["qty"]
-
-        except Exception as e:
-            print("ERROR:", e)
+        if not data:
             return "No Product", 0
+
+        lowest = min(data, key=lambda x: x["system_count"])
+        return lowest["product"], lowest["system_count"]
     
     def action_done(self):   # TODO: Fetch data from db
         empname = ""
