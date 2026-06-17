@@ -19,30 +19,9 @@ class StockMovementPage(QWidget):
     def get_stock_movements (self):
         #TODO: Insert from DB
 
-        # return [] // to return values from db
+        return [] #to return values from db
 
         #use fake data to mimic for now
-
-        return [
-            (
-           "Anti-Aging Tallow Cream",
-            "tallowcream",
-            "Stock Out",
-            "500",
-            "00001",
-            "05-29-26 6:45PM"
-            ),
-            (
-            "Anti-Aging Facial Wash",
-            "tallowcleanser",
-            "Stock In",
-            "10000",
-            "00002",
-            "05-30-26 11:33AM"
-            )
-        ]
-    
-
     
     def search_bar (self):
         #Search Bar

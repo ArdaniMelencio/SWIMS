@@ -376,7 +376,7 @@ background-color: #1E1E1E;;
 QHeaderView::section {
     background-color: #948052;
     color: #F4F6FC;
-    border: none;
+    border:  1px solid #3C3C3C;
     padding: 8px;
 }</string>
                  </property>
@@ -510,7 +510,7 @@ QHeaderView::section {
 QHeaderView::section {
     background-color: #948052;
     color: #F4F6FC;
-    border: none;
+    border:  1px solid #3C3C3C;
     padding: 8px;
 }</string>
                  </property>
@@ -645,7 +645,7 @@ QHeaderView::section {
 QHeaderView::section {
     background-color: #948052;
     color: #F4F6FC;
-    border: none;
+    border: 1px solid #3C3C3C;
     padding: 8px;
 }</string>
                  </property>
@@ -778,7 +778,7 @@ QHeaderView::section {
 QHeaderView::section {
     background-color: #948052;
     color: #F4F6FC;
-    border: none;
+    border:  1px solid #3C3C3C;
     padding: 8px;
 }</string>
                  </property>

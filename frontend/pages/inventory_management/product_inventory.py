@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QListView, QComboBox, QHeaderView, QTableView, QSizePolicy, QFrame, QHBoxLayout, QLineEdit
+from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QComboBox, QHeaderView, QTableView, QSizePolicy, QFrame, QHBoxLayout, QLineEdit
 from PySide6.QtCore import Qt, QSortFilterProxyModel
 from PySide6.QtCore import QFile
 from PySide6.QtUiTools import QUiLoader 
@@ -8,35 +8,64 @@ class ProductInventoryFilterProxy(QSortFilterProxyModel):
     def __init__ (self):
         super().__init__()
         self.text_search = ""
-        self.text_dropdown = "All Products"
+        self.stock_filter= "All Products"
+        self.low_stock_limit = 500
 
     def search_text_set (self, text):
             self.text_search = text.lower() #to make searching case insensitive
             self.invalidateFilter()
 
     def dropdown_text_set (self, text):
-            self.text_dropdown = text
+            self.stock_filter = text
             self.invalidateFilter()
 
     def filterAcceptsRow (self, row_source, parent_source):
         model = self.sourceModel()
-        
-        if self.text_dropdown != "All Products":
-            item_name= model.index(row_source, 0, parent_source)
-            item = model.data(item_name)
 
-            if item != self.text_dropdown:
-                return False
-        
+        product_column = 0
+        sku_column = 1
+        qty_column = 5
+
+        product_index = model.index(row_source, product_column, parent_source)
+        sku_index = model.index(row_source, sku_column, parent_source)
+        qty_index = model.index(row_source, qty_column, parent_source)
+
+        product_name = str(model.data(product_index)).lower()
+        sku = str(model.data(sku_index)).lower()
+
+        try:
+             qty = int(model.data(qty_index))
+        except (TypeError, ValueError):
+             qty = 0
+
+
+         #search bar filter
         if self.text_search:
              for column in range (model.columnCount()):
                   row_index = model.index(row_source, column, parent_source)
                   row_value = str(model.data(row_index)).lower()
 
                   if self.text_search in row_value:
-                       return True
+                       found = True
+                       break
                   
-             return False
+             if not found:
+                  return False
+    
+        #stock filter dropdown
+
+        if self.stock_filter == "All Products":
+             return True
+        
+        elif self.stock_filter == "In Stock":
+             return qty > self.low_stock_limit
+        
+        elif self.stock_filter == "Low Stock":
+             return 0 < qty <= self.low_stock_limit
+        
+        elif self.stock_filter == "Out of Stock":
+             return qty == 0
+        
         return True
 
 
@@ -63,21 +92,7 @@ class ProductInventoryPage(QWidget):
       
     def get_product_inventory(self):
         #TODO: Insert from DB
-
-        return[(
-             "Tallow Cream",
-             "500",
-             "200",
-             "100",
-             "400"
-        ),
-        (
-             "Tallow Facial Wash",
-             "1000",
-             "300",
-             "300",
-             "800"
-        )]
+        return []
     
 
         #Load dropdown menu
@@ -133,7 +148,7 @@ class ProductInventoryPage(QWidget):
         search_icon.setStyleSheet("border: none; background: transparent;")
         
         self.search_input = QLineEdit()
-        self.search_input.setPlaceholderText("Search ID, SKU, etc....")
+        self.search_input.setPlaceholderText("Search Product Name, SKU, etc....")
         self.search_input.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
       
         search_inner_layout.addWidget(search_icon)
@@ -194,6 +209,7 @@ class ProductInventoryPage(QWidget):
         #Headers
         product_inventory_model.setHorizontalHeaderLabels([
             "Product",
+            "SKU",
             "Stock In",
             "Stock Pull",
             "Stock Out",

@@ -89,22 +89,17 @@ QComboBox::down-arrow {
     </item>
     <item>
      <property name="text">
-      <string>Tallow Cream</string>
+      <string>In Stock</string>
      </property>
     </item>
     <item>
      <property name="text">
-      <string>Tallow Day Cream</string>
+      <string>Low Stock</string>
      </property>
     </item>
     <item>
      <property name="text">
-      <string>Tallow Facial Wash</string>
-     </property>
-    </item>
-    <item>
-     <property name="text">
-      <string>Hair Density Spray</string>
+      <string>Out of Stock</string>
      </property>
     </item>
    </widget>
