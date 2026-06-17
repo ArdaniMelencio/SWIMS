@@ -23,8 +23,8 @@ class StockPullService(BaseService[StockPull]):
         await audit.create({
             "event_type":"create",
             "employee_id": authorization.get("emp_id"),
-            "resource_type":"stockout",
-            "target_table":"stockin",
+            "resource_type":"inventory",
+            "target_table":"stock_pull",
             "target_id":"None",
             "old_value":"None",
             "new_value":json.dumps({"item":str(self.model)})
