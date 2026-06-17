@@ -36,7 +36,6 @@ class Ui_Form(object):
         self.combobox_prodinv.addItem("")
         self.combobox_prodinv.addItem("")
         self.combobox_prodinv.addItem("")
-        self.combobox_prodinv.addItem("")
         self.combobox_prodinv.setObjectName(u"combobox_prodinv")
         self.combobox_prodinv.setGeometry(QRect(20, 10, 149, 33))
         font = QFont()
@@ -84,10 +83,9 @@ class Ui_Form(object):
     def retranslateUi(self, Form):
         Form.setWindowTitle(QCoreApplication.translate("Form", u"Form", None))
         self.combobox_prodinv.setItemText(0, QCoreApplication.translate("Form", u"All Products", None))
-        self.combobox_prodinv.setItemText(1, QCoreApplication.translate("Form", u"Tallow Cream", None))
-        self.combobox_prodinv.setItemText(2, QCoreApplication.translate("Form", u"Tallow Day Cream", None))
-        self.combobox_prodinv.setItemText(3, QCoreApplication.translate("Form", u"Tallow Facial Wash", None))
-        self.combobox_prodinv.setItemText(4, QCoreApplication.translate("Form", u"Hair Density Spray", None))
+        self.combobox_prodinv.setItemText(1, QCoreApplication.translate("Form", u"In Stock", None))
+        self.combobox_prodinv.setItemText(2, QCoreApplication.translate("Form", u"Low Stock", None))
+        self.combobox_prodinv.setItemText(3, QCoreApplication.translate("Form", u"Out of Stock", None))
 
     # retranslateUi
 

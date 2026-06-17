@@ -24,36 +24,47 @@ DUMMY_RECORDS = [
 PLATFORMS = ["Shopee", "Shopify", "Lazada", "TikTok Shop"]
 
 
-class RTSRecordProxyModel(QSortFilterProxyModel):
-    """Filters rows by SKU substring and exact Platform match simultaneously."""
+class RTSCombinedProxyModel(QSortFilterProxyModel):
+    """Combines a multi-column global search filter with an exact Platform dropdown match."""
     def __init__(self):
         super().__init__()
-        self._sku_filter = ""
+        self._global_search_text = ""
         self._platform_filter = ""
 
-    def set_sku_filter(self, text):
-        self._sku_filter = text.strip().lower()
+    def set_global_search(self, text):
+        self._global_search_text = text.strip().lower()
         self.invalidateFilter()
 
     def set_platform_filter(self, platform):
-        self._platform_filter = platform
+        self._platform_filter = platform.strip()
         self.invalidateFilter()
 
     def filterAcceptsRow(self, source_row, source_parent):
         model = self.sourceModel()
-        platform_val = (model.index(source_row, 1, source_parent).data() or "").strip()
-        sku_val      = (model.index(source_row, 2, source_parent).data() or "").lower()
+        
+        # 1. Platform Filtering Check (Column 1)
+        if self._platform_filter and self._platform_filter != "All Platforms":
+            platform_val = (model.index(source_row, 1, source_parent).data() or "").strip()
+            if platform_val != self._platform_filter:
+                return False
 
-        sku_ok      = self._sku_filter in sku_val if self._sku_filter else True
-        platform_ok = platform_val == self._platform_filter if self._platform_filter else True
-        return sku_ok and platform_ok
+        # 2. Global Search Check (Loops through ALL columns for a match)
+        if self._global_search_text:
+            match_found = False
+            for col in range(model.columnCount()):
+                cell_val = (model.index(source_row, col, source_parent).data() or "").lower()
+                if self._global_search_text in cell_val:
+                    match_found = True
+                    break
+            if not match_found:
+                return False
+
+        return True
 
 
 class AddRecordDialog(QDialog):
     """
     Modal Dialog frame form layout for recording outbound return-to-seller requests (RTS).
-    
-    Ensures structural data entries are fully populated before allowing save operations.
     """
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -61,7 +72,6 @@ class AddRecordDialog(QDialog):
         self.setup_ui()
 
     def setup_window_properties(self):
-        """Configures fixed framing boundaries and transparent rendering attributes."""
         self.setWindowTitle("Add Record")
         self.setModal(True)
         self.setFixedSize(550, 520)
@@ -69,7 +79,6 @@ class AddRecordDialog(QDialog):
         self.setAttribute(Qt.WA_TranslucentBackground)
 
     def setup_ui(self):
-        """Assembles internal containment frames, structures spacing, and applies drop shadow effects."""
         dialog_layout = QVBoxLayout(self)
         dialog_layout.setContentsMargins(10, 10, 10, 10)
 
@@ -82,7 +91,6 @@ class AddRecordDialog(QDialog):
         wrapper_layout.setSpacing(20)
         wrapper_layout.setAlignment(Qt.AlignTop)
 
-        # Soft background glow effect
         shadow = QGraphicsDropShadowEffect(self)
         shadow.setBlurRadius(25)
         shadow.setXOffset(0)
@@ -90,7 +98,6 @@ class AddRecordDialog(QDialog):
         shadow.setColor(QColor(0, 0, 0, 180))
         wrapper.setGraphicsEffect(shadow)
 
-        # Title Headings Configuration
         header_bar = QLabel("Add RTS Record")
         header_bar.setAlignment(Qt.AlignCenter)
         header_bar.setStyleSheet("""
@@ -106,7 +113,6 @@ class AddRecordDialog(QDialog):
         dialog_layout.addWidget(wrapper)
 
     def build_form_fields(self):
-        """Initializes style sheets and aggregates input selectors for item attributes with layout constraints."""
         form_layout = QVBoxLayout()
         form_layout.setContentsMargins(25, 5, 25, 5)
         form_layout.setSpacing(15)
@@ -122,7 +128,6 @@ class AddRecordDialog(QDialog):
         """
         label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
 
-        # 1. Waybill Number Element (Alphanumeric Lock)
         waybill_label = QLabel("Waybill Number")
         waybill_label.setStyleSheet(label_css)
         self.waybill_input = QLineEdit()
@@ -135,7 +140,6 @@ class AddRecordDialog(QDialog):
         form_layout.addWidget(waybill_label)
         form_layout.addWidget(self.waybill_input)
 
-        # 2. E-Commerce Channel Platform Dropdown
         platform_label = QLabel("Platform")
         platform_label.setStyleSheet(label_css)
         self.platform_dropdown = QComboBox()
@@ -144,7 +148,6 @@ class AddRecordDialog(QDialog):
         form_layout.addWidget(platform_label)
         form_layout.addWidget(self.platform_dropdown)
 
-        # 3. Product SKU Code Selection Dropdown
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
@@ -153,7 +156,6 @@ class AddRecordDialog(QDialog):
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
 
-        # 4. Unit Item Allocation Count Box (Positive Integer Validation)
         qty_label = QLabel("Quantity")
         qty_label.setStyleSheet(label_css)
         self.qty_input = QLineEdit()
@@ -166,7 +168,6 @@ class AddRecordDialog(QDialog):
         return form_layout
 
     def build_action_controls(self):
-        """Constructs click validation response keys for save/rejection paths."""
         btn_layout = QHBoxLayout()
         btn_layout.setContentsMargins(25, 0, 25, 0)
         btn_layout.setSpacing(15)
@@ -192,7 +193,6 @@ class AddRecordDialog(QDialog):
         return btn_layout
 
     def validate_and_accept(self):
-        """Mandates all fields are answered with complete metrics before allowing saving choices."""
         waybill  = self.waybill_input.text().strip()
         platform = self.platform_dropdown.currentText()
         sku      = self.sku_dropdown.currentText()
@@ -209,7 +209,6 @@ class AddRecordDialog(QDialog):
         self.accept()
 
     def show_validation_error(self, message):
-        """Helper handler context to print alert configuration popups to screen workspace layout views."""
         error_msg = QMessageBox(self)
         error_msg.setIcon(QMessageBox.Warning)
         error_msg.setWindowTitle("Invalid Entry Data")
@@ -221,7 +220,6 @@ class AddRecordDialog(QDialog):
         error_msg.exec()
 
     def get_form_data(self):
-        """Returns standard compiled entry attributes cleanly."""
         return {
             "waybill":  self.waybill_input.text().strip(),
             "platform": self.platform_dropdown.currentText(),
@@ -234,11 +232,11 @@ class RTSRecordPage(QWidget):
     """Main dashboard presentation grid page layout tracking verified RTS return records."""
     record_added = Signal(str)
 
-    def __init__(self, services, current_user="admin"):
+    def __init__(self, services=None, current_user="admin"):
         super().__init__()
         self.current_user = current_user
-        self.setup_base_layouts()
         self.setup_data_table()
+        self.setup_base_layouts()
         self.load_dummy_data()
 
     def setup_base_layouts(self):
@@ -250,7 +248,7 @@ class RTSRecordPage(QWidget):
         control_layout = QHBoxLayout()
         control_layout.setSpacing(15)
 
-        # SKU search bar box wrapper container
+        # Global multi-column search box wrapper container
         search_container = QWidget()
         search_container.setStyleSheet("""
             QWidget { background-color: #1e1e1e; border: 1px solid #2a2a2a; border-left: 3px solid #FFD8A1; border-radius: 5px; }
@@ -266,16 +264,16 @@ class RTSRecordPage(QWidget):
             search_icon.setPixmap(pixmap.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         search_icon.setStyleSheet("border: none; background: transparent;")
 
-        self.sku_search = QLineEdit()
-        self.sku_search.setPlaceholderText("Search by SKU...")
-        self.sku_search.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
-        self.sku_search.textChanged.connect(self._on_sku_changed)
+        self.global_search = QLineEdit()
+        self.global_search.setPlaceholderText("Search Waybill, SKU, Quantity, Employee ID...")
+        self.global_search.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
+        self.global_search.textChanged.connect(self._on_search_changed)
 
         search_inner_layout.addWidget(search_icon)
-        search_inner_layout.addWidget(self.sku_search)
+        search_inner_layout.addWidget(self.global_search)
         control_layout.addWidget(search_container, stretch=3)
 
-        # Platform filter drop-down component configuration
+        # Platform filter drop-down component configuration (BROUGHT BACK!)
         self.platform_filter = QComboBox()
         self.platform_filter.setView(QListView())
         self.platform_filter.addItem("All Platforms")
@@ -320,13 +318,15 @@ class RTSRecordPage(QWidget):
         control_layout.addWidget(action_btn, stretch=1)
 
         self.main_layout.addLayout(control_layout)
+        self.main_layout.addWidget(self.table)
 
     def setup_data_table(self):
-        """Constructs localized model spreadsheet matrix views linked behind our filtering proxy logic layer."""
+        """Constructs localized model spreadsheet matrix views linked behind combined filter proxy."""
         self.table_model = QStandardItemModel()
         self.table_model.setHorizontalHeaderLabels(["Waybill Number", "Platform", "SKU", "Quantity", "Employee ID"])
 
-        self.proxy_model = RTSRecordProxyModel()
+        # Use our custom class that coordinates search string + dropdown platform choice together
+        self.proxy_model = RTSCombinedProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
 
         self.table = QTableView()
@@ -343,7 +343,6 @@ class RTSRecordPage(QWidget):
             QHeaderView::section:horizontal:last { border-top-right-radius: 10px; }
         """)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
-        self.main_layout.addWidget(self.table)
 
     def load_dummy_data(self):
         """Iterates array loops to populate structural dashboard list lines."""
@@ -356,14 +355,14 @@ class RTSRecordPage(QWidget):
                 QStandardItem(emp),
             ])
 
-    def _on_sku_changed(self, text):
-        """Live updates data queries on search modifications."""
-        self.proxy_model.set_sku_filter(text)
+    def _on_search_changed(self, text):
+        """Triggers the proxy's multi-column evaluator."""
+        self.proxy_model.set_global_search(text)
 
     def _on_platform_changed(self, index):
-        """Live switches proxy filters whenever dropdown selectors shift indices."""
+        """Triggers the proxy's platform string match filter."""
         selected = self.platform_filter.currentText()
-        self.proxy_model.set_platform_filter("" if selected == "All Platforms" else selected)
+        self.proxy_model.set_platform_filter(selected)
 
     def handle_add_record_popup(self):
         """Launches popout overlay and appends validated rows into database grids."""
@@ -376,10 +375,6 @@ class RTSRecordPage(QWidget):
             )
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
-
-            # TODO: Backend Database Integration Hooks
-            # payload = {"waybill": data["waybill"], "platform": data["platform"], "sku": data["sku"], "qty": int(data["qty"]), "logger": self.current_user}
-            # requests.post("http://127.0.0.1:8000/system/rts/add-record", json=payload)
 
             self.table_model.appendRow([
                 QStandardItem(data["waybill"]),

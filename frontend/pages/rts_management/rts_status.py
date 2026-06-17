@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (
     QTableView, QHeaderView, QAbstractItemView, QApplication, QDialog,
     QComboBox, QMessageBox, QDateEdit, QGraphicsDropShadowEffect
 )
-from PySide6.QtCore import Qt, QDate, QRegularExpression
+from PySide6.QtCore import Qt, QDate, QRegularExpression, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QRegularExpressionValidator, QColor
 
 
@@ -221,12 +221,12 @@ class UpdateStatusDialog(QDialog):
     def get_form_data(self):
         """Formats and extracts component configurations for external list iterations."""
         received_str = self.received_date_edit.date().toString("yyyy-MM-dd")
-       
+        
         if self.no_call_checkbox.currentIndex() == 1:
             call_str = "N/A"
         else:
             call_str = self.call_date_edit.date().toString("yyyy-MM-dd")
-           
+            
         return {
             "waybill": self.waybill_dropdown.currentText(),
             "reason": self.reason_input.text().strip(),
@@ -241,8 +241,9 @@ class RTSStatusPage(QWidget):
     def __init__(self, services, current_user="admin"):
         super().__init__()
         self.current_user = current_user
-        self.setup_base_layouts()
+        # SWAPPED INITIALIZATION ORDER: Build table and proxy before building layout!
         self.setup_table_properties()
+        self.setup_base_layouts()
 
     def setup_base_layouts(self):
         """Initializes structural display panels and mounts filtering bars."""
@@ -252,7 +253,7 @@ class RTSStatusPage(QWidget):
 
         control_layout = QHBoxLayout()
         control_layout.setSpacing(15)
-       
+        
         # Filter Input Container Box Setup
         search_container = QWidget()
         search_container.setStyleSheet("""
@@ -268,15 +269,18 @@ class RTSStatusPage(QWidget):
         if not pixmap.isNull():
             search_icon.setPixmap(pixmap.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         search_icon.setStyleSheet("border: none; background: transparent;")
-
-        search_input = QLineEdit()
-        search_input.setPlaceholderText("Search Waybill, Reason, Status....")
-        search_input.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
+        
+        self.search_input = QLineEdit()
+        self.search_input.setPlaceholderText("Search Waybill, Reason, Status....")
+        self.search_input.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
+        
+        # Now self.proxy_model safely exists and connects cleanly
+        self.search_input.textChanged.connect(self.proxy_model.setFilterFixedString)
        
         search_inner_layout.addWidget(search_icon)
-        search_inner_layout.addWidget(search_input)
+        search_inner_layout.addWidget(self.search_input) # Fixed: Passing the correct instance reference
         control_layout.addWidget(search_container, stretch=4)
-       
+        
         # Popup Configuration Update Selector Button
         action_btn = QPushButton("+ Update Record")
         action_btn.setCursor(Qt.PointingHandCursor)
@@ -288,22 +292,31 @@ class RTSStatusPage(QWidget):
         control_layout.addWidget(action_btn, stretch=1)
         
         self.main_layout.addLayout(control_layout)
+        self.main_layout.addWidget(self.table) # Re-add the table to layout hierarchy safely
 
     def setup_table_properties(self):
-        """Constructs standardized presentation grids and updates column metrics."""
+        """Constructs standardized presentation grids and updates column metrics with search proxy."""
         self.table = QTableView()
         self.table_model = QStandardItemModel()
         self.table_model.setHorizontalHeaderLabels([
             "Waybill Number", "Reason of Return", "Received Date", "Call Date", "Status", "Employee ID"
         ])
-        self.table.setModel(self.table_model)
+        
+        # Initialize the global search filter proxy
+        self.proxy_model = QSortFilterProxyModel(self)
+        self.proxy_model.setSourceModel(self.table_model)
+        self.proxy_model.setFilterCaseSensitivity(Qt.CaseInsensitive) # Ignores upper/lowercase
+        self.proxy_model.setFilterKeyColumn(-1)                      # -1 tells Qt to check ALL columns!
+        
+        # Bind the proxy model to the layout grid
+        self.table.setModel(self.proxy_model)
        
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setShowGrid(True)
         self.table.verticalHeader().setDefaultSectionSize(48)
         self.table.verticalHeader().setVisible(False)
-       
+        
         self.table.setStyleSheet("""
             QTableView { background-color: #1e1e1e; border: 1px solid #2a2a2a; gridline-color: #2a2a2a; border-radius: 12px; color: #E3E3E3; font-size: 14px; }
             QHeaderView::section { background-color: #A38A53; color: #ffffff; padding: 12px; font-weight: bold; font-size: 14px; border: 1px solid #2a2a2a; }
@@ -314,10 +327,19 @@ class RTSStatusPage(QWidget):
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Stretch)
         
-        # TODO: Backend Database Integration Hooks
-        # values = [] # Run select or search API routing loops here to populate status lines on load execution
-
-        self.main_layout.addWidget(self.table)
+        # DUMMY DATA RECORDS FOR TESTING 
+        dummy_records = [
+            ["WB-10293", "Damaged packaging during transit", "2026-06-10", "2026-06-11", "Completed", "EMP10"],
+            ["WB-44012", "Customer changed mind", "2026-06-14", "N/A", "Pending", "EMP05"],
+            ["WB-99105", "Wrong item variation delivered", "2026-06-15", "2026-06-16", "Processing", "EMP12"],
+            ["WB-55610", "Defective electronics heating element", "2026-06-16", "N/A", "RTS Settled", "EMP10"],
+            ["WB-22341", "Incorrect sizing dimensions", "2026-06-17", "2026-06-17", "Pending Update", "EMP24"]
+        ]
+        
+        for row_data in dummy_records:
+            items = [QStandardItem(field) for field in row_data]
+            self.table_model.appendRow(items)
+        #----------------------------------------
 
     def add_new_waybill_placeholder(self, waybill_num):
         """Appends unconfigured placeholder rows from registration views."""
@@ -369,6 +391,6 @@ class RTSStatusPage(QWidget):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setStyleSheet("QWidget { background-color: #121212; }")
-    window = RTSStatusPage(current_user="admin")
+    window = RTSStatusPage(services=None, current_user="admin") # Added 'services' param to prevent script init crash
     window.show()
     sys.exit(app.exec())

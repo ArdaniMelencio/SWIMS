@@ -1,0 +1,73 @@
+QFrame#total_rts_card,
+QFrame#rts_rate_card,
+QFrame#daily_rts_card {
+    background-color: #1e1e1e;
+    border-radius: 12px;
+    padding: 15px;
+}
+
+QLabel#total_rts_title,
+QLabel#rts_rate_title,
+QLabel#daily_rts_title {
+    color: #e0e0e0;
+    padding-bottom: 8px;
+    font-family: 'Avant Garde Regular';
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+QLabel#weekly_stat_title,
+QLabel#monthly_stat_title {
+    color: #e0e0e0;
+    font-family: 'Avant Garde Regular';
+    font-size: 14px;
+    font-weight: 600;
+    padding-bottom: 8px;
+    padding-top: 8px;
+}
+
+QLabel#weekly_stat_count,
+QLabel#monthly_stat_count {
+    color: #e0e0e0;
+    font-family: 'Avant Garde Regular';
+    font-size: 36px;
+    font-weight: 800;
+    padding-bottom: 2px;
+    padding-top: 8px;
+}
+
+QLabel#weekly_stat_desc,
+QLabel#monthly_stat_desc {
+    color: #e0e0e0;
+    font-family: 'Avant Garde Regular';
+    font-size: 12px;
+    font-weight: 500;
+}
+
+QFrame#product_box {
+    background-color: #ffc671;
+    border-radius: 16px;
+    padding: 10px;
+}
+
+QFrame#count_box {
+    background-color: #f3c991;
+    border-radius: 16px;
+    padding: 10px;
+}
+
+QLabel#product_name {
+    font-family: 'Avant Garde Regular';
+    font-size: 18px;
+    font-weight: 500;
+    color: #110800;
+    letter-spacing: 2px;
+}
+
+QLabel#count_value {
+    font-family: 'Avant Garde Regular';
+    font-size: 36px;
+    font-weight: 700;
+    color: #110800;
+}
