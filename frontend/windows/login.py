@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtSvgWidgets import QSvgWidget
+from frontend.services.auth_service import AuthService
 from shared.schemas import Login
 import requests
 
@@ -108,23 +109,18 @@ class LoginWindow(QWidget):
 
     def handle_login(self):
         empid = self.empid_input.text()
-        password = self.pw_input.text()
 
-        result = requests.post( # Change to zeroconf url and request handler as soon as possible
-            url="http://127.0.0.1:6700/system/employees/auth/login",               
-            json=Login(
-                id=empid,
-                pwd_hash=password
-            ).model_dump()
-
+        result = AuthService().login(
+            empid,
+            self.pw_input.text()
         )
 
-        if result: # TEMPORARY
+        if result.ok:
             self.error_label.setText("")
             self.empid_input.setStyleSheet("")
             self.pw_input.setStyleSheet("")
 
-            self.on_login_success()
+            self.on_login_success(empid)
             self.close()
 
         else:

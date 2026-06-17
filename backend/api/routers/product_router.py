@@ -37,3 +37,10 @@ async def read_product(service : ProductService = Depends(), authorization = Dep
         return await service.list_range()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    
+@product_router.get("/remaining-stock")
+async def remaining_stock(service: ProductService = Depends()):
+    try: 
+        return await service.remaining_stock()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
     QGridLayout, QLabel, QFrame, QComboBox, QPushButton, QMenu
 )
-
+from frontend.services.invdashboard_service import InventoryDashboardService
 from frontend.utilities.style_loader import load_style
 
 class DashboardCard(QFrame):
@@ -40,8 +40,17 @@ class PullStatCard(QFrame):
         layout.addWidget(unit_lbl)
 
 class InventoryPage(QMainWindow):
-    def __init__(self):
+    def __init__(self, session, base_url):
         super().__init__()
+
+        self.session = session
+        self.base_url = base_url
+
+        self.dashboard_service = InventoryDashboardService(
+            session=self.session,
+            base_url=self.base_url
+        )
+
         self.setObjectName("InventoryDashboardPage")
         self.resize(1000, 650)
 
@@ -181,10 +190,16 @@ class InventoryPage(QMainWindow):
 
 
     def remaining_stock(self):
-        product = ""
-        qty = 0
+        try:
+            data = self.dashboard_service.remaining_stock()
+            print("Remaining Stock Response:", data)
 
-        return product, qty
+            return data["product"], data["qty"]
+
+        except Exception as e:
+            print("ERROR:", e)
+            return "No Product", 0
+    
     def action_done(self):   # TODO: Fetch data from db
         empname = ""
         action = ""

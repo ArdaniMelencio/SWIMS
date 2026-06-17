@@ -12,6 +12,10 @@ async def discover_swims_server():
             return None
 
         ip = service.parsed_addresses()[0]
+
+        if ip == "0.0.0.0":
+            ip = "127.0.0.1"
+
         port = service.port
 
         return f"http://{ip}:{port}"
