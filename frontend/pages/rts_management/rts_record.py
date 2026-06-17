@@ -234,7 +234,7 @@ class RTSRecordPage(QWidget):
     """Main dashboard presentation grid page layout tracking verified RTS return records."""
     record_added = Signal(str)
 
-    def __init__(self, current_user="admin"):
+    def __init__(self, services, current_user="admin"):
         super().__init__()
         self.current_user = current_user
         self.setup_base_layouts()

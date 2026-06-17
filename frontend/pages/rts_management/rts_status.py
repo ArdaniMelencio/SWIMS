@@ -238,7 +238,7 @@ class UpdateStatusDialog(QDialog):
 
 class RTSStatusPage(QWidget):
     """Dashboard view layout monitoring current return states and logging process updates."""
-    def __init__(self, current_user="admin"):
+    def __init__(self, services, current_user="admin"):
         super().__init__()
         self.current_user = current_user
         self.setup_base_layouts()

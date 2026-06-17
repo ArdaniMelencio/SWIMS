@@ -6,7 +6,7 @@ from PySide6.QtGui import QStandardItemModel, QStandardItem, QFont, QPixmap
 
 
 class StockMovementPage(QWidget):
-    def __init__(self):
+    def __init__(self, services):
         super().__init__()
 
         layout_top = QVBoxLayout(self)

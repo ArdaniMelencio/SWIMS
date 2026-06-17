@@ -254,7 +254,7 @@ class PullStockDialog(QDialog):
 
 class StockPullPage(QWidget):
     """Presentation management view container displaying stock-pull logistics entries."""
-    def __init__(self, current_user="admin"):
+    def __init__(self, services, current_user="admin"):
         super().__init__()
         self.central_user_session = current_user
         self.setup_layouts()

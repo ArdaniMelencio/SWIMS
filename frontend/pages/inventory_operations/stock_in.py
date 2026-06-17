@@ -230,7 +230,7 @@ class AddStockDialog(QDialog):
 
 class StockInPage(QWidget):
     """Main administrative presentation layout class handling item registration lists."""
-    def __init__(self, current_user="admin"):
+    def __init__(self, services, current_user="admin"):
         super().__init__()
         self.central_user_session = current_user
         self.setup_layouts()

@@ -6,7 +6,6 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QFontDatabase
 from PySide6.QtSvgWidgets import QSvgWidget
-from frontend.services.invdashboard_service import InventoryDashboardService
 from frontend.utilities.style_loader import load_style
 
 class DashboardCard(QFrame):
@@ -41,11 +40,10 @@ class PullStatCard(QFrame):
         layout.addWidget(unit_lbl)
 
 class InventoryPage(QMainWindow):
-    def __init__(self, session, base_url):
+    def __init__(self, services):
         super().__init__()
 
-        self.session = session
-        self.base_url = base_url
+        self.services = services
 
         self.setup_services()
         self.load_resources()
@@ -55,10 +53,7 @@ class InventoryPage(QMainWindow):
         self.build_dashboard()
 
     def setup_services(self):
-        self.dashboard_service = InventoryDashboardService(
-            session=self.session,
-            base_url=self.base_url
-        )
+        self.dashboard_service = self.services.inventory_dashboard
 
     def setup_window(self):
         self.setObjectName("InventoryDashboardPage")

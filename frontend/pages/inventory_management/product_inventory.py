@@ -41,7 +41,7 @@ class ProductInventoryFilterProxy(QSortFilterProxyModel):
 
 
 class ProductInventoryPage(QWidget):
-    def __init__(self):
+    def __init__(self, services):
         super().__init__()
 
         layout = QVBoxLayout(self)
