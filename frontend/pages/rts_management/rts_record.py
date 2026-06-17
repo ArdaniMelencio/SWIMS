@@ -375,6 +375,10 @@ class RTSRecordPage(QWidget):
             )
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
+            
+            # TODO: Backend Database Integration Hooks
+            # payload = {"waybill": data["waybill"], "platform": data["platform"], "sku": data["sku"], "qty": int(data["qty"]), "logger": self.current_user}
+            # requests.post("http://127.0.0.1:8000/system/rts/add-record", json=payload)
 
             self.table_model.appendRow([
                 QStandardItem(data["waybill"]),
