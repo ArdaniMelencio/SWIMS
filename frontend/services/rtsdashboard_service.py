@@ -5,8 +5,12 @@ class RTSDashboardService:
         self.session = session
 
     def rts_rate(self):
-        pass
-    
+        return {
+            "Shopify": 155,
+            "Shopee": 255,
+            "Lazada": 122
+        }
+        
     def daily_rts(self):
         pass
 
