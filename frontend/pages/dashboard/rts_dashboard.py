@@ -1,11 +1,8 @@
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QFrame
+    QFrame, QSizePolicy
 )
-from PySide6.QtCharts import (
-    QChart, QChartView, QBarSeries,
-    QBarSet, QBarCategoryAxis, QValueAxis
-)
+import pyqtgraph as pg
 from PySide6.QtGui import QFontDatabase
 from PySide6.QtCore import Qt
 from PySide6.QtSvgWidgets import QSvgWidget
@@ -90,27 +87,33 @@ class RTSPage(QWidget):
 
         weekly_icon = QSvgWidget("frontend/assets/rts_box.svg")
         weekly_icon.setFixedSize(100, 100)
+        weekly_icon.setObjectName("weekly_icon")
 
         self.weekly_count = QLabel("0")
         self.weekly_count.setObjectName("weekly_stat_count")
+        self.weekly_count.setFixedWidth(120)
+        self.weekly_count.setAlignment(Qt.AlignCenter)
         weekly_parcels = QLabel("parcels")
         weekly_parcels.setObjectName("weekly_stat_desc")
+        weekly_parcels.setFixedWidth(120)
+        weekly_parcels.setAlignment(Qt.AlignCenter)
 
         text_layout = QVBoxLayout()
         text_layout.setSpacing(0)
         text_layout.addWidget(self.weekly_count)
         text_layout.addWidget(weekly_parcels)
 
-        content_layout = QHBoxLayout()
-        content_layout.setSpacing(8)
+        weekly_content_layout = QHBoxLayout()
+        weekly_content_layout.setSpacing(8)
 
-        content_layout.addStretch()
-        content_layout.addWidget(weekly_icon)
-        content_layout.addLayout(text_layout)
-        content_layout.addStretch()
+        weekly_content_layout.addStretch()
+        weekly_content_layout.addWidget(weekly_icon)
+        weekly_content_layout.addSpacing(16)
+        weekly_content_layout.addLayout(text_layout)
+        weekly_content_layout.addStretch()
 
         weekly_layout.addWidget(weekly_title)
-        weekly_layout.addLayout(content_layout)
+        weekly_layout.addLayout(weekly_content_layout)
 
         # Monthly
         monthly_card = QFrame()
@@ -126,12 +129,17 @@ class RTSPage(QWidget):
 
         monthly_icon = QSvgWidget("frontend/assets/rts_box.svg")
         monthly_icon.setFixedSize(100, 100)
+        monthly_icon.setObjectName("monthly_icon")
 
-        self.monthly_count = QLabel("0")
+        self.monthly_count = QLabel("1000")
+        self.monthly_count.setAlignment(Qt.AlignCenter)
+        self.monthly_count.setFixedWidth(120)
         self.monthly_count.setObjectName("monthly_stat_count")
 
         monthly_parcels = QLabel("parcels")
         monthly_parcels.setObjectName("monthly_stat_desc")
+        monthly_parcels.setFixedWidth(120)
+        monthly_parcels.setAlignment(Qt.AlignCenter)
 
         monthly_text_layout = QVBoxLayout()
         monthly_text_layout.setSpacing(0)
@@ -143,6 +151,7 @@ class RTSPage(QWidget):
 
         monthly_content_layout.addStretch()
         monthly_content_layout.addWidget(monthly_icon)
+        monthly_content_layout.addSpacing(16)
         monthly_content_layout.addLayout(monthly_text_layout)
         monthly_content_layout.addStretch()
 
@@ -181,38 +190,57 @@ class RTSPage(QWidget):
         return card
 
     def create_rts_bar_chart(self):
-        # Placeholder values
-        bar_set = QBarSet("RTS Rate")
-        bar_set.append([0, 0])
+        plot = pg.PlotWidget()
 
-        series = QBarSeries()
-        series.append(bar_set)
+        # Data
+        categories = list(self.rts_rate_data.keys())
+        values = list(self.rts_rate_data.values())
 
-        chart = QChart()
-        chart.addSeries(series)
-        chart.setTitle("")
+        # Bar colors
+        brushes = [
+            pg.mkBrush("#F59300"),
+            pg.mkBrush("#FF943D"),
+            pg.mkBrush("#FFA86E"),
+            pg.mkBrush("#FFC9A4"),
+            pg.mkBrush("#FFA27D")
+        ]
 
-        # Platforms
-        categories = []
+        bars = pg.BarGraphItem(
+            x=list(range(len(values))),
+            height=values,
+            width=0.6,
+            brushes=brushes[:len(values)]
+        )
 
-        axis_x = QBarCategoryAxis()
-        axis_x.append(categories)
+        plot.addItem(bars)
 
-        axis_y = QValueAxis()
-        axis_y.setRange(0, 100)
+        # Category labels
+        axis = plot.getAxis("bottom")
+        axis.setTicks([
+            [(i, category) for i, category in enumerate(categories)]
+        ])
 
-        chart.addAxis(axis_x, Qt.AlignBottom)
-        chart.addAxis(axis_y, Qt.AlignLeft)
+        # Styling
+        plot.setBackground("#1e1e1e")
 
-        series.attachAxis(axis_x)
-        series.attachAxis(axis_y)
+        plot.getAxis("bottom").setTextPen("#E9E9E9")
+        plot.getAxis("left").setTextPen("#E9E9E9")
 
-        chart.legend().hide()
+        plot.getAxis("bottom").setPen("#E9E9E9")
+        plot.getAxis("left").setPen("#E9E9E9")
 
-        chart_view = QChartView(chart)
-        chart_view.setObjectName("rts_rate_chart")
+        plot.showGrid(x=False, y=False)
 
-        return chart_view
+        # Optional cleanup
+        plot.hideButtons()
+        plot.setMenuEnabled(False)
+
+        plot.setSizePolicy(
+            QSizePolicy.Expanding,
+            QSizePolicy.Expanding
+        )
+
+        return plot
 
     def create_daily_rts_card(self):
         card = QFrame()
@@ -229,10 +257,10 @@ class RTSPage(QWidget):
         
         # Placeholder
         products = [
-            "-",
-            "-",
-            "-",
-            "-"
+            "Tallow Cream",
+            "Tallow Day Cream",
+            "Hair Density Spray",
+            "Tallow Cleanser"
         ]
 
         self.product_labels = []
@@ -257,11 +285,11 @@ class RTSPage(QWidget):
             count_box = QFrame()
             count_box.setObjectName("count_box")
             count_box.setFrameShape(QFrame.StyledPanel)
-            count_box.setFixedWidth(60)
+            count_box.setFixedWidth(100)
 
             count_layout = QVBoxLayout(count_box)
 
-            product_count = QLabel("0")
+            product_count = QLabel("X")
             product_count.setObjectName("count_value")
             product_count.setAlignment(Qt.AlignCenter)
 
