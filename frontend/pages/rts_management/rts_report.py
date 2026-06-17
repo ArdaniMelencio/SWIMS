@@ -3,7 +3,7 @@ from PySide6.QtCore import QFile
 from PySide6.QtUiTools import QUiLoader
 
 class RTSReportPage(QWidget):
-    def __init__(self):
+    def __init__(self, services):
         super().__init__()
 
         layout = QVBoxLayout(self)

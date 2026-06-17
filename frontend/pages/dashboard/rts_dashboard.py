@@ -3,19 +3,14 @@ from PySide6.QtWidgets import (
     QFrame
 )
 from PySide6.QtCharts import (
-    QChart,
-    QChartView,
-    QBarSeries,
-    QBarSet,
-    QBarCategoryAxis,
-    QValueAxis
+    QChart, QChartView, QBarSeries,
+    QBarSet, QBarCategoryAxis, QValueAxis
 )
 from PySide6.QtCore import Qt
 from PySide6.QtSvgWidgets import QSvgWidget
 
-
 class RTSPage(QWidget):
-    def __init__(self):
+    def __init__(self, services):
         super().__init__()
 
         self.setup_ui()

@@ -5,7 +5,7 @@ from PySide6.QtUiTools import QUiLoader
 from PySide6.QtGui import QStandardItemModel, QStandardItem, QFont, QPixmap
 
 class InventoryReportPage(QWidget):
-    def __init__(self):
+    def __init__(self, services):
         super().__init__()
 
         layout = QVBoxLayout(self)
