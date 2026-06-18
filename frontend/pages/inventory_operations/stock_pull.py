@@ -6,6 +6,8 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QColor
+from frontend.services.service_container import ServiceContainer
+from frontend.core.session import session
 
 SKU_CHOICES = ["hairdensityspray", "tallowcleanser", "tallowcream", "tallowdaycream"]
 
@@ -57,8 +59,10 @@ class StockPullProxyModel(QSortFilterProxyModel):
 
 class PullStockDialog(QDialog):
     """Modal layout dialog prompt form to log new warehouse staging pulls."""
-    def __init__(self, parent=None):
+    def __init__(self, services, parent=None):
         super().__init__(parent)
+
+        self.services = services
         self.setup_window_properties()
         self.setup_ui()
 
@@ -214,9 +218,8 @@ class PullStockDialog(QDialog):
 
 class StockPullPage(QWidget):
     """Presentation management view container displaying stock-pull logistics entries."""
-    def __init__(self, services=None, current_user="admin"):
+    def __init__(self, services):
         super().__init__()
-        self.central_user_session = current_user
         self.setup_layouts()
         self.setup_table()
 
@@ -353,6 +356,8 @@ class StockPullPage(QWidget):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setStyleSheet("QWidget { background-color: #121212; }")
-    window = StockPullPage(current_user="EmpAdminTest")
+
+    services = ServiceContainer(session)
+    window = StockPullPage(services=services)
     window.show()
     sys.exit(app.exec())

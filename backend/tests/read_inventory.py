@@ -10,8 +10,7 @@ with setup() as auth:
 
     print("Audit Log Notifications")
     print("Employee ID |  event type | target table")
-    for i in result.json():
-        print(f"{i["employee_id"]:^12}|{i["event_type"]:^13}|{i["target_table"]:^13}")
+    print(result.json())
     print("\n")
     
     result = requests.get(

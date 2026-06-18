@@ -221,8 +221,11 @@ class InventoryPage(QMainWindow):
         notif_title.setObjectName("notif_title")
         notif_layout.addWidget(notif_title)
 
-        for empname, action, qty, product in self.action_done():
-            message = f"<span style='font-weight:600'>{empname}</span> {action} {qty} pieces of {product}"
+        for empname, action, qty, sku in self.action_done():
+            message = (
+                f"<span style='font-weight:600'>{empname}</span> "
+                f"{action} {qty} boxes of {sku}"
+            )
             notif_layout.addWidget(self.create_alert_bar(message))
         
         notif_layout.addStretch()
@@ -250,12 +253,18 @@ class InventoryPage(QMainWindow):
         if not self.notifications_data:
             return []
 
+        action_map = {
+            "stock_pull": "pulled",
+            "stock_in": "received",
+            "stock_out": "released",
+        }
+
         return [
             (
-                item["employee_id"], # temporary
-                item["event_type"],
-                item["old_value"],
-                item["target_table"]
+                item["employee_id"],
+                action_map.get(item["target_table"], "updated"),
+                item["quantity"],
+                item["inventory_id"]
             )
             for item in self.notifications_data
         ]
