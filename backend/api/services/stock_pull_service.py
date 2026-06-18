@@ -23,18 +23,20 @@ class StockPullService(BaseService[StockPull]):
         inventory_service = InventoryService(self.session)
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
         
+        stockpull = await super().create(payload)
+        
         audit = AuditLogService(self.session)
         await audit.create({
             "event_type":"create",
             "employee_id": authorization.get("emp_id"),
             "resource_type":"inventory",
             "target_table":"stock_pull",
-            "target_id":"None",
+            "target_id":stockpull.id,
             "old_value":"None",
             "new_value":json.dumps({"item":str(self.model)})
         })
         
-        return await super().create(payload)
+        return stockpull
     
     async def get_weekly(self):
         

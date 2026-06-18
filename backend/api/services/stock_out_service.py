@@ -9,7 +9,7 @@ from fastapi                    import Depends
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.inventory_service import InventoryService
 from backend.core.exceptions import RecordException
-from backend.db.models          import Product, StockOut
+from backend.db.models          import AuditLog, Product, StockOut
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
 from shared.log_handler import LOG
@@ -24,30 +24,40 @@ class StockOutService(BaseService[StockOut]):
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
         payload["inventory"].system_count -= payload.get("quantity_out") or 0
 
+        stockout = await super().create(payload)
+
         audit = AuditLogService(self.session)
         await audit.create({
             "event_type":"create",
             "employee_id": authorization.get("emp_id"),
             "resource_type":"inventory",
             "target_table":"stock_out",
-            "target_id":"None",
+            "target_id":stockout.id,
             "old_value":"None",
             "new_value":json.dumps({"item":str(self.model)})
         })
                 
-        return await super().create(payload)
+        return stockout
     
     async def read_stockout(self):
         
         try:
-            statement = select(Product.name, Product.sku, StockOut.quantity_out).select_from(StockOut).where(StockOut.inventory_id == Product.id)
+            subquery = select(AuditLog.employee_id).where(and_(
+                AuditLog.target_id == StockOut.id,
+                AuditLog.target_table == "stock_out"
+            )).scalar_subquery()
+            
+            statement = select(Product.name, Product.sku, StockOut.quantity_out, subquery.label("emp_id")
+                ).select_from(StockOut
+                    ).where(StockOut.inventory_id == Product.id)
             result = (await self.session.execute(statement))
             data_list = []
             for row in result:
                 data_list.append({
                     "product_name":row[0],
                     "inventory_id":row[1],
-                    "quantity_out":row[2]                                                                                   
+                    "quantity_out":row[2], 
+                    "employee_id":row[3]                                                        
                 })
             
             return data_list
