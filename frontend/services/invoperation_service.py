@@ -7,7 +7,7 @@ class InventoryOperationService:
     
     def get_inventory(self):
         response = requests.get(
-            f"{self.session.base_url}/inventory/read",
+            f"{self.session.base_url}/inventory/stockin/read",
             headers=self.session.get_headers()
         )
 

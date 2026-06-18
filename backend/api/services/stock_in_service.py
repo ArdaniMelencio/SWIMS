@@ -13,7 +13,7 @@ from backend.api.services.audit_service import AuditLogService
 from backend.api.services.employee_services import EmployeeService
 from backend.api.services.inventory_service import InventoryService
 from backend.core.exceptions import RecordException
-from backend.db.models          import Acknowledgement, Employee, Inventory, Product, StockIn
+from backend.db.models          import Inventory, Product, StockIn, AuditLog
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
 from shared.log_handler import LOG
@@ -54,6 +54,31 @@ class StockInService(BaseService[StockIn]):
         })
         
         return stockin
+    
+    async def read_stockin(self):
+        
+        try:
+            subquery = select(AuditLog.employee_id).where(and_(
+                AuditLog.target_id == StockIn.id,
+                AuditLog.target_table == "stock_out"
+            )).scalar_subquery()
+            
+            statement = select(Product.name, Product.sku, StockIn.quantity_out, subquery.label("emp_id")
+                ).select_from(StockIn
+                    ).where(StockIn.inventory_id == Product.id)
+            result = (await self.session.execute(statement))
+            data_list = []
+            for row in result:
+                data_list.append({
+                    "product_name":row[0],
+                    "inventory_id":row[1],
+                    "quantity_in":row[2], 
+                    "employee_id":row[3]                                                        
+                })
+            
+            return data_list
+        except IntegrityError:
+            raise RecordException
     
     async def get_weekly(self):
         

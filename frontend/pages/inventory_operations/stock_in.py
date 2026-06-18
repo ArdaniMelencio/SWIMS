@@ -132,7 +132,7 @@ class AddStockDialog(QDialog):
         products = self.services.inventory_operation.get_inventory()
 
         for item in products:
-            self.sku_dropdown.addItem(item["sku"])
+            self.sku_dropdown.addItem(item["inventory_id"])
 
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
@@ -272,7 +272,7 @@ class StockInPage(QWidget):
         inventories = self.services.inventory_operation.get_inventory()
 
         for item in inventories:
-            self.sku_filter.addItem(item["sku"])
+            self.sku_filter.addItem(item["inventory_id"])
         self.sku_filter.setStyleSheet("""
             QComboBox {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
