@@ -25,7 +25,7 @@ class Ui_Form(object):
         Form.resize(1124, 96)
         self.frame = QFrame(Form)
         self.frame.setObjectName(u"frame")
-        self.frame.setGeometry(QRect(20, 10, 191, 49))
+        self.frame.setGeometry(QRect(20, 10, 201, 71))
         self.frame.setStyleSheet(u"QFrame{\n"
 "background-color: transparent;\n"
 "border: none; }")
@@ -37,42 +37,51 @@ class Ui_Form(object):
         self.combobox_prodinv.addItem("")
         self.combobox_prodinv.addItem("")
         self.combobox_prodinv.setObjectName(u"combobox_prodinv")
-        self.combobox_prodinv.setGeometry(QRect(20, 10, 149, 33))
+        self.combobox_prodinv.setGeometry(QRect(20, 10, 161, 42))
         font = QFont()
-        font.setPointSize(10)
         self.combobox_prodinv.setFont(font)
         self.combobox_prodinv.setStyleSheet(u"QComboBox {\n"
-"    background-color: #252525;\n"
-"    color: white;\n"
+"    min-height: 40px;\n"
+"    max-height: 40px;\n"
 "\n"
-"    border: 1px solid white;\n"
-"    border-radius: 3px;\n"
+"    background-color: #1E1E1E;\n"
+"    color: #F4F4F4;\n"
 "\n"
-"    padding: 4px 8px;\n"
+"    border: 1px solid #2E2E2E;\n"
+"    border-left: 3px solid #fda528;\n"
+"    border-radius: 6px;\n"
+"\n"
+"    padding-left: 12px;\n"
+"    padding-right: 32px;\n"
+"\n"
+"    font-size: 14px;\n"
 "}\n"
 "\n"
 "QComboBox:hover {\n"
-"    border: 1px solid #F0CB76;\n"
+"    border: 1px solid #fda528;\n"
+"    border-left: 3px solid #fda528;\n"
 "}\n"
 "\n"
 "QComboBox::drop-down {\n"
 "    border: none;\n"
+"    width: 32px;\n"
+"    background: transparent;\n"
+"}\n"
+"\n"
+"QComboBox::down-arrow {\n"
+"    image: url(frontend/assets/dropdown_icon.svg);\n"
+"    width: 12px;\n"
+"    height: 12px;\n"
 "}\n"
 "\n"
 "QComboBox QAbstractItemView {\n"
-"    background-color: #252525;\n"
-"    color: white;\n"
-"\n"
-"    border: 1px solid white;\n"
-"\n"
-"    selection-background-color: #F0CB76;\n"
-"    selection-color: black;\n"
-"	font-size: 10px\n"
-"}\n"
-"QComboBox::down-arrow {\n"
-"    image: url(frontend/assets/dropdown.svg);\n"
-"    width: 12px;\n"
-"    height: 12px;\n"
+"    background-color: #1E1E1E;\n"
+"    color: #F4F4F4;\n"
+"    border: 1px solid #2E2E2E;\n"
+"    selection-background-color: #A38A53;\n"
+"    selection-color: #FFFFFF;\n"
+"    padding: 4px;\n"
+"    font-size: 14px;\n"
 "}")
 
         self.retranslateUi(Form)

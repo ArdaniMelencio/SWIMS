@@ -376,15 +376,15 @@ class StockOutPage(QWidget):
         self.table_model.removeRows(0, self.table_model.rowCount())
 
         stock_outs = self.services.inventory_operation.get_stock_outs()
-
+        
         if not stock_outs:
             return
 
         for item in stock_outs:
             self.table_model.appendRow([
-                QStandardItem(str(item.get("name", ""))),
-                QStandardItem(str(item.get("sku", ""))),
-                QStandardItem(str(item.get("quantity", ""))),
+                QStandardItem(str(item.get("product_name", ""))),
+                QStandardItem(str(item.get("inventory_id", ""))),
+                QStandardItem(str(item.get("quantity_out", ""))),
                 QStandardItem(str(item.get("employee_id", "")))
             ])
 

@@ -54,6 +54,7 @@ class Ui_Stock_Movement(object):
 "	border: none;\n"
 "    gridline-color: rgb(55, 55, 55);\n"
 "    color: rgb(230, 230, 230);\n"
+"	text-align: center;\n"
 "}\n"
 "\n"
 "QHeaderView::section {\n"
