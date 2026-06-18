@@ -1,20 +1,466 @@
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton
+import sys
+from PySide6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+    QTableView, QHeaderView, QAbstractItemView, QDialog, QComboBox, 
+    QMessageBox, QGraphicsDropShadowEffect, QListView
+)
+from PySide6.QtCore import Qt, QSortFilterProxyModel, Signal, QSize
+from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QColor, QIcon
+
+
+class EmployeeProxyModel(QSortFilterProxyModel):
+    """
+    Custom proxy model filtering live keystrokes across all employee attributes.
+    """
+    def __init__(self):
+        super().__init__()
+        self._search_query = ""
+
+    def set_search_query(self, text):
+        self._search_query = text.strip().lower()
+        self.invalidateFilter()
+
+    def filterAcceptsRow(self, source_row, source_parent):
+        model = self.sourceModel()
+        
+        name_val  = (model.index(source_row, 0, source_parent).data() or "").lower()
+        mail_val  = (model.index(source_row, 1, source_parent).data() or "").lower()
+        phone_val = (model.index(source_row, 2, source_parent).data() or "").lower()
+        id_val    = (model.index(source_row, 3, source_parent).data() or "").lower()
+        perm_val  = (model.index(source_row, 4, source_parent).data() or "").lower()
+
+        if self._search_query:
+            return (
+                (self._search_query in name_val) or
+                (self._search_query in mail_val) or
+                (self._search_query in phone_val) or
+                (self._search_query in id_val) or
+                (self._search_query in perm_val)
+            )
+        return True
+
+
+class AddEmployeeDialog(QDialog):
+    """
+    Modal interface window managing user profiles and security access clearings.
+    """
+    def __init__(self, parent=None, initial_data=None):
+        super().__init__(parent)
+        self.initial_data = initial_data
+        self.setup_window_properties()
+        self.setup_ui()
+        if self.initial_data:
+            self.prepopulate_fields()
+
+    def setup_window_properties(self):
+        self.setWindowTitle("Employee Profile")
+        self.setModal(True)
+        # FIXED: Reduced height to 420px when editing to match the removed widgets perfectly
+        height = 420 if self.initial_data else 620
+        self.setFixedSize(550, height)
+        self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
+        self.setAttribute(Qt.WA_TranslucentBackground)
+
+    def setup_ui(self):
+        dialog_layout = QVBoxLayout(self)
+        dialog_layout.setContentsMargins(10, 10, 10, 10)
+
+        wrapper = QWidget()
+        wrapper.setStyleSheet("""
+            QWidget { background-color: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 16px; }
+        """)
+        
+        shadow = QGraphicsDropShadowEffect(self)
+        shadow.setBlurRadius(25)
+        shadow.setXOffset(0)
+        shadow.setYOffset(4)
+        shadow.setColor(QColor(0, 0, 0, 180))
+        wrapper.setGraphicsEffect(shadow)
+
+        wrapper_layout = QVBoxLayout(wrapper)
+        wrapper_layout.setContentsMargins(0, 0, 0, 25)
+        wrapper_layout.setSpacing(15)
+
+        title_text = "Edit Employee Details" if self.initial_data else "Add New Employee"
+        header_bar = QLabel(title_text)
+        header_bar.setAlignment(Qt.AlignCenter)
+        header_bar.setStyleSheet("""
+            QLabel {
+                background-color: #A38A53; color: #ffffff; font-size: 18px; font-weight: bold;
+                padding: 15px; border-top-left-radius: 14px; border-top-right-radius: 14px;
+                border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: none;
+            }
+        """)
+        wrapper_layout.addWidget(header_bar)
+        wrapper_layout.addLayout(self.build_form_layout())
+        wrapper_layout.addLayout(self.build_button_layout())
+        dialog_layout.addWidget(wrapper)
+
+    def build_form_layout(self):
+        form_layout = QVBoxLayout()
+        form_layout.setContentsMargins(25, 5, 25, 5)
+        form_layout.setSpacing(15)
+
+        input_css = """
+            QLineEdit, QComboBox {
+                background-color: #242424; 
+                border: 1px solid #3a3a3a; 
+                border-radius: 6px;
+                color: #ffffff; 
+                padding: 0px 14px; 
+                font-size: 14px;
+                height: 42px;
+            }
+            QLineEdit:focus, QComboBox:focus { border: 1px solid #fda528; }
+            QComboBox::drop-down { border: none; padding-right: 10px; }
+            QAbstractItemView { background-color: #242424; color: #ffffff; border: 1px solid #3a3a3a; selection-background-color: #A38A53; }
+        """
+        label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
+
+        name_label = QLabel("Full Name")
+        name_label.setStyleSheet(label_css)
+        self.name_input = QLineEdit()
+        self.name_input.setPlaceholderText("Enter employee full name")
+        self.name_input.setStyleSheet(input_css)
+        form_layout.addWidget(name_label)
+        form_layout.addWidget(self.name_input)
+
+        email_label = QLabel("Email Address")
+        email_label.setStyleSheet(label_css)
+        self.email_input = QLineEdit()
+        self.email_input.setPlaceholderText("name@example.com")
+        self.email_input.setStyleSheet(input_css)
+        form_layout.addWidget(email_label)
+        form_layout.addWidget(self.email_input)
+
+        phone_label = QLabel("Phone Number")
+        phone_label.setStyleSheet(label_css)
+        self.phone_input = QLineEdit()
+        self.phone_input.setPlaceholderText("Enter phone number")
+        self.phone_input.setStyleSheet(input_css)
+        form_layout.addWidget(phone_label)
+        form_layout.addWidget(self.phone_input)
+
+        if not self.initial_data:
+            id_label = QLabel("Employee ID")
+            id_label.setStyleSheet(label_css)
+            self.id_input = QLineEdit()
+            self.id_input.setPlaceholderText("Enter employee ID")
+            self.id_input.setStyleSheet(input_css)
+            form_layout.addWidget(id_label)
+            form_layout.addWidget(self.id_input)
+
+            perm_label = QLabel("Permission Level")
+            perm_label.setStyleSheet(label_css)
+            self.perm_dropdown = QComboBox()
+            self.perm_dropdown.setView(QListView())
+            self.perm_dropdown.addItems(["Choose Permission Level", "Employee", "Admin"])
+            self.perm_dropdown.setStyleSheet(input_css)
+            form_layout.addWidget(perm_label)
+            form_layout.addWidget(self.perm_dropdown)
+
+            pass_label = QLabel("Account Password")
+            pass_label.setStyleSheet(label_css)
+            self.pass_input = QLineEdit()
+            self.pass_input.setEchoMode(QLineEdit.Password)
+            self.pass_input.setPlaceholderText("Enter account access password")
+            self.pass_input.setStyleSheet(input_css)
+            form_layout.addWidget(pass_label)
+            form_layout.addWidget(self.pass_input)
+
+        return form_layout
+
+    def build_button_layout(self):
+        btn_layout = QHBoxLayout()
+        btn_layout.setContentsMargins(25, 10, 25, 0)
+        btn_layout.setSpacing(15)
+
+        action_text = "SAVE CHANGES" if self.initial_data else "ADD EMPLOYEE"
+        save_btn = QPushButton(action_text)
+        save_btn.setCursor(Qt.PointingHandCursor)
+        save_btn.setStyleSheet("""
+            QPushButton { background-color: #fda528; color: #121212; font-weight: bold; font-size: 14px; padding: 10px; border-radius: 6px; border: none; }
+            QPushButton:hover { background-color: #FFB64F; }
+        """)
+        save_btn.clicked.connect(self.validate_and_accept)
+
+        cancel_btn = QPushButton("CANCEL")
+        cancel_btn.setCursor(Qt.PointingHandCursor)
+        cancel_btn.setStyleSheet("""
+            QPushButton { background-color: #e67e22; color: #ffffff; font-weight: bold; font-size: 14px; padding: 10px; border-radius: 6px; border: none; }
+            QPushButton:hover { background-color: #f39c12; }
+        """)
+        cancel_btn.clicked.connect(self.reject)
+
+        btn_layout.addWidget(save_btn)
+        btn_layout.addWidget(cancel_btn)
+        return btn_layout
+
+    def prepopulate_fields(self):
+        self.name_input.setText(self.initial_data["name"])
+        self.email_input.setText(self.initial_data["email"])
+        self.phone_input.setText(self.initial_data["phone"])
+
+    def validate_and_accept(self):
+        if not self.name_input.text().strip() or not self.email_input.text().strip() or not self.phone_input.text().strip():
+            QMessageBox.warning(self, "Invalid Entry Data", "All editable information fields must be answered before saving.")
+            return
+            
+        if not self.initial_data:
+            if self.id_input.text().strip() == "" or self.perm_dropdown.currentText() == "Choose Clearance Level" or self.pass_input.text() == "":
+                QMessageBox.warning(self, "Invalid Entry Data", "All validation entry keys must be answered before saving.")
+                return
+            
+        self.accept()
+
+    def get_form_data(self):
+        # Package dataset properties safely depending on the current active UI workflow context
+        data = {
+            "name": self.name_input.text().strip(),
+            "email": self.email_input.text().strip(),
+            "phone": self.phone_input.text().strip(),
+        }
+        if not self.initial_data:
+            data["id"] = self.id_input.text().strip()
+            data["permission"] = self.perm_dropdown.currentText()
+            data["password"] = self.pass_input.text()
+        return data
+
 
 class EmployeesPage(QWidget):
-
+    """
+    Administrative workplace module showing system accounts and control vectors.
+    """
     page_requested = Signal(str)
 
-    def __init__(self, services=None):
+    def __init__(self, services=None, current_user="admin"):
         super().__init__()
+        self.services = services
+        self.central_user_session = current_user
+        
+        self.setup_layouts()
+        self.setup_table()
+        self.load_debug_row()
 
-        layout = QVBoxLayout(self)
+    def setup_layouts(self):
+        self.main_layout = QVBoxLayout(self)
+        self.main_layout.setContentsMargins(30, 20, 30, 20)
+        self.main_layout.setSpacing(20)
 
-        self.back_btn = QPushButton("← Back")
+        # Top Control Navigation bar
+        top_navigation_bar = QHBoxLayout()
+        
+        self.back_btn = QPushButton("< Back")
+        self.back_btn.setCursor(Qt.PointingHandCursor)
+        self.back_btn.setStyleSheet("""
+            QPushButton { background-color: #242424; color: #ffffff; border: 1px solid #3a3a3a; padding: 8px 16px; border-radius: 6px; font-weight: bold; }
+            QPushButton:hover { background-color: #2e2e2e; border-color: #fda528; }
+        """)
+        self.back_btn.clicked.connect(lambda: self.page_requested.emit("admin"))
+        top_navigation_bar.addWidget(self.back_btn, alignment=Qt.AlignLeft)
+        
+        add_emp_btn = QPushButton("+ Add Employee")
+        add_emp_btn.setCursor(Qt.PointingHandCursor)
+        add_emp_btn.setStyleSheet("""
+            QPushButton { background-color: #fda528; color: #121212; border: none; padding: 10px 22px; border-radius: 20px; font-size: 14px; font-weight: bold; }
+            QPushButton:hover { background-color: #FFB64F; }
+        """)
+        add_emp_btn.clicked.connect(self.handle_add_employee_popup)
+        top_navigation_bar.addWidget(add_emp_btn, alignment=Qt.AlignRight)
+        
+        self.main_layout.addLayout(top_navigation_bar)
 
-        layout.addWidget(self.back_btn)
-        layout.addStretch()
+        # Filter Control Search Field
+        control_layout = QHBoxLayout()
+        search_container = QWidget()
+        search_container.setStyleSheet("""
+            QWidget { background-color: #1e1e1e; border: 1px solid #2a2a2a; border-left: 3px solid #FFD8A1; border-radius: 5px; }
+        """)
+        search_inner_layout = QHBoxLayout(search_container)
+        search_inner_layout.setContentsMargins(10, 0, 10, 0)
+        
+        search_icon = QLabel()
+        search_icon.setFixedSize(16, 16)
+        s_pix = QPixmap("frontend/assets/search_icon.svg")
+        if not s_pix.isNull():
+            search_icon.setPixmap(s_pix.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        search_icon.setStyleSheet("border: none; background: transparent;")
 
-        self.back_btn.clicked.connect(
-            lambda: self.page_requested.emit("admin")
-        )
+        self.mixed_text_search = QLineEdit()
+        self.mixed_text_search.setPlaceholderText("Search Name, Email, Phone, Employee ID, or Clearances...")
+        self.mixed_text_search.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
+        self.mixed_text_search.textChanged.connect(self._on_search_query_changed)
+
+        search_inner_layout.addWidget(search_icon)
+        search_inner_layout.addWidget(self.mixed_text_search)
+        control_layout.addWidget(search_container)
+        self.main_layout.addLayout(control_layout)
+
+    def setup_table(self):
+        self.table_model = QStandardItemModel()
+        self.table_model.setHorizontalHeaderLabels(["Name", "Email", "Phone Number", "Employee ID", "Permission", "Actions"])
+        
+        self.proxy_model = EmployeeProxyModel()
+        self.proxy_model.setSourceModel(self.table_model)
+
+        self.table = QTableView()
+        self.table.setModel(self.proxy_model)
+
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setShowGrid(True)
+        self.table.verticalHeader().setDefaultSectionSize(48)
+        self.table.verticalHeader().setVisible(False)
+
+        self.table.setStyleSheet("""
+            QTableView { background-color: #1e1e1e; border: 1px solid #2a2a2a; gridline-color: #2a2a2a; border-radius: 12px; color: #E3E3E3; font-size: 14px; }
+            QHeaderView::section { background-color: #A38A53; color: #ffffff; padding: 12px; font-weight: bold; font-size: 14px; border: 1px solid #2a2a2a; }
+            QHeaderView::section:horizontal:first { border-top-left-radius: 10px; }
+            QHeaderView::section:horizontal:last { border-top-right-radius: 10px; }
+        """)
+
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.Stretch)
+        header.setSectionResizeMode(1, QHeaderView.Stretch)
+        header.setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(3, QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(4, QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(5, QHeaderView.ResizeToContents)
+
+        self.main_layout.addWidget(self.table)
+
+    def load_debug_row(self):
+        self.add_employee_row("Arish S. Esmael", "essdtgrth@gmail.com", "09123456789", "123456789", "Employee")
+
+    def add_employee_row(self, name, email, phone, emp_id, permission):
+        row_idx = self.table_model.rowCount()
+        
+        self.table_model.appendRow([
+            QStandardItem(name),
+            QStandardItem(email),
+            QStandardItem(phone),
+            QStandardItem(emp_id),
+            QStandardItem(permission),
+            QStandardItem("") 
+        ])
+
+        actions_container = QWidget()
+        actions_layout = QHBoxLayout(actions_container)
+        actions_layout.setContentsMargins(10, 0, 10, 0)
+        actions_layout.setSpacing(15)
+
+        icon_pixmap = QPixmap("frontend/assets/eye_off.svg")
+        icon_wrapper = QIcon(icon_pixmap) if not icon_pixmap.isNull() else QIcon()
+
+        edit_btn = QPushButton()
+        edit_btn.setIcon(icon_wrapper)
+        edit_btn.setIconSize(QSize(18, 18))
+        edit_btn.setCursor(Qt.PointingHandCursor)
+        edit_btn.setStyleSheet("background: transparent; border: none;")
+        
+        delete_btn = QPushButton()
+        delete_btn.setIcon(icon_wrapper)
+        delete_btn.setIconSize(QSize(18, 18))
+        delete_btn.setCursor(Qt.PointingHandCursor)
+        delete_btn.setStyleSheet("background: transparent; border: none;")
+
+        edit_btn.clicked.connect(lambda: self.handle_edit_row(emp_id))
+        delete_btn.clicked.connect(lambda: self.handle_delete_row(emp_id))
+
+        actions_layout.addWidget(edit_btn)
+        actions_layout.addWidget(delete_btn)
+        
+        source_model_index = self.table_model.index(row_idx, 5)
+        proxy_index = self.proxy_model.mapFromSource(source_model_index)
+        self.table.setIndexWidget(proxy_index, actions_container)
+
+    def _on_search_query_changed(self, text):
+        self.proxy_model.set_search_query(text)
+        self.rebind_all_action_widgets()
+
+    def rebind_all_action_widgets(self):
+        icon_pixmap = QPixmap("frontend/assets/eye_off.svg")
+        icon_wrapper = QIcon(icon_pixmap) if not icon_pixmap.isNull() else QIcon()
+
+        for row in range(self.table_model.rowCount()):
+            emp_id = self.table_model.item(row, 3).text()
+            source_index = self.table_model.index(row, 5)
+            proxy_index = self.proxy_model.mapFromSource(source_index)
+
+            if proxy_index.isValid():
+                actions_container = QWidget()
+                actions_layout = QHBoxLayout(actions_container)
+                actions_layout.setContentsMargins(10, 0, 10, 0)
+                actions_layout.setSpacing(15)
+
+                edit_btn = QPushButton()
+                edit_btn.setIcon(icon_wrapper)
+                edit_btn.setIconSize(QSize(18, 18))
+                edit_btn.setStyleSheet("background: transparent; border: none;")
+
+                delete_btn = QPushButton()
+                delete_btn.setIcon(icon_wrapper)
+                delete_btn.setIconSize(QSize(18, 18))
+                delete_btn.setStyleSheet("background: transparent; border: none;")
+
+                edit_btn.clicked.connect(lambda e=emp_id: self.handle_edit_row(e))
+                delete_btn.clicked.connect(lambda e=emp_id: self.handle_delete_row(e))
+
+                actions_layout.addWidget(edit_btn)
+                actions_layout.addWidget(delete_btn)
+                self.table.setIndexWidget(proxy_index, actions_container)
+
+    def handle_add_employee_popup(self):
+        dialog = AddEmployeeDialog(self)
+        if self.window():
+            main_geo = self.window().geometry()
+            dialog.move(main_geo.center().x() - (dialog.width() // 2), main_geo.center().y() - (dialog.height() // 2))
+
+        if dialog.exec() == QDialog.Accepted:
+            data = dialog.get_form_data()
+            self.add_employee_row(data["name"], data["email"], data["phone"], data["id"], data["permission"])
+
+    def handle_edit_row(self, employee_id):
+        target_row = -1
+        for row in range(self.table_model.rowCount()):
+            if self.table_model.item(row, 3).text() == employee_id:
+                target_row = row
+                break
+
+        if target_row == -1:
+            return
+
+        current_data = {
+            "name": self.table_model.item(target_row, 0).text(),
+            "email": self.table_model.item(target_row, 1).text(),
+            "phone": self.table_model.item(target_row, 2).text(),
+            "id": self.table_model.item(target_row, 3).text(),
+            "permission": self.table_model.item(target_row, 4).text()
+        }
+
+        dialog = AddEmployeeDialog(self, initial_data=current_data)
+        if dialog.exec() == QDialog.Accepted:
+            updated = dialog.get_form_data()
+            self.table_model.item(target_row, 0).setText(updated["name"])
+            self.table_model.item(target_row, 1).setText(updated["email"])
+            self.table_model.item(target_row, 2).setText(updated["phone"])
+            self.rebind_all_action_widgets()
+
+    def handle_delete_row(self, employee_id):
+        confirm = QMessageBox(self)
+        confirm.setIcon(QMessageBox.Question)
+        confirm.setWindowTitle("Confirm Removal")
+        confirm.setText(f"Are you sure you want to delete Employee ID: {employee_id}?")
+        confirm.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        confirm.setStyleSheet("""
+            QMessageBox { background-color: #1a1a1a; } QLabel { color: #ffffff; font-size: 14px; }
+            QPushButton { background-color: #e67e22; color: #ffffff; padding: 5px 15px; border-radius: 4px; min-width: 65px; }
+            QPushButton:hover { background-color: #f39c12; }
+        """)
+        
+        if confirm.exec() == QMessageBox.Yes:
+            for row in range(self.table_model.rowCount()):
+                if self.table_model.item(row, 3).text() == employee_id:
+                    self.table_model.removeRow(row)
+                    break
+            self.rebind_all_action_widgets()
