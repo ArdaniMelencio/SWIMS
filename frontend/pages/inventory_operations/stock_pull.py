@@ -7,83 +7,69 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QColor
 
-PRODUCT_NAMES = [
-    "Advanced Hair Density Spray",
-    "Anti-Aging Tallow Cleanser",
-    "Anti-Aging Tallow Cream",
-    "Anti-Aging Tallow Day Cream"
-]
-
 SKU_CHOICES = ["hairdensityspray", "tallowcleanser", "tallowcream", "tallowdaycream"]
 
 
 class StockPullProxyModel(QSortFilterProxyModel):
     """
-    Custom filter engine routing rule for inbound tracking staging operations.
+    Custom filter engine routing rule for staging pull operations.
     
-    Filters data rows by an exact Product Name selection dropdown while simultaneously 
-    searching via text matching against Product Name, SKU, Box Quantity, OR Employee ID.
+    Filters data rows by an exact SKU selection dropdown while simultaneously 
+    searching via text matching against SKU, Quantity (Box), Quantity per Box, OR Employee ID.
     """
     def __init__(self):
         super().__init__()
         self._search_query = ""
-        self._product_filter = ""
+        self._sku_filter = ""
 
     def set_search_query(self, text):
         self._search_query = text.strip().lower()
         self.invalidateFilter()
 
-    def set_product_filter(self, name):
-        self._product_filter = name.strip()
+    def set_sku_filter(self, sku):
+        self._sku_filter = sku.strip()
         self.invalidateFilter()
 
     def filterAcceptsRow(self, source_row, source_parent):
         model = self.sourceModel()
         
-        # Grab cell values across all target columns
-        name_val = (model.index(source_row, 0, source_parent).data() or "").strip()
-        sku_val  = (model.index(source_row, 1, source_parent).data() or "").lower()
-        qty_val  = (model.index(source_row, 2, source_parent).data() or "").strip()
-        emp_val  = (model.index(source_row, 3, source_parent).data() or "").lower()
+        # Grab cell values mapped to new column constraints order indices
+        sku_val     = (model.index(source_row, 0, source_parent).data() or "").strip()
+        qty_box_val = (model.index(source_row, 1, source_parent).data() or "").strip()
+        qty_per_val = (model.index(source_row, 2, source_parent).data() or "").strip()
+        emp_val     = (model.index(source_row, 3, source_parent).data() or "").lower()
 
-        # Product name drop-down exact filter matching check
-        name_ok = (name_val == self._product_filter) if self._product_filter else True
+        # SKU Drop-down exact criteria check
+        sku_ok = (sku_val == self._sku_filter) if self._sku_filter else True
         
-        # Comprehensive text query parsing engine across row text
+        # Multi-field string text matching search logic routing
         search_ok = True
         if self._search_query:
             search_ok = (
-                (self._search_query in name_val.lower()) or
-                (self._search_query in sku_val) or
-                (self._search_query in qty_val) or
+                (self._search_query in sku_val.lower()) or
+                (self._search_query in qty_box_val) or
+                (self._search_query in qty_per_val) or
                 (self._search_query in emp_val)
             )
 
-        return name_ok and search_ok
+        return sku_ok and search_ok
 
 
 class PullStockDialog(QDialog):
-    """
-    Dialog modal prompt window for establishing internal location staging requests (Stock Pull).
-    
-    Validates user constraints such as data types and empty rules before allowing save choice updates.
-    """
+    """Modal layout dialog prompt form to log new warehouse staging pulls."""
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setup_window_properties()
         self.setup_ui()
 
     def setup_window_properties(self):
-        """Initializes dialog geometry restrictions and transparent background attributes."""
         self.setWindowTitle("Pull Stock Request")
         self.setModal(True)
-        # FIXED: Shrunk window height cleanly down to 360px since Location field is removed
-        self.setFixedSize(550, 360) 
+        self.setFixedSize(550, 440) 
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
 
     def setup_ui(self):
-        """Coordinates structural component rendering boundaries with clean drop shadow effects."""
         dialog_layout = QVBoxLayout(self)
         dialog_layout.setContentsMargins(10, 10, 10, 10)
 
@@ -118,7 +104,6 @@ class PullStockDialog(QDialog):
         dialog_layout.addWidget(wrapper)
 
     def build_form_layout(self):
-        """Generates item parameter dropdown pickers and stylized string entry textboxes with validators."""
         form_layout = QVBoxLayout()
         form_layout.setContentsMargins(25, 5, 25, 5)
         form_layout.setSpacing(15)
@@ -134,7 +119,7 @@ class PullStockDialog(QDialog):
         """
         label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
 
-        # 1. Stock SKU Target Dropdown Selector Picker
+        # 1. SKU Target Selector Dropdown
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
@@ -146,15 +131,25 @@ class PullStockDialog(QDialog):
 
         positive_int_validator = QIntValidator(1, 999999, self)
 
-        # 2. Quantity Box Field (Positive Numeric constraint)
+        # 2. Master Box Quantity Entry
         qty_box_label = QLabel("Quantity (Box)")
         qty_box_label.setStyleSheet(label_css)
         self.qty_box_input = QLineEdit()
-        self.qty_box_input.setPlaceholderText("Enter Number of Master Boxes to Pull (Numbers Only)")
+        self.qty_box_input.setPlaceholderText("Enter Number of Master Boxes to Pull")
         self.qty_box_input.setStyleSheet(input_css)
         self.qty_box_input.setValidator(positive_int_validator)
         form_layout.addWidget(qty_box_label)
         form_layout.addWidget(self.qty_box_input)
+
+        # 3. Quantity per Box Inner Count Entry
+        qty_per_label = QLabel("Quantity per Box")
+        qty_per_label.setStyleSheet(label_css)
+        self.qty_per_input = QLineEdit()
+        self.qty_per_input.setPlaceholderText("Enter Count of Items per Box")
+        self.qty_per_input.setStyleSheet(input_css)
+        self.qty_per_input.setValidator(positive_int_validator)
+        form_layout.addWidget(qty_per_label)
+        form_layout.addWidget(self.qty_per_input)
 
         return form_layout
 
@@ -186,19 +181,19 @@ class PullStockDialog(QDialog):
     def validate_and_accept(self):
         sku = self.sku_dropdown.currentText()
         qty_box = self.qty_box_input.text().strip()
+        qty_per = self.qty_per_input.text().strip()
 
-        if sku == "Choose Product SKU" or not qty_box:
+        if sku == "Choose Product SKU" or not qty_box or not qty_per:
             self.show_validation_error("All input fields must be answered before saving.")
             return
 
-        if int(qty_box) <= 0:
-            self.show_validation_error("Box quantity must be a positive number greater than zero.")
+        if int(qty_box) <= 0 or int(qty_per) <= 0:
+            self.show_validation_error("Quantities cannot be zero or negative values.")
             return
 
         self.accept()
 
     def show_validation_error(self, message):
-        """Displays formatted error tracking alert messages to the user view."""
         error_msg = QMessageBox(self)
         error_msg.setIcon(QMessageBox.Warning)
         error_msg.setWindowTitle("Invalid Entry Data")
@@ -210,20 +205,10 @@ class PullStockDialog(QDialog):
         error_msg.exec()
 
     def get_form_data(self):
-        sku_key = self.sku_dropdown.currentText()
-        
-        product_mappings = {
-            "tallowcream": "Anti-Aging Tallow Cream",
-            "tallowdaycream": "Anti-Aging Tallow Day Cream",
-            "tallowcleanser": "Anti-Aging Tallow Cleanser",
-            "hairdensityspray": "Advanced Hair Density Spray"
-        }
-        product_name = product_mappings.get(sku_key, "Unknown Product Name")
-
         return {
-            "product_name": product_name,
-            "sku": sku_key,
-            "qty_box": self.qty_box_input.text().strip()
+            "sku": self.sku_dropdown.currentText(),
+            "qty_box": self.qty_box_input.text().strip(),
+            "qty_per": self.qty_per_input.text().strip()
         }
 
 
@@ -243,7 +228,7 @@ class StockPullPage(QWidget):
         control_layout = QHBoxLayout()
         control_layout.setSpacing(15)
 
-        # Mixed Query Search Container Box
+        # Mixed Text Search Box
         search_container = QWidget()
         search_container.setStyleSheet("""
             QWidget { background-color: #1e1e1e; border: 1px solid #2a2a2a; border-left: 3px solid #FFD8A1; border-radius: 5px; }
@@ -260,7 +245,7 @@ class StockPullPage(QWidget):
         search_icon.setStyleSheet("border: none; background: transparent;")
 
         self.mixed_text_search = QLineEdit()
-        self.mixed_text_search.setPlaceholderText("Search Name, SKU, Box, or Employee...")
+        self.mixed_text_search.setPlaceholderText("Search SKU, Box, Qty, or Employee ID...")
         self.mixed_text_search.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
         self.mixed_text_search.textChanged.connect(self._on_search_query_changed)
 
@@ -268,12 +253,12 @@ class StockPullPage(QWidget):
         search_inner_layout.addWidget(self.mixed_text_search)
         control_layout.addWidget(search_container, stretch=3)
 
-        # Official Product Name Target Filter Selector Dropdown
-        self.product_filter = QComboBox()
-        self.product_filter.setView(QListView())
-        self.product_filter.addItem("All Products")
-        self.product_filter.addItems(PRODUCT_NAMES)
-        self.product_filter.setStyleSheet("""
+        # Product SKU Target Filter Dropdown
+        self.sku_filter = QComboBox()
+        self.sku_filter.setView(QListView())
+        self.sku_filter.addItem("All SKUs")
+        self.sku_filter.addItems(SKU_CHOICES)
+        self.sku_filter.setStyleSheet("""
             QComboBox {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
                 border-left: 3px solid #FFD8A1; border-radius: 5px; padding: 10px 12px; font-size: 14px;
@@ -288,10 +273,10 @@ class StockPullPage(QWidget):
                 selection-background-color: #A38A53; selection-color: #ffffff; outline: 0;
             }
         """)
-        self.product_filter.currentIndexChanged.connect(self._on_product_filter_changed)
-        control_layout.addWidget(self.product_filter, stretch=1)
+        self.sku_filter.currentIndexChanged.connect(self._on_sku_filter_changed)
+        control_layout.addWidget(self.sku_filter, stretch=1)
 
-        # Staging Verification Request Trigger Action Controller Button
+        # Action Button Trigger
         action_btn = QPushButton("- Pull Stock Request")
         action_btn.setCursor(Qt.PointingHandCursor)
         action_btn.setStyleSheet("""
@@ -306,8 +291,8 @@ class StockPullPage(QWidget):
     def setup_table(self):
         """Maps spreadsheet matrix tracking layouts cleanly backed by our proxy filter model layers."""
         self.table_model = QStandardItemModel()
-        # FIXED: Removed "Source Location" column header from the horizontally structured array matrix
-        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Quantity (Box)", "Employee ID"])
+        # FIXED: Ordered structural columns explicitly to match requested configuration specs
+        self.table_model.setHorizontalHeaderLabels(["SKU", "Quantity (Box)", "Quantity per Box", "Employee ID"])
         
         self.proxy_model = StockPullProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
@@ -335,9 +320,9 @@ class StockPullPage(QWidget):
     def _on_search_query_changed(self, text):
         self.proxy_model.set_search_query(text)
 
-    def _on_product_filter_changed(self, index):
-        selected = self.product_filter.currentText()
-        self.proxy_model.set_product_filter("" if selected == "All Products" else selected)
+    def _on_sku_filter_changed(self, index):
+        selected = self.sku_filter.currentText()
+        self.proxy_model.set_sku_filter("" if selected == "All SKUs" else selected)
 
     def handle_pull_popup(self):
         """Instantiates pull dialogue and loads verified input rows into table framework."""
@@ -353,13 +338,13 @@ class StockPullPage(QWidget):
             data = dialog.get_form_data()
             
             # TODO: Backend Database Integration Hooks
-            # payload = {"product_name": data["product_name"], "sku": data["sku"], "qty_box": int(data["qty_box"]), "user": self.central_user_session}
+            # payload = {"sku": data["sku"], "qty_box": int(data["qty_box"]), "qty_per": int(data["qty_per"]), "user": self.central_user_session}
             # requests.post("http://127.0.0.1:8000/system/inventory/stock-pull", json=payload)
             
             new_row_items = [
-                QStandardItem(data["product_name"]),
                 QStandardItem(data["sku"]),
                 QStandardItem(data["qty_box"]),
+                QStandardItem(data["qty_per"]),
                 QStandardItem(str(self.central_user_session))
             ]
             self.table_model.appendRow(new_row_items)
