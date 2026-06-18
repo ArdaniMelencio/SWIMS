@@ -80,3 +80,12 @@ with setup() as auth:
     
     print("SKU001: ")
     print(stockin.json())
+    
+    stockin = requests.post(
+        url="http://127.0.0.1:6700/inventory/get_monthly",
+        json={"inventory_id":"SKU001"},
+        headers=headers
+    )
+    
+    print("SKU001: ")
+    print(stockin.json())

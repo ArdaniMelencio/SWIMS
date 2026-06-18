@@ -62,7 +62,7 @@ class StockOutService(BaseService[StockOut]):
         
         try:
             statement = select(func.sum(StockOut.quantity_out).label("Total"), Product.name).where(and_(
-                    StockOut.created_at > (datetime.datetime.now()- datetime.timedelta(weeks=5)).replace(
+                    StockOut.created_at > (datetime.datetime.now()- datetime.timedelta(weeks=4)).replace(
                         hour=0, minute=0, second=0, microsecond=0),
                     Product.id == StockOut.inventory_id)).group_by(StockOut.inventory_id)
             result = (await self.session.execute(statement))

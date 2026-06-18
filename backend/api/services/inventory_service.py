@@ -13,6 +13,7 @@ from backend.core.exceptions import NoRecords
 from backend.db.models          import AuditLog, Inventory, Product, StockIn, StockOut, StockPull
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
+from shared.helpers import month_range
 from shared.log_handler import LOG
 
 class InventoryService(BaseService[Inventory]):
@@ -52,6 +53,9 @@ class InventoryService(BaseService[Inventory]):
                     StockIn.created_at >=(
                         datetime.datetime.now()-datetime.timedelta(days=payload.get("days") or 0)).replace(
                             hour=0, minute=0, second=0, microsecond=0),
+                    StockIn.created_at < (
+                        datetime.datetime.now()-datetime.timedelta(days=payload["days"]-1)).replace(
+                            hour=0, minute=0, second=0, microsecond=0),
                         StockIn.inventory_id == payload.get("inventory_id"))
                             ).limit(1)
                 
@@ -68,6 +72,9 @@ class InventoryService(BaseService[Inventory]):
                     StockOut.created_at >=(
                         datetime.datetime.now()-datetime.timedelta(days=payload.get("days") or 0)).replace(
                             hour=0, minute=0, second=0, microsecond=0),
+                    StockOut.created_at < (
+                        datetime.datetime.now()-datetime.timedelta(days=payload["days"]-1)).replace(
+                            hour=0, minute=0, second=0, microsecond=0),
                          StockOut.inventory_id == payload.get("inventory_id"))
                             ).limit(1)
                 
@@ -83,7 +90,7 @@ class InventoryService(BaseService[Inventory]):
                 StockIn.quantity_received).label("Total")
                 ).where(
                     and_(
-                        StockIn.created_at < (datetime.datetime.now()-datetime.timedelta(days=8)).replace(
+                        StockIn.created_at < (datetime.datetime.now()-datetime.timedelta(days=7)).replace(
                             hour=0, minute=0, second=0, microsecond=0)),
                          StockIn.inventory_id == inventory_id
                             ).limit(1)
@@ -93,7 +100,7 @@ class InventoryService(BaseService[Inventory]):
                 StockOut.quantity_out).label("Total")
                 ).where(
                     and_(
-                        StockOut.created_at < (datetime.datetime.now()-datetime.timedelta(days=8)).replace(
+                        StockOut.created_at < (datetime.datetime.now()-datetime.timedelta(days=7)).replace(
                             hour=0, minute=0, second=0, microsecond=0)),
                          StockOut.inventory_id == inventory_id
                             ).limit(1)
@@ -112,7 +119,7 @@ class InventoryService(BaseService[Inventory]):
             
             stock_in = []
             stock_out = []
-            for i in range(1, 8):
+            for i in range(7, 0, -1):
                 stock_in.append(await self.get_days_stock_in({"days":i, "inventory_id":inventory_id}))
                 stock_out.append(await self.get_days_stock_out({"days":i, "inventory_id":inventory_id}))
 
@@ -123,7 +130,8 @@ class InventoryService(BaseService[Inventory]):
                 stockin = item if item != None else 0
                 stocks= stock_out[i] if stock_out[i] != None else 0
 
-                stock_count.append(previous_data + stockin - stocks)
+                previous_data += stockin - stocks
+                stock_count.append(previous_data)
 
             return {"name":inventory_id, "stock_count_daily":stock_count}
                 
@@ -135,7 +143,10 @@ class InventoryService(BaseService[Inventory]):
             statement = select(func.sum(
                 StockIn.quantity_received).label("Total")).where(and_(
                     StockIn.created_at >=(
-                        datetime.datetime.now()-datetime.timedelta(weeks=payload.get("weeks") or 0)).replace(
+                        datetime.datetime.now()-datetime.timedelta(days=payload.get("days") or 0)).replace(
+                            hour=0, minute=0, second=0, microsecond=0),
+                    StockIn.created_at < (
+                        datetime.datetime.now()-datetime.timedelta(days=payload["days"]-7)).replace(
                             hour=0, minute=0, second=0, microsecond=0),
                         StockIn.inventory_id == payload.get("inventory_id"))
                             ).limit(1)
@@ -151,7 +162,10 @@ class InventoryService(BaseService[Inventory]):
             statement = select(func.sum(
                 StockOut.quantity_out).label("Total")).where(and_(
                     StockOut.created_at >=(
-                        datetime.datetime.now()-datetime.timedelta(weeks=payload.get("weeks") or 0)).replace(
+                        datetime.datetime.now()-datetime.timedelta(days=payload.get("days") or 0)).replace(
+                            hour=0, minute=0, second=0, microsecond=0),
+                    StockOut.created_at < (
+                        datetime.datetime.now()-datetime.timedelta(days=payload["days"]-7)).replace(
                             hour=0, minute=0, second=0, microsecond=0),
                          StockOut.inventory_id == payload.get("inventory_id"))
                             ).limit(1)
@@ -168,7 +182,7 @@ class InventoryService(BaseService[Inventory]):
                 StockIn.quantity_received).label("Total")
                 ).where(
                     and_(
-                        StockIn.created_at < (datetime.datetime.now()-datetime.timedelta(weeks=5)).replace(
+                        StockIn.created_at < (datetime.datetime.now()-datetime.timedelta(days=28)).replace(
                             hour=0, minute=0, second=0, microsecond=0)),
                          StockIn.inventory_id == inventory_id
                             ).limit(1)
@@ -178,7 +192,7 @@ class InventoryService(BaseService[Inventory]):
                 StockOut.quantity_out).label("Total")
                 ).where(
                     and_(
-                        StockOut.created_at < (datetime.datetime.now()-datetime.timedelta(weeks=5)).replace(
+                        StockOut.created_at < (datetime.datetime.now()-datetime.timedelta(days=28)).replace(
                             hour=0, minute=0, second=0, microsecond=0)),
                          StockOut.inventory_id == inventory_id
                             ).limit(1)
@@ -191,15 +205,100 @@ class InventoryService(BaseService[Inventory]):
 
     async def get_stock_count_weekly(self, inventory_id : str):
         
-        previous_data = (await self.get_previous_data_days(inventory_id))
+        previous_data = (await self.get_previous_data_weeks(inventory_id))
         
         try:
             
             stock_in = []
             stock_out = []
-            for i in range(1, 5):
-                stock_in.append(await self.get_weeks_stock_in({"weeks":i, "inventory_id":inventory_id}))
-                stock_out.append(await self.get_weeks_stock_out({"weeks":i, "inventory_id":inventory_id}))
+            for i in range(28, 0, -7):
+                stock_in.append(await self.get_weeks_stock_in({"days":i, "inventory_id":inventory_id}))
+                stock_out.append(await self.get_weeks_stock_out({"days":i, "inventory_id":inventory_id}))
+
+            stock_count = []
+            for i, item in enumerate(stock_in):
+
+                stockin = item if item != None else 0
+                stocks= stock_out[i] if stock_out[i] != None else 0
+                previous_data += stockin - stocks
+                stock_count.append(previous_data)
+
+            return {"name":inventory_id, "stock_count_weekly":stock_count}
+                
+        except:
+            raise
+
+    async def get_months_stock_in(self, payload : dict):
+        try:
+            statement = select(func.sum(
+                StockIn.quantity_received).label("Total")).where(and_(
+                    StockIn.created_at.between(payload["start"], payload["end"]),
+                        StockIn.inventory_id == payload.get("inventory_id"))
+                            ).limit(1)
+                
+            return (await self.session.execute(statement)).scalar_one_or_none()
+        except IntegrityError as e:
+            LOG.critical(e)
+            raise RecordException
+
+    async def get_months_stock_out(self, payload : dict):
+        
+        try:
+            statement = select(func.sum(
+                StockOut.quantity_out).label("Total")).where(and_(
+                    StockOut.created_at.between(payload["start"], payload["end"]),
+                         StockOut.inventory_id == payload.get("inventory_id"))
+                            ).limit(1)
+                
+            return (await self.session.execute(statement)).scalar_one_or_none()
+            
+        except IntegrityError as e:
+            LOG.critical(e)
+            raise RecordException
+
+    async def get_previous_data_months(self, inventory_id : str):
+        try:
+            stock_in = select(func.sum(
+                StockIn.quantity_received).label("Total")
+                ).where(
+                    and_(
+                        StockIn.created_at < (datetime.datetime.now()-datetime.timedelta(days=324)).replace(
+                            hour=0, minute=0, second=0, microsecond=0)),
+                         StockIn.inventory_id == inventory_id
+                            ).limit(1)
+            stock_in = (await self.session.execute(stock_in)).scalar_one_or_none()
+                
+            stock_out = select(func.sum(
+                StockOut.quantity_out).label("Total")
+                ).where(
+                    and_(
+                        StockOut.created_at < (datetime.datetime.now()-datetime.timedelta(days=324)).replace(
+                            hour=0, minute=0, second=0, microsecond=0)),
+                         StockOut.inventory_id == inventory_id
+                            ).limit(1)
+                
+            stock_out = (await self.session.execute(stock_out)).scalar_one_or_none()
+            result = ((stock_in or 0) - (stock_out or 0)) 
+            print(result)
+            return result
+        except IntegrityError as e:
+            LOG.critical(e)
+            raise RecordException
+
+    async def get_stock_count_monthly(self, inventory_id : str):
+        
+        previous_data = (await self.get_previous_data_months(inventory_id))
+        
+        try:
+            
+            stock_in = []
+            stock_out = []
+            for start, end in month_range():
+                start = start.strftime('%Y-%m-%d')
+                end = end.strftime('%Y-%m-%d')
+                
+                stock_in.append(await self.get_months_stock_in({"start":start, "end":end, "inventory_id":inventory_id}))
+                stock_out.append(await self.get_months_stock_out({"start":start, "end":end, "inventory_id":inventory_id}))
 
             stock_count = []
             for i, item in enumerate(stock_in):
@@ -207,9 +306,10 @@ class InventoryService(BaseService[Inventory]):
                 stockin = item if item != None else 0
                 stocks= stock_out[i] if stock_out[i] != None else 0
 
-                stock_count.append(previous_data + stockin - stocks)
+                previous_data += stockin - stocks
+                stock_count.append(previous_data)
 
-            return {"name":inventory_id, "stock_count_weekly":stock_count}
+            return {"name":inventory_id, "stock_count_monthly":stock_count}
                 
         except:
             raise

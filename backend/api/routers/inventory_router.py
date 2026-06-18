@@ -94,7 +94,21 @@ async def get_weekly(
         raise HTTPException(
             status_code=500,
         )
-    
+      
+@inventory_router.post("/get_monthly")
+async def get_monthly(
+    payload : GetInventoryID,
+    service: InventoryService = Depends(),
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))
+):
+    try:
+        return await service.get_stock_count_monthly(payload.model_dump()["inventory_id"])
+    except Exception as e:
+        LOG.critical(e)
+        raise HTTPException(
+            status_code=500,
+        )
+
 @inventory_router.get("/product_inventory")
 async def get_all_products(
     service : InventoryManagementService = Depends(),
