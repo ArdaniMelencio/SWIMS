@@ -6,9 +6,8 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QColor
-
-SKU_CHOICES = ["hairdensityspray", "tallowcleanser", "tallowcream", "tallowdaycream"]
-
+from frontend.services.service_container import ServiceContainer
+from frontend.core.session import session
 
 class StockInProxyModel(QSortFilterProxyModel):
     """
@@ -58,8 +57,11 @@ class StockInProxyModel(QSortFilterProxyModel):
 
 class AddStockDialog(QDialog):
     """Modal Dialog form for recording new inventory allocations (Stock In)."""
-    def __init__(self, parent=None):
+    def __init__(self, services, parent=None):
         super().__init__(parent)
+
+        self.services = services
+
         self.setup_window_properties()
         self.setup_ui()
 
@@ -126,7 +128,12 @@ class AddStockDialog(QDialog):
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
         self.sku_dropdown.addItem("Choose Product SKU")
-        self.sku_dropdown.addItems(SKU_CHOICES)
+
+        products = self.services.inventory_operation.get_inventory()
+
+        for item in products:
+            self.sku_dropdown.addItem(item["sku"])
+
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
@@ -208,17 +215,19 @@ class AddStockDialog(QDialog):
 
     def get_form_data(self):
         return {
-            "sku": self.sku_dropdown.currentText(),
+            "inventory_id": self.sku_dropdown.currentText(),
             "qty_box": self.qty_box_input.text().strip(),
-            "qty_per": self.qty_per_input.text().strip()
+            "qty_per_box": self.qty_per_input.text().strip()
         }
 
 
 class StockInPage(QWidget):
     """Main administrative presentation layout class handling item registration lists."""
-    def __init__(self, services=None, current_user="admin"):
+    def __init__(self, services):
         super().__init__()
-        self.central_user_session = current_user
+
+        self.services = services
+
         self.setup_layouts()
         self.setup_table()
 
@@ -260,7 +269,10 @@ class StockInPage(QWidget):
         self.sku_filter = QComboBox()
         self.sku_filter.setView(QListView())
         self.sku_filter.addItem("All SKUs")
-        self.sku_filter.addItems(SKU_CHOICES)
+        inventories = self.services.inventory_operation.get_inventory()
+
+        for item in inventories:
+            self.sku_filter.addItem(item["sku"])
         self.sku_filter.setStyleSheet("""
             QComboBox {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
@@ -331,7 +343,7 @@ class StockInPage(QWidget):
 
     def handle_add_stock_popup(self):
         """Instantiates custom transaction modal content on active click handlers."""
-        dialog = AddStockDialog(self)
+        dialog = AddStockDialog(self.services, self)
         if self.window():
             main_geo = self.window().geometry()
             dialog.move(
@@ -341,16 +353,29 @@ class StockInPage(QWidget):
 
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
+
+            payload = {
+                "inventory_id": data["inventory_id"],
+                "quantity_received": (
+                    int(data["qty_box"]) * int(data["qty_per_box"])
+                )
+            }
             
-            # TODO: Backend Database Integration Hooks
-            # payload = {"sku": data["sku"], "qty_box": int(data["qty_box"]), "qty_per": int(data["qty_per"]), "user": self.central_user_session}
-            # requests.post("http://127.0.0.1:8000/system/inventory/stock-in", json=payload)
+            result = self.services.inventory_operation.stock_in(payload)
+
+            if "detail" in result:
+                QMessageBox.warning(
+                    self,
+                    "Error",
+                    str(result["detail"])
+                )
+                return
             
             new_row_items = [
-                QStandardItem(data["sku"]),
+                QStandardItem(data["inventory_id"]),
                 QStandardItem(data["qty_box"]),
-                QStandardItem(data["qty_per"]),
-                QStandardItem(str(self.central_user_session))
+                QStandardItem(data["qty_per_box"]),
+                QStandardItem(self.services.inventory_operation.session.employee_id)
             ]
             self.table_model.appendRow(new_row_items)
 
@@ -358,6 +383,7 @@ class StockInPage(QWidget):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setStyleSheet("QWidget { background-color: #121212; }")
-    window = StockInPage(current_user="EmpAdminTest")
+    services = ServiceContainer(session)
+    window = StockInPage(services)
     window.show()
     sys.exit(app.exec())
