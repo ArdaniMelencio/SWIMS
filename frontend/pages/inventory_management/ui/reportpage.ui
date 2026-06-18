@@ -71,42 +71,52 @@ border: none;
            <widget class="QComboBox" name="combobox_report">
             <property name="font">
              <font>
-              <pointsize>10</pointsize>
+              <pointsize>-1</pointsize>
              </font>
             </property>
             <property name="styleSheet">
              <string notr="true">QComboBox {
-    background-color: #252525;
-    color: white;
+    min-height: 40px;
+    max-height: 40px;
 
-    border: 1px solid white;
-    border-radius: 3px;
+    background-color: #1E1E1E;
+    color: #F4F4F4;
 
-    padding: 4px 8px;
+    border: 1px solid #2E2E2E;
+    border-left: 3px solid #fda528;
+    border-radius: 6px;
+
+    padding-left: 12px;
+    padding-right: 32px;
+
+    font-size: 14px;
 }
 
 QComboBox:hover {
-    border: 1px solid #F0CB76;
+    border: 1px solid #fda528;
+    border-left: 3px solid #fda528;
 }
 
 QComboBox::drop-down {
     border: none;
+    width: 32px;
+    background: transparent;
+}
+
+QComboBox::down-arrow {
+    image: url(frontend/assets/dropdown_icon.svg);
+    width: 12px;
+    height: 12px;
 }
 
 QComboBox QAbstractItemView {
-    background-color: #252525;
-    color: white;
-
-    border: 1px solid white;
-
-    selection-background-color: #F0CB76;
-    selection-color: black;
-	font-size: 10px
-}
-QComboBox::down-arrow {
-    image: url(frontend/assets/dropdown.svg);
-    width: 12px;
-    height: 12px;
+    background-color: #1E1E1E;
+    color: #F4F4F4;
+    border: 1px solid #2E2E2E;
+    selection-background-color: #A38A53;
+    selection-color: #FFFFFF;
+    padding: 4px;
+    font-size: 14px;
 }</string>
             </property>
             <item>
@@ -125,31 +135,47 @@ QComboBox::down-arrow {
            <widget class="QPushButton" name="export_button">
             <property name="font">
              <font>
-              <pointsize>10</pointsize>
+              <pointsize>-1</pointsize>
               <weight>75</weight>
               <bold>true</bold>
              </font>
             </property>
             <property name="styleSheet">
              <string notr="true">QPushButton {
-    background-color: #fda528;
-    color: rgb(42, 42, 42);
+    min-height: 42px;
+    max-height: 42px;
+	min-width: 100px;
+	max-width: 100px;
 
-    border: 1px solid black;
-    border-radius: 3px;
+    background-color: rgb(253, 165, 40);
+    color: #F4F4F4;
 
-    padding: 5px 12px;
+    border: 1px solid #2E2E2E;
+    border-left: 3px solid #fda528;
+    border-radius: 6px;
 
+    padding-left: 12px;
+    padding-right: 12px;
+
+    font-size: 14px;
     font-weight: 600;
+    text-align: center;
 }
 
 QPushButton:hover {
-    border: 1px solid #F0CB76;
-    color: #f0cb76;
+    background-color: #fda528;
+    color: #121212;
+
+    border: 1px solid #fda528;
+    border-left: 3px solid #fda528;
 }
 
 QPushButton:pressed {
-    background-color: #333333;
+    background-color: #ffbc5c;
+    color: #121212;
+
+    border: 1px solid #ffbc5c;
+    border-left: 3px solid #fda528;
 }</string>
             </property>
             <property name="text">

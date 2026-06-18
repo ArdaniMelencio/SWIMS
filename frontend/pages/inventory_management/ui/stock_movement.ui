@@ -74,6 +74,7 @@
 	border: none;
     gridline-color: rgb(55, 55, 55);
     color: rgb(230, 230, 230);
+	text-align: center;
 }
 
 QHeaderView::section {
