@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1117</width>
+    <height>754</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing">
+    <number>12</number>
+   </property>
+   <property name="leftMargin">
+    <number>20</number>
+   </property>
+   <property name="topMargin">
+    <number>20</number>
+   </property>
+   <property name="rightMargin">
+    <number>20</number>
+   </property>
+   <property name="bottomMargin">
+    <number>20</number>
+   </property>
+   <item>
+    <widget class="QWidget" name="header" native="true">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>0</width>
+       <height>60</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>16777215</width>
+       <height>150</height>
+      </size>
+     </property>
+     <property name="baseSize">
+      <size>
+       <width>0</width>
+       <height>0</height>
+      </size>
+     </property>
+     <layout class="QHBoxLayout" name="horizontalLayout">
+      <property name="spacing">
+       <number>15</number>
+      </property>
+      <property name="leftMargin">
+       <number>50</number>
+      </property>
+      <property name="topMargin">
+       <number>5</number>
+      </property>
+      <property name="rightMargin">
+       <number>50</number>
+      </property>
+      <property name="bottomMargin">
+       <number>5</number>
+      </property>
+      <item>
+       <widget class="QPushButton" name="back_btn">
+        <property name="styleSheet">
+         <string notr="true">QPushButton {
+    min-width: 85px;
+    max-width: 85px;
+
+    min-height: 35px;
+    max-height: 35px;
+
+    background-color: #2A2A2A;
+    color: #F4F4F4;
+
+    border: 1px solid #3A3A3A;
+    border-radius: 6px;
+
+    font-size: 14px;
+    font-weight: bold;
+}
+
+QPushButton#back_btn:hover {
+    background-color: #4A4A4A;
+    color: #F4F4F4;
+    border: 1px solid #5A5A5A;
+}
+
+QPushButton#back_btn:pressed {
+    background-color: #3D3D3D;
+    color: #F4F4F4;
+    border: 1px solid #5A5A5A;
+}</string>
+        </property>
+        <property name="text">
+         <string>← Back</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="horizontalSpacer">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>362</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QPushButton" name="addwarehouse">
+        <property name="styleSheet">
+         <string notr="true">QPushButton {
+    min-height: 42px;
+    max-height: 42px;
+	min-width: 130px;
+	max-width: 130px;
+
+    background-color: rgb(253, 165, 40);
+    color: rgb(34, 34, 34);
+
+    border: none;
+    border-radius: 12px;
+
+    padding-left: 12px;
+    padding-right: 12px;
+
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+}
+
+QPushButton:hover {
+    background-color: #ffb84d;
+    
+
+    border: 1px solid #fda528;
+    border-left: 3px solid #fda528;
+}
+
+QPushButton:pressed {
+    background-color: #ffc978;;
+    color: #121212;
+
+    border: 1px solid #ffbc5c;
+    border-left: 3px solid #fda528;
+}y</string>
+        </property>
+        <property name="text">
+         <string>+ Add Warehouse</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTableView" name="warehousetable">
+     <property name="styleSheet">
+      <string notr="true">QTableView {
+    background-color: transparent;
+	border: none;
+    gridline-color: rgb(55, 55, 55);
+    color: rgb(230, 230, 230);
+	text-align: center;
+}
+
+QHeaderView::section {
+   background-color:  #A38A53; 
+    color: rgb(244, 246, 252);
+    font-weight: bold;
+	font-size: 11pt;
+    padding: 12px;
+    border: 1px solid rgb(42, 42, 42);
+  
+  
+}
+
+QTableView::item {
+    padding: 8px;
+    border: none;
+}
+
+QTableView::item:hover {
+    background-color: rgb(45, 45, 45);
+}
+
+QTableView::item:selected {
+    background-color: rgb(55, 55, 55);
+    color: white;
+}
+
+QTableView::viewport {
+    background: transparent;
+}
+  QHeaderView::section:horizontal:first
+ { border-top-left-radius: 10px; }
+QHeaderView::section:horizontal:last 
+{ border-top-right-radius: 10px; }</string>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Dialog</class>
+ <widget class="QDialog" name="Dialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>623</width>
+    <height>481</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Dialog</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QDialog#Dialog{
+    background-color: transparent;
+}
+
+QFrame#card{
+ background-color: #121212;
+    border: 1px solid rgb(55, 55, 55);
+    border-radius: 12px;
+}
+
+QFrame#header_frame{
+ background-color: #A38A53;
+
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
+}
+
+QFrame#body {
+ background-color: #121212;
+
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+
+QLabel#title_2 {
+    color: #F4F4F4;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+
+QLabel {
+    color: #F4F4F4;
+    font-size: 14px;
+	font-weight: 700;
+}
+
+QLineEdit {
+    min-height: 40px;
+    max-height: 40px;
+
+    background-color: #1E1E1E;
+    color: #F4F4F4;
+
+    border: 1px solid #2E2E2E;
+    border-left: 3px solid #fda528;
+    border-radius: 6px;
+
+    padding-left: 12px;
+    padding-right: 12px;
+
+    font-size: 14px;
+}
+
+QLineEdit:focus {
+    border: 1px solid #fda528;
+    border-left: 3px solid #fda528;
+}
+
+QComboBox {
+    min-height: 40px;
+    max-height: 40px;
+
+    background-color: #1E1E1E;
+    color: #F4F4F4;
+
+    border: 1px solid #2E2E2E;
+    border-left: 3px solid #fda528;
+    border-radius: 6px;
+
+    padding-left: 12px;
+    padding-right: 32px;
+
+    font-size: 14px;
+}
+
+QComboBox:hover {
+    border: 1px solid #fda528;
+    border-left: 3px solid #fda528;
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: 32px;
+    background: transparent;
+}
+
+QComboBox::down-arrow {
+    image: url(frontend/assets/dropdown_icon.svg);
+    width: 12px;
+    height: 12px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #1E1E1E;
+    color: #F4F4F4;
+    border: 1px solid #2E2E2E;
+    selection-background-color: #A38A53;
+    selection-color: white;
+    font-size: 14px;
+}
+
+QPushButton#save_btn {
+    min-width: 100px;
+    max-width: 100px;
+
+    min-height: 42px;
+    max-height: 42px;
+
+    background-color: #fda528;
+    color: #121212;
+
+    border: 1px solid #fda528;
+    border-radius: 6px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QPushButton#save_btn:hover {
+    background-color: #ffb84d;
+    border: 1px solid #ffb84d;
+}
+
+QPushButton#save_btn:pressed {
+    background-color: #ffc978;
+    border: 1px solid #ffc978;
+}
+
+
+QPushButton#cancel_btn {
+    min-width: 100px;
+    max-width: 100px;
+
+    min-height: 42px;
+    max-height: 42px;
+
+    background-color: rgb(157, 157, 157);
+    color: #F4F4F4;
+
+    border: 1px solid #3A3A3A;
+    border-radius: 6px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QPushButton#cancel_btn:hover {
+    background-color: rgb(138, 138, 138);
+    color: #F4F4F4;
+
+    border: 1px solid #5A5A5A;
+}
+
+QPushButton#cancel_btn:pressed {
+    background-color: rgb(113, 113, 113);
+    color: #F4F4F4;
+
+    border: 1px solid #5A5A5A;
+}
+
+QFrame#frame_2{
+background-color:  #A38A53; 
+border-radius: 12px;
+}</string>
+  </property>
+  <layout class="QHBoxLayout" name="horizontalLayout">
+   <property name="spacing">
+    <number>0</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QFrame" name="card">
+     <property name="frameShape">
+      <enum>QFrame::StyledPanel</enum>
+     </property>
+     <property name="frameShadow">
+      <enum>QFrame::Raised</enum>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayout">
+      <item>
+       <widget class="QFrame" name="header_frame">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>65</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>65</height>
+         </size>
+        </property>
+        <property name="styleSheet">
+         <string notr="true"/>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Raised</enum>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_2">
+         <item>
+          <widget class="QLabel" name="title_2">
+           <property name="text">
+            <string>Add Warehouse</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="body">
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Raised</enum>
+        </property>
+        <widget class="QLineEdit" name="nameenter">
+         <property name="geometry">
+          <rect>
+           <x>0</x>
+           <y>54</y>
+           <width>599</width>
+           <height>42</height>
+          </rect>
+         </property>
+         <property name="placeholderText">
+          <string>Enter warehouse name</string>
+         </property>
+        </widget>
+        <widget class="QLabel" name="status">
+         <property name="geometry">
+          <rect>
+           <x>0</x>
+           <y>103</y>
+           <width>599</width>
+           <height>51</height>
+          </rect>
+         </property>
+         <property name="text">
+          <string>Status</string>
+         </property>
+        </widget>
+        <widget class="QComboBox" name="status_combobox">
+         <property name="geometry">
+          <rect>
+           <x>0</x>
+           <y>161</y>
+           <width>599</width>
+           <height>42</height>
+          </rect>
+         </property>
+         <item>
+          <property name="text">
+           <string>Active</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>Inactive</string>
+          </property>
+         </item>
+        </widget>
+        <widget class="QWidget" name="widget" native="true">
+         <property name="geometry">
+          <rect>
+           <x>0</x>
+           <y>316</y>
+           <width>599</width>
+           <height>66</height>
+          </rect>
+         </property>
+         <layout class="QHBoxLayout" name="horizontalLayout_2">
+          <item>
+           <spacer name="horizontalSpacer">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>120</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QPushButton" name="save_btn">
+            <property name="text">
+             <string>Save</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="cancel_btn">
+            <property name="text">
+             <string>Cancel</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="horizontalSpacer_2">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>120</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QLabel" name="warehousename">
+         <property name="geometry">
+          <rect>
+           <x>0</x>
+           <y>-3</y>
+           <width>599</width>
+           <height>50</height>
+          </rect>
+         </property>
+         <property name="text">
+          <string>Warehouse Name</string>
+         </property>
+        </widget>
+        <widget class="QLineEdit" name="entercapacity">
+         <property name="geometry">
+          <rect>
+           <x>0</x>
+           <y>267</y>
+           <width>599</width>
+           <height>42</height>
+          </rect>
+         </property>
+         <property name="placeholderText">
+          <string>Enter warehouse capacity</string>
+         </property>
+        </widget>
+        <widget class="QLabel" name="capacity">
+         <property name="geometry">
+          <rect>
+           <x>0</x>
+           <y>210</y>
+           <width>599</width>
+           <height>50</height>
+          </rect>
+         </property>
+         <property name="text">
+          <string>Capacity</string>
+         </property>
+        </widget>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
