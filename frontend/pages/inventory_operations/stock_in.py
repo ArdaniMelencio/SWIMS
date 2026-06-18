@@ -230,6 +230,7 @@ class StockInPage(QWidget):
 
         self.setup_layouts()
         self.setup_table()
+        self.load_data()
 
     def setup_layouts(self):
         """Initializes fundamental page layouts and multi-field filtering query search components."""
@@ -375,13 +376,22 @@ class StockInPage(QWidget):
                 )
                 return
             
-            new_row_items = [
-                QStandardItem(data["inventory_id"]),
-                QStandardItem(data["qty_box"]),
-                QStandardItem(data["qty_per_box"]),
-                QStandardItem(self.services.inventory_operation.session.employee_id)
+            self.load_data()
+    
+    def load_data(self):
+        self.table_model.removeRows(0, self.table_model.rowCount())
+
+        records = self.services.inventory_operation.get_stock_in()
+
+        for item in records:
+            row = [
+                QStandardItem(str(item["inventory_id"])),
+                QStandardItem(str(item["quantity_box"])),
+                QStandardItem(str(item["quantity_per_box"])),
+                QStandardItem(str(item["employee_id"]))
             ]
-            self.table_model.appendRow(new_row_items)
+
+            self.table_model.appendRow(row)
 
 
 if __name__ == "__main__":
