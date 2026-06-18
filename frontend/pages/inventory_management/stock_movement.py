@@ -9,6 +9,8 @@ class StockMovementPage(QWidget):
     def __init__(self, services):
         super().__init__()
 
+        self.services = services
+
         layout_top = QVBoxLayout(self)
         layout_top.setContentsMargins(30, 20, 30, 20)
         layout_top.setSpacing(20)
@@ -17,11 +19,21 @@ class StockMovementPage(QWidget):
         layout_top.addWidget(self.stock_movement_table(),1)
     
     def get_stock_movements (self):
-        #TODO: Insert from DB
+        movements = self.services.inventory_management.stock_movement()
 
-        return [] #to return values from db
+        rows = []
+       
+        for item in movements:
+            rows.append([
+                item["product_name"],
+                item["sku"],
+                item["type"],
+                item["quantity"],
+                item["emp_id"],
+                item["created_at"]
+            ])
 
-        #use fake data to mimic for now
+        return rows
     
     def search_bar (self):
         #Search Bar
