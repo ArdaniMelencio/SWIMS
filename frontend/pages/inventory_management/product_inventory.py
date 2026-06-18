@@ -73,6 +73,8 @@ class ProductInventoryPage(QWidget):
     def __init__(self, services):
         super().__init__()
 
+        self.services = services
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(10)
@@ -91,8 +93,25 @@ class ProductInventoryPage(QWidget):
         layout.addWidget(table_inventory,1)
       
     def get_product_inventory(self):
-        #TODO: Insert from DB
-        return []
+        products = self.services.inventory_management.product_inventory()
+        rows = []
+
+        for item in products:
+            stock_count = (
+                item.get("stock_in", 0)
+                - item.get("stock_out", 0)
+                - item.get("stock_pull", 0)
+            )
+            rows.append([
+                item.get("product_name", ""),
+                item.get("inventory_id", ""),
+                item.get("stock_in", 0),
+                item.get("stock_pull", 0),
+                item.get("stock_out", 0),
+                stock_count
+            ])
+
+        return rows
     
 
         #Load dropdown menu
