@@ -4,8 +4,8 @@ from PySide6.QtWidgets import (
     QTableView, QHeaderView, QAbstractItemView, QApplication, QDialog,
     QComboBox, QMessageBox, QGraphicsDropShadowEffect, QListView
 )
-from PySide6.QtCore import Qt, QRegularExpression, QSortFilterProxyModel
-from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QRegularExpressionValidator, QColor
+from PySide6.QtCore import Qt, QSortFilterProxyModel
+from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QColor
 
 SKU_CHOICES = ["hairdensityspray", "tallowcleanser", "tallowcream", "tallowdaycream"]
 
@@ -15,8 +15,8 @@ class StockInProxyModel(QSortFilterProxyModel):
     Custom filter engine routing rule.
     
     Allows filtering rows by an exact SKU selection dropdown while simultaneously 
-    searching via text matching against Acknowledgement, Quantity (Box), 
-    Quantity per Box, OR Employee ID.
+    searching via text matching against SKU, Quantity (Box), Quantity per Box, 
+    OR Employee ID.
     """
     def __init__(self):
         super().__init__()
@@ -34,21 +34,20 @@ class StockInProxyModel(QSortFilterProxyModel):
     def filterAcceptsRow(self, source_row, source_parent):
         model = self.sourceModel()
         
-        # Grab cell values across all target tracking columns
-        ack_val     = (model.index(source_row, 0, source_parent).data() or "").lower()
-        sku_val     = (model.index(source_row, 1, source_parent).data() or "").strip()
-        qty_box_val = (model.index(source_row, 2, source_parent).data() or "").strip()
-        qty_per_val = (model.index(source_row, 3, source_parent).data() or "").strip()
-        emp_val     = (model.index(source_row, 4, source_parent).data() or "").lower()
+        # Grab cell values across all remaining target columns
+        sku_val     = (model.index(source_row, 0, source_parent).data() or "").strip()
+        qty_box_val = (model.index(source_row, 1, source_parent).data() or "").strip()
+        qty_per_val = (model.index(source_row, 2, source_parent).data() or "").strip()
+        emp_val     = (model.index(source_row, 3, source_parent).data() or "").lower()
 
         # SKU drop-down criteria check
         sku_ok = (sku_val == self._sku_filter) if self._sku_filter else True
         
-        # FIXED: Multi-field search mapping matching text query against ALL metadata parameters
+        # Multi-field search mapping matching text query against metadata parameters
         search_ok = True
         if self._search_query:
             search_ok = (
-                (self._search_query in ack_val) or 
+                (self._search_query in sku_val.lower()) or 
                 (self._search_query in qty_box_val) or 
                 (self._search_query in qty_per_val) or 
                 (self._search_query in emp_val)
@@ -67,7 +66,8 @@ class AddStockDialog(QDialog):
     def setup_window_properties(self):
         self.setWindowTitle("Add Stocks")
         self.setModal(True)
-        self.setFixedSize(550, 520)
+        # Reduced vertical size from 520 to 440 since Acknowledgement field is removed
+        self.setFixedSize(550, 440)
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
 
@@ -120,17 +120,6 @@ class AddStockDialog(QDialog):
             QAbstractItemView { background-color: #242424; color: #ffffff; border: 1px solid #3a3a3a; selection-background-color: #A38A53; }
         """
         label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
-
-        # Acknowledgement Field
-        ack_label = QLabel("Acknowledgement")
-        ack_label.setStyleSheet(label_css)
-        self.ack_input = QLineEdit()
-        self.ack_input.setPlaceholderText("Enter Acknowledgement Receipt")
-        self.ack_input.setStyleSheet(input_css)
-        alphanumeric_regex = QRegularExpression(r"^[a-zA-Z0-9\s\-]*$")
-        self.ack_input.setValidator(QRegularExpressionValidator(alphanumeric_regex, self))
-        form_layout.addWidget(ack_label)
-        form_layout.addWidget(self.ack_input)
 
         # SKU Dropdown
         sku_label = QLabel("SKU")
@@ -192,12 +181,11 @@ class AddStockDialog(QDialog):
         return btn_layout
 
     def validate_and_accept(self):
-        ack = self.ack_input.text().strip()
         sku = self.sku_dropdown.currentText()
         qty_box = self.qty_box_input.text().strip()
         qty_per = self.qty_per_input.text().strip()
 
-        if not ack or sku == "Choose Product SKU" or not qty_box or not qty_per:
+        if sku == "Choose Product SKU" or not qty_box or not qty_per:
             self.show_validation_error("All input fields must be answered before saving.")
             return
 
@@ -220,7 +208,6 @@ class AddStockDialog(QDialog):
 
     def get_form_data(self):
         return {
-            "ack": self.ack_input.text().strip(),
             "sku": self.sku_dropdown.currentText(),
             "qty_box": self.qty_box_input.text().strip(),
             "qty_per": self.qty_per_input.text().strip()
@@ -261,7 +248,7 @@ class StockInPage(QWidget):
         search_icon.setStyleSheet("border: none; background: transparent;")
 
         self.mixed_text_search = QLineEdit()
-        self.mixed_text_search.setPlaceholderText("Search Acknowledgement, Box, Qty, or Employee ID...")
+        self.mixed_text_search.setPlaceholderText("Search SKU, Box, Qty, or Employee ID...")
         self.mixed_text_search.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
         self.mixed_text_search.textChanged.connect(self._on_search_query_changed)
 
@@ -307,7 +294,8 @@ class StockInPage(QWidget):
     def setup_table(self):
         """Constructs localized table attributes mapped down into our proxy routing layer rules."""
         self.table_model = QStandardItemModel()
-        self.table_model.setHorizontalHeaderLabels(["Acknowledgement", "SKU", "Quantity (Box)", "Quantity per Box", "Employee ID"])
+        # Removed "Acknowledgement" column header
+        self.table_model.setHorizontalHeaderLabels(["SKU", "Quantity (Box)", "Quantity per Box", "Employee ID"])
         
         self.proxy_model = StockInProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
@@ -355,11 +343,10 @@ class StockInPage(QWidget):
             data = dialog.get_form_data()
             
             # TODO: Backend Database Integration Hooks
-            # payload = {"ack": data["ack"], "sku": data["sku"], "qty_box": int(data["qty_box"]), "qty_per": int(data["qty_per"]), "user": self.central_user_session}
+            # payload = {"sku": data["sku"], "qty_box": int(data["qty_box"]), "qty_per": int(data["qty_per"]), "user": self.central_user_session}
             # requests.post("http://127.0.0.1:8000/system/inventory/stock-in", json=payload)
             
             new_row_items = [
-                QStandardItem(data["ack"]),
                 QStandardItem(data["sku"]),
                 QStandardItem(data["qty_box"]),
                 QStandardItem(data["qty_per"]),
