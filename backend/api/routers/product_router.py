@@ -1,33 +1,25 @@
-from typing import Any, Optional, Sequence
+from typing import Sequence
 from fastapi import (
     HTTPException,
     APIRouter, 
     Depends
     )
 
-from shared.log_handler import LOG
-from shared.schemas import CreateEmployee, DeleteEmployee, UpdateEmployee
-from backend.core.exceptions import ( 
-    ActiveUserError,
-    DomainException,
-    NoRecords,
-    RecordCreateError,
-    RecordDeleteError,
-    RecordExists,
-    RecordNotFound,
-    RecordUpdateError 
-    )
+from backend.core.exceptions import RecordDeleteError, RecordNotFound
 from backend.core.token import PermissionChecker
-from backend.core.hashing import get_hashed
 from backend.api.services import *
-from shared.schemas.product_schema import CreateProduct
 
+from shared.schemas.product_schema import CreateProduct
+from shared.log_handler import LOG
 
 product_router = APIRouter(prefix="/product", tags=["inventory:product"])
 """Router for all product-related endpoints."""
 
 @product_router.post("/create")
-async def create_product(payload : CreateProduct, service : ProductService = Depends(), authorization = Depends(PermissionChecker("inventory.product.create"))):
+async def create_product(
+    payload : CreateProduct, service : ProductService = Depends(), 
+    authorization = Depends(PermissionChecker("inventory.product.create"))):
+    
     try:
         result = await service.create_product(payload.model_dump(), authorization)
         LOG.debug(f"Created {result}")
@@ -43,7 +35,9 @@ async def read_product(service : ProductService = Depends(), authorization = Dep
         raise HTTPException(status_code=500, detail=str(e))
     
 @product_router.post("/delete")
-async def delete_product(payload, service: ProductService = Depends(), authorization = Depends(PermissionChecker("inventory.product.delete"))):
+async def delete_product(
+    payload, service: ProductService = Depends(), 
+    authorization = Depends(PermissionChecker("inventory.product.delete"))):
     
     try:
         return await service.delete(payload.get("id"))

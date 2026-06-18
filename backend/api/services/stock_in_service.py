@@ -27,12 +27,11 @@ class StockInService(BaseService[StockIn]):
         
         acknowledgement_service = AcknowledgementService(self.session)
         inventory_service = InventoryService(self.session)
-        acknowledgement_dict = {
-            "employee_id":authorization.get("emp_id"),
-            "warehouse_id":1
-        }
         
-        result = await acknowledgement_service.create(acknowledgement_dict)
+        result = await acknowledgement_service.create({
+            "employee_id":authorization.get("emp_id"),
+            "warehouse_id":1})
+        
         inventory = await inventory_service.get(payload.get("inventory_id")) or  Inventory
         inventory.system_count += payload.get("quantity_received") or 0
         

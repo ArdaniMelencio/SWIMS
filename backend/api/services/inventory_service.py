@@ -21,7 +21,7 @@ class InventoryService(BaseService[Inventory]):
     def __init__(self, session : AsyncSession = Depends(as_session)):
         super().__init__(Inventory, session)
 
-    async def lowest_stock(self): # change to min. cap
+    async def lowest_stock(self) -> dict: # change to min. cap
         stmt = (
             select(Inventory, Product.name)
             .join(Product, Product.sku == Inventory.sku)
