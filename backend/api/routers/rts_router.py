@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from backend.core.token import PermissionChecker
 from backend.api.services import RTSService
+from shared.schemas.rts_schema import CreateRTS
 
 rts_router = APIRouter(prefix="/rts", tags=["rts"])
 
@@ -48,11 +49,12 @@ async def rts_rate(
     
 @rts_router.post("/record")
 async def rts_records(
+    payload : CreateRTS,
     service: RTSService = Depends(),
     authorization=Depends(PermissionChecker("inventory.stocks.create"))
 ):
     try:
-        return await service.records()
+        return await service.records(payload)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

@@ -41,9 +41,10 @@ async def check_employees() -> list:
         role = (await session.execute(select(Role))).scalars().all()
         employee = (await session.execute(select(Employee))).scalars().all()
         warehouse = (await session.execute(select(Warehouse))).scalars().all()
+        supplier  = (await session.execute(select(Supplier))).scalars().all()
         checks = []
         
-        for item in [permissions, role, employee, warehouse]:
+        for item in [permissions, role, employee, warehouse, supplier]:
             checks.append(True if item==[] else False)
         
         return checks
@@ -111,6 +112,19 @@ async def create_default(args: list):
             session.add(warehouse)
             
             LOG.info(f"Generated default warehouse")
+            
+    if args[4]:
+        
+        LOG.info("Initializing default supplier")
+        async with get_session() as session:
+            
+            supplier = Supplier(
+                location="China",
+                name="TallowProd.inc"
+            )
+            session.add(supplier)
+            
+            LOG.info(f"Generated default supplier")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

@@ -17,12 +17,6 @@ from fastapi import APIRouter, Depends, HTTPException
 
 inventory_router = APIRouter(prefix="/inventory", tags=["inventory"])
 
-@inventory_router.post("/create")
-async def create_inventory(
-    payload: CreateInventory,
-    service: InventoryService = Depends()
-):
-    await service.create(payload.model_dump())
 
 @inventory_router.get("/read")
 async def read_inventory(
