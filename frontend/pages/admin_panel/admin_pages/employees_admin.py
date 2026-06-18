@@ -55,7 +55,6 @@ class AddEmployeeDialog(QDialog):
     def setup_window_properties(self):
         self.setWindowTitle("Employee Profile")
         self.setModal(True)
-        # FIXED: Reduced height to 420px when editing to match the removed widgets perfectly
         height = 420 if self.initial_data else 620
         self.setFixedSize(550, height)
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
@@ -103,13 +102,13 @@ class AddEmployeeDialog(QDialog):
 
         input_css = """
             QLineEdit, QComboBox {
-                background-color: #242424; 
-                border: 1px solid #3a3a3a; 
+                background-color: #242424;
+                border: 1px solid #3a3a3a;
                 border-radius: 6px;
-                color: #ffffff; 
-                padding: 0px 14px; 
+                color: #ffffff;
+                padding: 0px 14px;
                 font-size: 14px;
-                height: 42px;
+                min-height: 38px;
             }
             QLineEdit:focus, QComboBox:focus { border: 1px solid #fda528; }
             QComboBox::drop-down { border: none; padding-right: 10px; }
@@ -179,7 +178,15 @@ class AddEmployeeDialog(QDialog):
         save_btn = QPushButton(action_text)
         save_btn.setCursor(Qt.PointingHandCursor)
         save_btn.setStyleSheet("""
-            QPushButton { background-color: #fda528; color: #121212; font-weight: bold; font-size: 14px; padding: 10px; border-radius: 6px; border: none; }
+            QPushButton {
+                background-color: #fda528;
+                color: #121212;
+                font-weight: bold;
+                font-size: 14px;
+                min-height: 42px;
+                border-radius: 6px;
+                border: none;
+            }
             QPushButton:hover { background-color: #FFB64F; }
         """)
         save_btn.clicked.connect(self.validate_and_accept)
@@ -187,7 +194,15 @@ class AddEmployeeDialog(QDialog):
         cancel_btn = QPushButton("CANCEL")
         cancel_btn.setCursor(Qt.PointingHandCursor)
         cancel_btn.setStyleSheet("""
-            QPushButton { background-color: #e67e22; color: #ffffff; font-weight: bold; font-size: 14px; padding: 10px; border-radius: 6px; border: none; }
+            QPushButton {
+                background-color: #e67e22;
+                color: #ffffff;
+                font-weight: bold;
+                font-size: 14px;
+                min-height: 42px;
+                border-radius: 6px;
+                border: none;
+            }
             QPushButton:hover { background-color: #f39c12; }
         """)
         cancel_btn.clicked.connect(self.reject)
@@ -207,14 +222,13 @@ class AddEmployeeDialog(QDialog):
             return
             
         if not self.initial_data:
-            if self.id_input.text().strip() == "" or self.perm_dropdown.currentText() == "Choose Clearance Level" or self.pass_input.text() == "":
+            if self.id_input.text().strip() == "" or self.perm_dropdown.currentText() == "Choose Permission Level" or self.pass_input.text() == "":
                 QMessageBox.warning(self, "Invalid Entry Data", "All validation entry keys must be answered before saving.")
                 return
             
         self.accept()
 
     def get_form_data(self):
-        # Package dataset properties safely depending on the current active UI workflow context
         data = {
             "name": self.name_input.text().strip(),
             "email": self.email_input.text().strip(),
@@ -262,7 +276,7 @@ class EmployeesPage(QWidget):
         add_emp_btn = QPushButton("+ Add Employee")
         add_emp_btn.setCursor(Qt.PointingHandCursor)
         add_emp_btn.setStyleSheet("""
-            QPushButton { background-color: #fda528; color: #121212; border: none; padding: 10px 22px; border-radius: 20px; font-size: 14px; font-weight: bold; }
+            QPushButton { background-color: #fda528; color: #121212; border: none; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: bold; }
             QPushButton:hover { background-color: #FFB64F; }
         """)
         add_emp_btn.clicked.connect(self.handle_add_employee_popup)
@@ -287,8 +301,9 @@ class EmployeesPage(QWidget):
         search_icon.setStyleSheet("border: none; background: transparent;")
 
         self.mixed_text_search = QLineEdit()
-        self.mixed_text_search.setPlaceholderText("Search Name, Email, Phone, Employee ID, or Clearances...")
+        self.mixed_text_search.setPlaceholderText("Search Name, Email, Phone, Employee ID, or Permission...")
         self.mixed_text_search.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
+        self.mixed_text_search.setFixedHeight(40)
         self.mixed_text_search.textChanged.connect(self._on_search_query_changed)
 
         search_inner_layout.addWidget(search_icon)
@@ -320,17 +335,31 @@ class EmployeesPage(QWidget):
         """)
 
         header = self.table.horizontalHeader()
+        header.setStretchLastSection(False)
+        
+        # FIXED: Make Name and Email Stretch dynamically to grab spatial priority
         header.setSectionResizeMode(0, QHeaderView.Stretch)
         header.setSectionResizeMode(1, QHeaderView.Stretch)
-        header.setSectionResizeMode(2, QHeaderView.ResizeToContents)
-        header.setSectionResizeMode(3, QHeaderView.ResizeToContents)
-        header.setSectionResizeMode(4, QHeaderView.ResizeToContents)
+        
+        # FIXED: Set data fields to Interactive so they strictly honor our setColumnWidth boundaries
+        header.setSectionResizeMode(2, QHeaderView.Interactive)
+        header.setSectionResizeMode(3, QHeaderView.Interactive)
+        header.setSectionResizeMode(4, QHeaderView.Interactive)
         header.setSectionResizeMode(5, QHeaderView.ResizeToContents)
+
+        # Establish custom layout sizing bounds
+        self.table.setColumnWidth(2, 140)  # Phone Number width
+        self.table.setColumnWidth(3, 120)  # Employee ID width
+        self.table.setColumnWidth(4, 120)  # Permission width
+
+        # Safeguard minimal readable padding metrics
+        for col_idx, min_w in enumerate([200, 220, 130, 110, 110]):
+            header.setMinimumSectionSize(min_w)
 
         self.main_layout.addWidget(self.table)
 
     def load_debug_row(self):
-        self.add_employee_row("Arish S. Esmael", "essdtgrth@gmail.com", "09123456789", "123456789", "Employee")
+        pass
 
     def add_employee_row(self, name, email, phone, emp_id, permission):
         row_idx = self.table_model.rowCount()
@@ -345,6 +374,7 @@ class EmployeesPage(QWidget):
         ])
 
         actions_container = QWidget()
+        actions_container.setAttribute(Qt.WA_TranslucentBackground)
         actions_layout = QHBoxLayout(actions_container)
         actions_layout.setContentsMargins(10, 0, 10, 0)
         actions_layout.setSpacing(15)
@@ -389,6 +419,7 @@ class EmployeesPage(QWidget):
 
             if proxy_index.isValid():
                 actions_container = QWidget()
+                actions_container.setAttribute(Qt.WA_TranslucentBackground)
                 actions_layout = QHBoxLayout(actions_container)
                 actions_layout.setContentsMargins(10, 0, 10, 0)
                 actions_layout.setSpacing(15)
