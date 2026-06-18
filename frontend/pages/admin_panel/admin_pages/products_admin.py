@@ -248,11 +248,18 @@ class ProductsPage(QWidget):
         """)
 
         header = self.table.horizontalHeader()
-        # FIXED: Product Name, SKU, and Type now share matching horizontal size distributions cleanly
+        header.setStretchLastSection(False)
+        
         header.setSectionResizeMode(0, QHeaderView.Stretch)
         header.setSectionResizeMode(1, QHeaderView.Stretch)
         header.setSectionResizeMode(2, QHeaderView.Stretch)
-        header.setSectionResizeMode(3, QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(3, QHeaderView.Interactive)
+
+        self.table.setColumnWidth(2, 140)
+        self.table.setColumnWidth(3, 120)
+
+        for col_idx, min_w in enumerate([200, 220, 130, 110]):
+            header.setMinimumSectionSize(min_w)
 
         self.main_layout.addWidget(self.table)
 
@@ -341,6 +348,11 @@ class ProductsPage(QWidget):
 
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
+            
+            # #TODO: Backend Database Integration Hooks for Product Creation
+            # payload = {"name": data["name"], "sku": data["sku"], "type": data["type"]}
+            # requests.post("http://127.0.0.1:8000/system/products/add", json=payload)
+            
             self.add_product_row(data["name"], data["sku"], data["type"])
 
     def handle_edit_row(self, sku_code):
@@ -362,6 +374,11 @@ class ProductsPage(QWidget):
         dialog = AddProductDialog(self, initial_data=current_data)
         if dialog.exec() == QDialog.Accepted:
             updated = dialog.get_form_data()
+            
+            # #TODO: Backend Database Integration Hooks for Updating Existing Records
+            # payload = {"name": updated["name"], "type": updated["type"]}
+            # requests.put(f"http://127.0.0.1:8000/system/products/update/{sku_code}", json=payload)
+            
             self.table_model.item(target_row, 0).setText(updated["name"])
             self.table_model.item(target_row, 2).setText(updated["type"])
             self.rebind_all_action_widgets()
@@ -379,6 +396,9 @@ class ProductsPage(QWidget):
         """)
         
         if confirm.exec() == QMessageBox.Yes:
+            # #TODO: Backend Database Integration Hooks for Record Deletion
+            # requests.delete(f"http://127.0.0.1:8000/system/products/delete/{sku_code}")
+            
             for row in range(self.table_model.rowCount()):
                 if self.table_model.item(row, 1).text() == sku_code:
                     self.table_model.removeRow(row)

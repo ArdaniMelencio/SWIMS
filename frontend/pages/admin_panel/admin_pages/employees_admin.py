@@ -55,7 +55,7 @@ class AddEmployeeDialog(QDialog):
     def setup_window_properties(self):
         self.setWindowTitle("Employee Profile")
         self.setModal(True)
-        height = 420 if self.initial_data else 620
+        height = 450 if self.initial_data else 660
         self.setFixedSize(550, height)
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
@@ -77,7 +77,7 @@ class AddEmployeeDialog(QDialog):
         wrapper.setGraphicsEffect(shadow)
 
         wrapper_layout = QVBoxLayout(wrapper)
-        wrapper_layout.setContentsMargins(0, 0, 0, 25)
+        wrapper_layout.setContentsMargins(0, 0, 0, 30)
         wrapper_layout.setSpacing(15)
 
         title_text = "Edit Employee Details" if self.initial_data else "Add New Employee"
@@ -97,8 +97,8 @@ class AddEmployeeDialog(QDialog):
 
     def build_form_layout(self):
         form_layout = QVBoxLayout()
-        form_layout.setContentsMargins(25, 5, 25, 5)
-        form_layout.setSpacing(15)
+        form_layout.setContentsMargins(30, 10, 30, 10)
+        form_layout.setSpacing(18)
 
         input_css = """
             QLineEdit, QComboBox {
@@ -171,7 +171,7 @@ class AddEmployeeDialog(QDialog):
 
     def build_button_layout(self):
         btn_layout = QHBoxLayout()
-        btn_layout.setContentsMargins(25, 10, 25, 0)
+        btn_layout.setContentsMargins(30, 15, 30, 0)
         btn_layout.setSpacing(15)
 
         action_text = "SAVE CHANGES" if self.initial_data else "ADD EMPLOYEE"
@@ -216,6 +216,7 @@ class AddEmployeeDialog(QDialog):
         self.email_input.setText(self.initial_data["email"])
         self.phone_input.setText(self.initial_data["phone"])
 
+    # FIXED: Re-added the missing validation method that caused your crash!
     def validate_and_accept(self):
         if not self.name_input.text().strip() or not self.email_input.text().strip() or not self.phone_input.text().strip():
             QMessageBox.warning(self, "Invalid Entry Data", "All editable information fields must be answered before saving.")
@@ -223,7 +224,7 @@ class AddEmployeeDialog(QDialog):
             
         if not self.initial_data:
             if self.id_input.text().strip() == "" or self.perm_dropdown.currentText() == "Choose Permission Level" or self.pass_input.text() == "":
-                QMessageBox.warning(self, "Invalid Entry Data", "All validation entry keys must be answered before saving.")
+                QMessageBox.warning(self, "Invalid Entry Data", "All validation fields must be answered before saving.")
                 return
             
         self.accept()
@@ -261,7 +262,6 @@ class EmployeesPage(QWidget):
         self.main_layout.setContentsMargins(30, 20, 30, 20)
         self.main_layout.setSpacing(20)
 
-        # Top Control Navigation bar
         top_navigation_bar = QHBoxLayout()
         
         self.back_btn = QPushButton("< Back")
@@ -284,7 +284,6 @@ class EmployeesPage(QWidget):
         
         self.main_layout.addLayout(top_navigation_bar)
 
-        # Filter Control Search Field
         control_layout = QHBoxLayout()
         search_container = QWidget()
         search_container.setStyleSheet("""
@@ -337,22 +336,17 @@ class EmployeesPage(QWidget):
         header = self.table.horizontalHeader()
         header.setStretchLastSection(False)
         
-        # FIXED: Make Name and Email Stretch dynamically to grab spatial priority
         header.setSectionResizeMode(0, QHeaderView.Stretch)
         header.setSectionResizeMode(1, QHeaderView.Stretch)
-        
-        # FIXED: Set data fields to Interactive so they strictly honor our setColumnWidth boundaries
         header.setSectionResizeMode(2, QHeaderView.Interactive)
         header.setSectionResizeMode(3, QHeaderView.Interactive)
         header.setSectionResizeMode(4, QHeaderView.Interactive)
         header.setSectionResizeMode(5, QHeaderView.ResizeToContents)
 
-        # Establish custom layout sizing bounds
-        self.table.setColumnWidth(2, 140)  # Phone Number width
-        self.table.setColumnWidth(3, 120)  # Employee ID width
-        self.table.setColumnWidth(4, 120)  # Permission width
+        self.table.setColumnWidth(2, 140)
+        self.table.setColumnWidth(3, 120)
+        self.table.setColumnWidth(4, 120)
 
-        # Safeguard minimal readable padding metrics
         for col_idx, min_w in enumerate([200, 220, 130, 110, 110]):
             header.setMinimumSectionSize(min_w)
 
@@ -449,6 +443,11 @@ class EmployeesPage(QWidget):
 
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
+            
+            # TODO: Backend Database Integration Hooks for Employee Creation
+            # payload = {"name": data["name"], "email": data["email"], "phone": data["phone"], "id": data["id"], "permission": data["permission"], "password": data["password"]}
+            # requests.post("http://127.0.0.1:8000/system/employees/add", json=payload)
+            
             self.add_employee_row(data["name"], data["email"], data["phone"], data["id"], data["permission"])
 
     def handle_edit_row(self, employee_id):
@@ -472,6 +471,11 @@ class EmployeesPage(QWidget):
         dialog = AddEmployeeDialog(self, initial_data=current_data)
         if dialog.exec() == QDialog.Accepted:
             updated = dialog.get_form_data()
+            
+            # TODO: Backend Database Integration Hooks for Updating Records
+            # payload = {"name": updated["name"], "email": updated["email"], "phone": updated["phone"]}
+            # requests.put(f"http://127.0.0.1:8000/system/employees/update/{employee_id}", json=payload)
+            
             self.table_model.item(target_row, 0).setText(updated["name"])
             self.table_model.item(target_row, 1).setText(updated["email"])
             self.table_model.item(target_row, 2).setText(updated["phone"])
@@ -490,6 +494,9 @@ class EmployeesPage(QWidget):
         """)
         
         if confirm.exec() == QMessageBox.Yes:
+            # TODO: Backend Database Integration Hooks for Record Deletion
+            # requests.delete(f"http://127.0.0.1:8000/system/employees/delete/{employee_id}")
+            
             for row in range(self.table_model.rowCount()):
                 if self.table_model.item(row, 3).text() == employee_id:
                     self.table_model.removeRow(row)
