@@ -14,6 +14,12 @@ from frontend.pages.inventory_operations import StockInPage, StockOutPage, Stock
 from frontend.pages.inventory_management import InventoryReportPage, ProductInventoryPage, StockMovementPage
 from frontend.pages.rts_management import RTSRecordPage, RTSReportPage, RTSStatusPage
 from frontend.pages.admin_panel import AdminPage
+from frontend.pages.admin_panel.admin_pages import (
+    EmployeesPage,
+    ProductsPage,
+    WarehousePage,
+    AuditLogsPage
+)
 
 class MainWindow(QMainWindow):
     def __init__(self, session):
@@ -75,7 +81,13 @@ class MainWindow(QMainWindow):
         }
 
         if session.role and "admin" in session.role.lower():
-            page_classes["admin"] = AdminPage
+            page_classes.update({
+                "admin": AdminPage,
+                "employees": EmployeesPage,
+                "admin_products": ProductsPage,
+                "warehouse": WarehousePage,
+                "audit_logs": AuditLogsPage,
+            })
 
         self.page_map = {}
 
@@ -105,10 +117,24 @@ class MainWindow(QMainWindow):
         if session.role and "admin" in session.role.lower():
             self.page_titles["admin"] = "ADMIN PANEL"
 
+            self.page_titles.update({
+                "employees": "ADMIN PANEL > EMPLOYEES",
+                "admin_products": "ADMIN PANEL > PRODUCTS",
+                "warehouse": "ADMIN PANEL > WAREHOUSE",
+                "audit_logs": "ADMIN PANEL > SYSTEM AUDIT LOGS",
+            })
+
         self.pages.setCurrentWidget(self.inventory_page)
     
     def setup_connections(self):
         self.sidebar.page_requested.connect(self.switch_page)
+
+        if hasattr(self, "admin_page"):
+            self.admin_page.page_requested.connect(self.switch_page)
+
+        for page in self.page_map.values():
+            if hasattr(page, "page_requested"):
+                page.page_requested.connect(self.switch_page)
 
         self.topbar.logout_requested.connect(self.logout)
 
