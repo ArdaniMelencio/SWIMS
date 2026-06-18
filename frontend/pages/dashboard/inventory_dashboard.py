@@ -69,6 +69,21 @@ class InventoryPage(QMainWindow):
         )
         self.setStyleSheet(load_style("inv_db_style.qss"))
 
+    def load_data(self):
+        self.load_dashboard_data()
+
+        while self.left_column.count():
+            item = self.left_column.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+        while self.right_column.count():
+            item = self.right_column.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+        self.build_dashboard()
+
     def setup_layout(self):
         main_widget = QWidget()
         main_widget.setObjectName("DashboardCentralWidget")
