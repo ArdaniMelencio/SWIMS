@@ -1,18 +1,59 @@
 import sys
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
-    QTableView, QHeaderView, QAbstractItemView, QApplication, QDialog,
-    QComboBox, QMessageBox, QDateEdit, QGraphicsDropShadowEffect
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, 
+    QTableView, QHeaderView, QAbstractItemView, QApplication, QDialog, 
+    QComboBox, QMessageBox, QDateEdit, QGraphicsDropShadowEffect, QListView
 )
 from PySide6.QtCore import Qt, QDate, QRegularExpression, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QRegularExpressionValidator, QColor
 
 
+class RTSStatusCombinedProxyModel(QSortFilterProxyModel):
+    """
+    Custom filter engine managing dual-input routing constraints simultaneously.
+    
+    Filters table data matching an exact Status string dropdown criteria, 
+    while running a comprehensive text lookup pattern over all columns.
+    """
+    def __init__(self):
+        super().__init__()
+        self._global_search_text = ""
+        self._status_filter = ""
+
+    def set_global_search(self, text):
+        self._global_search_text = text.strip().lower()
+        self.invalidateFilter()
+
+    def set_status_filter(self, status):
+        self._status_filter = status.strip()
+        self.invalidateFilter()
+
+    def filterAcceptsRow(self, source_row, source_parent):
+        model = self.sourceModel()
+        
+        # 1. Exact Dropdown Status Match Check (Column index 4)
+        if self._status_filter and self._status_filter != "All Statuses":
+            status_val = (model.index(source_row, 4, source_parent).data() or "").strip()
+            if status_val != self._status_filter:
+                return False
+
+        # 2. Global Keystroke Search Evaluation
+        if self._global_search_text:
+            match_found = False
+            for col in range(model.columnCount()):
+                cell_val = (model.index(source_row, col, source_parent).data() or "").lower()
+                if self._global_search_text in cell_val:
+                    match_found = True
+                    break
+            if not match_found:
+                return False
+
+        return True
+
+
 class UpdateStatusDialog(QDialog):
     """
     Modal Dialog frame for adjusting processing status fields for active return transactions.
-    
-    Dynamically locks or unlocks conditional date fields based on call state tracking.
     """
     def __init__(self, available_waybills, parent=None):
         super().__init__(parent)
@@ -21,7 +62,6 @@ class UpdateStatusDialog(QDialog):
         self.setup_ui()
 
     def setup_window_properties(self):
-        """Configures canvas layout sizing boundaries and border masks."""
         self.setWindowTitle("Update Record")
         self.setModal(True)
         self.setFixedSize(550, 530)
@@ -29,7 +69,6 @@ class UpdateStatusDialog(QDialog):
         self.setAttribute(Qt.WA_TranslucentBackground)
 
     def setup_ui(self):
-        """Assembles internal framing wrappers and sets up soft background drop shadow elements cleanly."""
         dialog_layout = QVBoxLayout(self)
         dialog_layout.setContentsMargins(10, 10, 10, 10)
 
@@ -43,13 +82,12 @@ class UpdateStatusDialog(QDialog):
         wrapper_layout.setAlignment(Qt.AlignTop)
 
         shadow = QGraphicsDropShadowEffect(self)
-        shadow.setBlurRadius(25)          # How soft/spread out the shadow is
-        shadow.setXOffset(0)              # Center the shadow horizontally
-        shadow.setYOffset(4)              # Push the shadow slightly downward for a natural hang
-        shadow.setColor(QColor(0, 0, 0, 180)) # Dark black shadow with a smooth alpha opacity
+        shadow.setBlurRadius(25)  
+        shadow.setXOffset(0)      
+        shadow.setYOffset(4)      
+        shadow.setColor(QColor(0, 0, 0, 180)) 
         wrapper.setGraphicsEffect(shadow)
 
-        # Title Header Styling
         header_bar = QLabel("Update RTS Status")
         header_bar.setAlignment(Qt.AlignCenter)
         header_bar.setStyleSheet("""
@@ -60,18 +98,11 @@ class UpdateStatusDialog(QDialog):
             }
         """)
         wrapper_layout.addWidget(header_bar)
-
-        # Append modular sub-layouts
-        form_layout = self.build_form_fields()
-        wrapper_layout.addLayout(form_layout)
-
-        btn_layout = self.build_action_controls()
-        wrapper_layout.addLayout(btn_layout)
-
+        wrapper_layout.addLayout(self.build_form_fields())
+        wrapper_layout.addLayout(self.build_action_controls())
         dialog_layout.addWidget(wrapper)
 
     def build_form_fields(self):
-        """Constructs input components and connects structured formatting regex validator constraints."""
         form_layout = QVBoxLayout()
         form_layout.setContentsMargins(25, 5, 25, 5)
         form_layout.setSpacing(12)
@@ -91,7 +122,6 @@ class UpdateStatusDialog(QDialog):
         """
         label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
 
-        # Waybill Dropdown Selection Selector
         waybill_label = QLabel("Select Waybill Number")
         waybill_label.setStyleSheet(label_css)
         self.waybill_dropdown = QComboBox()
@@ -101,21 +131,16 @@ class UpdateStatusDialog(QDialog):
         form_layout.addWidget(waybill_label)
         form_layout.addWidget(self.waybill_dropdown)
 
-        # Reason Entry Field Textbox (Alphanumeric with basic sentence formatting punctuation rules)
         reason_label = QLabel("Reason of Return")
         reason_label.setStyleSheet(label_css)
         self.reason_input = QLineEdit()
         self.reason_input.setPlaceholderText("Enter reason description details")
         self.reason_input.setStyleSheet(input_css)
-        
-        # Regex: Letters, numbers, spaces, commas, hyphens, and single full stops allowed
         reason_regex = QRegularExpression(r"^[a-zA-Z0-9\s\,\.\-]*$")
         self.reason_input.setValidator(QRegularExpressionValidator(reason_regex, self))
-        
         form_layout.addWidget(reason_label)
         form_layout.addWidget(self.reason_input)
 
-        # Received Staging Calendar Picker Element
         received_label = QLabel("Received Date")
         received_label.setStyleSheet(label_css)
         self.received_date_edit = QDateEdit()
@@ -126,7 +151,6 @@ class UpdateStatusDialog(QDialog):
         form_layout.addWidget(received_label)
         form_layout.addWidget(self.received_date_edit)
 
-        # Call Log Layout Assembly Section
         call_label = QLabel("Call Date (Optional)")
         call_label.setStyleSheet(label_css)
         form_layout.addWidget(call_label)
@@ -149,7 +173,6 @@ class UpdateStatusDialog(QDialog):
         call_row_layout.addWidget(self.no_call_checkbox, stretch=1)
         form_layout.addLayout(call_row_layout)
 
-        # Processing Status State Dropdown Selection Box
         status_label = QLabel("Status")
         status_label.setStyleSheet(label_css)
         self.status_dropdown = QComboBox()
@@ -161,7 +184,6 @@ class UpdateStatusDialog(QDialog):
         return form_layout
 
     def build_action_controls(self):
-        """Maps click response keys for closing or confirming tracking records."""
         btn_layout = QHBoxLayout()
         btn_layout.setContentsMargins(25, 5, 25, 0)
         btn_layout.setSpacing(15)
@@ -187,7 +209,6 @@ class UpdateStatusDialog(QDialog):
         return btn_layout
 
     def toggle_call_date_field(self, index):
-        """Disables the date selector instantly if No Call Done is selected."""
         if index == 1:
             self.call_date_edit.setDisabled(True)
             self.call_date_edit.setStyleSheet("""
@@ -200,7 +221,6 @@ class UpdateStatusDialog(QDialog):
             """)
 
     def validate_and_accept(self):
-        """Mandates all validation fields are populated before committing data frames."""
         waybill = self.waybill_dropdown.currentText()
         reason = self.reason_input.text().strip()
         status = self.status_dropdown.currentText()
@@ -219,9 +239,7 @@ class UpdateStatusDialog(QDialog):
         self.accept()
 
     def get_form_data(self):
-        """Formats and extracts component configurations for external list iterations."""
         received_str = self.received_date_edit.date().toString("yyyy-MM-dd")
-        
         if self.no_call_checkbox.currentIndex() == 1:
             call_str = "N/A"
         else:
@@ -238,10 +256,9 @@ class UpdateStatusDialog(QDialog):
 
 class RTSStatusPage(QWidget):
     """Dashboard view layout monitoring current return states and logging process updates."""
-    def __init__(self, services, current_user="admin"):
+    def __init__(self, services=None, current_user="admin"):
         super().__init__()
         self.current_user = current_user
-        # SWAPPED INITIALIZATION ORDER: Build table and proxy before building layout!
         self.setup_table_properties()
         self.setup_base_layouts()
 
@@ -254,7 +271,7 @@ class RTSStatusPage(QWidget):
         control_layout = QHBoxLayout()
         control_layout.setSpacing(15)
         
-        # Filter Input Container Box Setup
+        # Global multi-column search box container
         search_container = QWidget()
         search_container.setStyleSheet("""
             QWidget { background-color: #1e1e1e; border: 1px solid #2a2a2a; border-left: 3px solid #FFD8A1; border-radius: 5px; }
@@ -273,13 +290,35 @@ class RTSStatusPage(QWidget):
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Search Waybill, Reason, Status....")
         self.search_input.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
-        
-        # Now self.proxy_model safely exists and connects cleanly
-        self.search_input.textChanged.connect(self.proxy_model.setFilterFixedString)
+        self.search_input.textChanged.connect(self._on_search_changed)
        
         search_inner_layout.addWidget(search_icon)
-        search_inner_layout.addWidget(self.search_input) # Fixed: Passing the correct instance reference
-        control_layout.addWidget(search_container, stretch=4)
+        search_inner_layout.addWidget(self.search_input)
+        # FIXED: Set stretch to 3 matching rts record page dimensions exactly
+        control_layout.addWidget(search_container, stretch=3)
+        
+        # FIXED: Grouping Filter Dropdown Selector matching RTSRecord options style
+        self.status_filter = QComboBox()
+        self.status_filter.setView(QListView())
+        self.status_filter.addItem("All Statuses")
+        self.status_filter.addItems(["Pending", "Processing", "Completed", "RTS Settled"])
+        self.status_filter.setStyleSheet("""
+            QComboBox {
+                background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
+                border-left: 3px solid #FFD8A1; border-radius: 5px; padding: 10px 12px; font-size: 14px;
+            }
+            QComboBox:hover { border-color: #fda528; }
+            QComboBox::drop-down { border: none; }
+            QComboBox::down-arrow {
+                image: url(frontend/assets/dropdown.svg); width: 12px; height: 12px; padding-right: 10px;
+            }
+            QComboBox QAbstractItemView {
+                background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
+                selection-background-color: #A38A53; selection-color: #ffffff; outline: 0;
+            }
+        """)
+        self.status_filter.currentIndexChanged.connect(self._on_status_filter_changed)
+        control_layout.addWidget(self.status_filter, stretch=1)
         
         # Popup Configuration Update Selector Button
         action_btn = QPushButton("+ Update Record")
@@ -292,7 +331,7 @@ class RTSStatusPage(QWidget):
         control_layout.addWidget(action_btn, stretch=1)
         
         self.main_layout.addLayout(control_layout)
-        self.main_layout.addWidget(self.table) # Re-add the table to layout hierarchy safely
+        self.main_layout.addWidget(self.table) 
 
     def setup_table_properties(self):
         """Constructs standardized presentation grids and updates column metrics with search proxy."""
@@ -302,13 +341,10 @@ class RTSStatusPage(QWidget):
             "Waybill Number", "Reason of Return", "Received Date", "Call Date", "Status", "Employee ID"
         ])
         
-        # Initialize the global search filter proxy
-        self.proxy_model = QSortFilterProxyModel(self)
+        # FIXED: Hooked custom pipeline tracking proxy engine cleanly
+        self.proxy_model = RTSStatusCombinedProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
-        self.proxy_model.setFilterCaseSensitivity(Qt.CaseInsensitive) # Ignores upper/lowercase
-        self.proxy_model.setFilterKeyColumn(-1)                      # -1 tells Qt to check ALL columns!
         
-        # Bind the proxy model to the layout grid
         self.table.setModel(self.proxy_model)
        
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -326,23 +362,15 @@ class RTSStatusPage(QWidget):
        
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Stretch)
-        
-        # DUMMY DATA RECORDS FOR TESTING 
-        dummy_records = [
-            ["WB-10293", "Damaged packaging during transit", "2026-06-10", "2026-06-11", "Completed", "EMP10"],
-            ["WB-44012", "Customer changed mind", "2026-06-14", "N/A", "Pending", "EMP05"],
-            ["WB-99105", "Wrong item variation delivered", "2026-06-15", "2026-06-16", "Processing", "EMP12"],
-            ["WB-55610", "Defective electronics heating element", "2026-06-16", "N/A", "RTS Settled", "EMP10"],
-            ["WB-22341", "Incorrect sizing dimensions", "2026-06-17", "2026-06-17", "Pending Update", "EMP24"]
-        ]
-        
-        for row_data in dummy_records:
-            items = [QStandardItem(field) for field in row_data]
-            self.table_model.appendRow(items)
-        #----------------------------------------
+
+    def _on_search_changed(self, text):
+        self.proxy_model.set_global_search(text)
+
+    def _on_status_filter_changed(self, index):
+        selected = self.status_filter.currentText()
+        self.proxy_model.set_status_filter("" if selected == "All Statuses" else selected)
 
     def add_new_waybill_placeholder(self, waybill_num):
-        """Appends unconfigured placeholder rows from registration views."""
         new_row = [
             QStandardItem(waybill_num),
             QStandardItem(""),
@@ -354,7 +382,6 @@ class RTSStatusPage(QWidget):
         self.table_model.appendRow(new_row)
 
     def handle_update_popup(self):
-        """Maps table structures into the tracking modal and applies confirmed edits across model vectors."""
         waybills_in_table = []
         for row in range(self.table_model.rowCount()):
             item = self.table_model.item(row, 0)
@@ -372,7 +399,7 @@ class RTSStatusPage(QWidget):
 
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
-           
+            
             # TODO: Backend Database Integration Hooks
             # payload = {"waybill": data["waybill"], "reason": data["reason"], "received": data["received"], "call_date": data["call_date"], "status": data["status"], "updater": self.current_user}
             # requests.put(f"http://127.0.0.1:8000/system/rts/update-status", json=payload)
@@ -391,6 +418,6 @@ class RTSStatusPage(QWidget):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setStyleSheet("QWidget { background-color: #121212; }")
-    window = RTSStatusPage(services=None, current_user="admin") # Added 'services' param to prevent script init crash
+    window = RTSStatusPage(services=None, current_user="admin") 
     window.show()
     sys.exit(app.exec())

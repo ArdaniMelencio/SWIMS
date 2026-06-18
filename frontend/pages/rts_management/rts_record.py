@@ -7,19 +7,6 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, Signal, QRegularExpression, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QRegularExpressionValidator, QColor
 
-# Dummy records only
-DUMMY_RECORDS = [
-    ("WB-20240601-001", "Shopee",      "tallowcream",       "2", "EMP001"),
-    ("WB-20240601-002", "Lazada",      "hairdensityspray",  "1", "EMP002"),
-    ("WB-20240602-003", "TikTok Shop", "tallowdaycream",    "3", "EMP001"),
-    ("WB-20240602-004", "Shopify",     "tallowcleanser",    "1", "EMP003"),
-    ("WB-20240603-005", "Shopee",      "hairdensityspray",  "2", "EMP002"),
-    ("WB-20240603-006", "Lazada",      "tallowcream",       "1", "EMP001"),
-    ("WB-20240604-007", "TikTok Shop", "tallowcream",       "4", "EMP003"),
-    ("WB-20240604-008", "Shopee",      "tallowdaycream",    "2", "EMP002"),
-    ("WB-20240605-009", "Shopify",     "hairdensityspray",  "3", "EMP001"),
-    ("WB-20240605-010", "Lazada",      "tallowcleanser",    "1", "EMP003"),
-]
 
 PLATFORMS = ["Shopee", "Shopify", "Lazada", "TikTok Shop"]
 
@@ -237,7 +224,6 @@ class RTSRecordPage(QWidget):
         self.current_user = current_user
         self.setup_data_table()
         self.setup_base_layouts()
-        self.load_dummy_data()
 
     def setup_base_layouts(self):
         """Initializes application layout windows and configures dual-filtering query options."""
@@ -343,17 +329,6 @@ class RTSRecordPage(QWidget):
             QHeaderView::section:horizontal:last { border-top-right-radius: 10px; }
         """)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
-
-    def load_dummy_data(self):
-        """Iterates array loops to populate structural dashboard list lines."""
-        for waybill, platform, sku, qty, emp in DUMMY_RECORDS:
-            self.table_model.appendRow([
-                QStandardItem(waybill),
-                QStandardItem(platform),
-                QStandardItem(sku),
-                QStandardItem(qty),
-                QStandardItem(emp),
-            ])
 
     def _on_search_changed(self, text):
         """Triggers the proxy's multi-column evaluator."""
