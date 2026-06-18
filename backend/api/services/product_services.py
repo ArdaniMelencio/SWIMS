@@ -43,7 +43,7 @@ class ProductService(BaseService[Product]):
             "employee_id": auth.get("emp_id"),
             "resource_type":"product",
             "target_table":"product",
-            "target_id":"None",
+            "target_id":result.id,
             "old_value":"None",
             "new_value":json.dumps({"item":str(self.model)})
         })

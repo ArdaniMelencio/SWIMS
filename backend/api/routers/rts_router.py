@@ -54,7 +54,7 @@ async def rts_records(
     authorization=Depends(PermissionChecker("inventory.stocks.create"))
 ):
     try:
-        return await service.records(payload)
+        return await service.records(payload, authorization)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
