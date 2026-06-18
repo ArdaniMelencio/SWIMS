@@ -32,9 +32,9 @@ async def create_role(payload : CreateStockOut, service : StockOutService = Depe
         raise HTTPException(status_code=400, detail="Update pending on httpexceptions")
 
 @stock_out_router.get("/read") #wrong
-async def read_roles(service : RoleService = Depends(), authorization = Depends(PermissionChecker("system.role.read"))) -> Sequence:
+async def read_roles(service : StockOutService = Depends(), authorization = Depends(PermissionChecker("inventory.stocks.read"))) -> Sequence[dict]:
     try:
-        return await service.list_range()
+        return await service.read_stockout()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     

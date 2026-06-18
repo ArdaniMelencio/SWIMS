@@ -1,33 +1,36 @@
-from backend.api.services.inventory_management_service import InventoryManagementService
-from backend.core.exceptions import ( 
-    ActiveUserError,
-    DomainException,
-    NoRecords,
-    RecordCreateError,
-    RecordExists,
-    RecordNotFound,
-    RecordUpdateError 
-    )
-from backend.core.token import PermissionChecker
-from backend.core.hashing import get_hashed
-from backend.api.services import *
-from shared.log_handler import LOG
-from shared.schemas import CreateInventory, ReadInventory, GetInventoryID
+from typing import Dict, Sequence
+
 from fastapi import APIRouter, Depends, HTTPException
 
-inventory_router = APIRouter(prefix="/inventory", tags=["inventory"])
+from backend.api.services.inventory_management_service import InventoryManagementService
+from backend.core.exceptions import NoRecords
+from backend.core.token import PermissionChecker
+from backend.api.services import *
 
-@inventory_router.post("/create")
-async def create_inventory(
-    payload: CreateInventory,
-    service: InventoryService = Depends()
-):
-    await service.create(payload.model_dump())
+from shared.log_handler import LOG
+from shared.schemas import GetInventoryID
+
+inventory_router = APIRouter(prefix="/inventory", tags=["inventory"])
+"""Router for all inventory-related endpoints."""
 
 @inventory_router.get("/read")
 async def read_inventory(
-    service: InventoryService = Depends()
-):
+    service: InventoryService = Depends(),
+    authorization = Depends(PermissionChecker("inventory.product.read"))) -> Sequence[object]:
+    """
+    Endpoint for reading inventory list
+        
+    Returns
+    -------
+     - List 
+         - returns array of Inventory dicts
+        
+    Raises
+    ------
+     - HTTPException
+         - 404 -- No inventory records found
+    """    
+    
     try:
         return await service.list_range()
     except NoRecords:
@@ -38,15 +41,35 @@ async def read_inventory(
 
 @inventory_router.get("/lowest_stock")
 async def lowest_stock(
-    service: InventoryService = Depends()
-):
-    return await service.lowest_stock()
+    service: InventoryService = Depends(),
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))) -> Dict:
+    """
+    Endpoint for getting lowest inventory stock
+        
+    Returns
+    -------
+     - Dict 
+         - returns dict of lowest stock
+        
+    Raises
+    ------
+     - HTTPException
+         - 404 -- No low stock record found
+    """  
+    
+    try:
+        return await service.lowest_stock()
+    except NoRecords:
+        raise HTTPException(
+            status_code=404,
+            detail="No low stock record found"
+        )
         
 @inventory_router.get("/audit")
 async def audit_logs(
     service: AuditLogService = Depends(),
-    authorization = Depends(PermissionChecker("inventory.stocks.read"))
-):
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))):
+    
     try:
         return await service.get_audits_by_order()
     except NoRecords:
@@ -58,7 +81,8 @@ async def audit_logs(
 @inventory_router.get("/stock_movement")
 async def get_stock_movement(
     service: InventoryManagementService = Depends(),
-):
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))):
+    
     try:
         return await service.get_stock_movement()
     except NoRecords:
@@ -71,54 +95,57 @@ async def get_stock_movement(
 async def get_daily(
     payload : GetInventoryID,
     service: InventoryService = Depends(),
-    authorization = Depends(PermissionChecker("inventory.stocks.read"))
-):
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))):
+    
     try:
         return await service.get_stock_count_daily(payload.model_dump()["inventory_id"])
     except Exception as e:
         LOG.critical(e)
         raise HTTPException(
             status_code=500,
+            detail="Something went wrong :C"
         )
     
 @inventory_router.post("/get_weekly")
 async def get_weekly(
     payload : GetInventoryID,
     service: InventoryService = Depends(),
-    authorization = Depends(PermissionChecker("inventory.stocks.read"))
-):
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))):
+    
     try:
         return await service.get_stock_count_weekly(payload.model_dump()["inventory_id"])
     except Exception as e:
         LOG.critical(e)
         raise HTTPException(
             status_code=500,
+            detail="Something went wrong :C"
         )
       
 @inventory_router.post("/get_monthly")
 async def get_monthly(
     payload : GetInventoryID,
     service: InventoryService = Depends(),
-    authorization = Depends(PermissionChecker("inventory.stocks.read"))
-):
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))):
+    
     try:
         return await service.get_stock_count_monthly(payload.model_dump()["inventory_id"])
     except Exception as e:
         LOG.critical(e)
         raise HTTPException(
             status_code=500,
+            detail="Something went wrong :C"
         )
 
 @inventory_router.get("/product_inventory")
 async def get_all_products(
     service : InventoryManagementService = Depends(),
-    authorization = Depends(PermissionChecker("inventory.stocks.read"))
-):
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))):
+    
     try:
         return await service.get_all_products()
     except Exception as e:
         LOG.critical(e)
         raise HTTPException(
             status_code=500,
-            
+            detail="Something went wrong :C"
         )

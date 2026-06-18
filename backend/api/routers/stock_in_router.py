@@ -17,6 +17,7 @@ from backend.core.exceptions import (
 from backend.core.token import PermissionChecker
 from backend.core.hashing import get_hashed
 from backend.api.services import *
+from shared.log_handler import LOG
 from shared.schemas import CreateStockIn, GetInventoryID
 
 
@@ -28,7 +29,8 @@ async def create_stockin(payload : CreateStockIn, service : StockInService = Dep
     try:
         result = await service.create_stockin(payload.model_dump(), authorization)
         return result
-    except:
+    except Exception as e:
+        LOG.critical(e)
         raise HTTPException(status_code=400, detail="Update pending on httpexceptions")
 
 @stock_in_router.get("/read") #wrong

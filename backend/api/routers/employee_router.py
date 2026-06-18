@@ -22,7 +22,9 @@ employee_router = APIRouter(prefix="/employees", tags=["system:employees"])
 """Router for all employee-related endpoints."""
 
 @employee_router.post("/create")
-async def create_employee(payload : CreateEmployee, service : EmployeeService = Depends(), authorization = Depends(PermissionChecker("system.employee.create"))) -> dict:
+async def create_employee(
+    payload : CreateEmployee, service : EmployeeService = Depends(), 
+    authorization = Depends(PermissionChecker("system.employee.create"))) -> dict:
     """
     Endpoint for employee creation
     
@@ -74,7 +76,9 @@ async def read_employees(service : EmployeeService = Depends()) -> Sequence:
         raise HTTPException(status_code=500, detail=str(e))
     
 @employee_router.post("/update")
-async def update_employee(employee : UpdateEmployee, service : EmployeeService = Depends(), authorization = Depends(PermissionChecker("system.employee.update"))) -> Optional[Any]:
+async def update_employee(
+    employee : UpdateEmployee, service : EmployeeService = Depends(), 
+    authorization = Depends(PermissionChecker("system.employee.update"))) -> Optional[Any]:
     """
     Endpoint for updating employe data
     
@@ -101,7 +105,9 @@ async def update_employee(employee : UpdateEmployee, service : EmployeeService =
         raise HTTPException(status_code=405)
 
 @employee_router.post("/delete")
-async def delete_employee(employee : DeleteEmployee, service : EmployeeService = Depends(), authorization = Depends(PermissionChecker("system.employee.delete"))):
+async def delete_employee(
+    employee : DeleteEmployee, service : EmployeeService = Depends(), 
+    authorization = Depends(PermissionChecker("system.employee.delete"))):
     """
     Endpoint for deleting employee
     

@@ -11,7 +11,7 @@ from uuid           import uuid4
 
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm                 import declarative_base, relationship, Mapped, mapped_column, synonym
-from sqlalchemy                     import JSON, Integer, String, Float, DateTime, ForeignKey, func
+from sqlalchemy                     import JSON, Integer, String, Float, DateTime, ForeignKey, func, null
 
 ### MIXIN ###
 
@@ -63,7 +63,7 @@ class Supplier(TimestampMixin, Base, StatusMixin):
      - location (str) : physical location of supplier (China, Japan, Poland)
     """
     __tablename__ = "supplier"
-    id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
+    id                  : Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name                : Mapped[str] = mapped_column(String(30), nullable=True)
     location            : Mapped[str] = mapped_column(String, nullable=False)
 
@@ -163,6 +163,15 @@ class Acknowledgement(TimestampMixin, Base):
         Integer,
         ForeignKey(
             "warehouse.id",
+            ondelete="RESTRICT",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+        )
+    supplier_id         : Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey(
+            "supplier.id",
             ondelete="RESTRICT",
             onupdate="CASCADE"
         ),
@@ -415,7 +424,7 @@ class AuditLog(TimestampMixin, Base):
 @dataclass
 class Customer(TimestampMixin, Base):
     __tablename__ = "customer"
-    id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
+    id                  : Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name                : Mapped[str] = mapped_column(String, nullable=False)
     contact             : Mapped[str] = mapped_column(String, nullable=False)
 
@@ -433,7 +442,7 @@ class Order(TimestampMixin, Base):
 @dataclass
 class ReturnToSeller(TimestampMixin, Base, StatusMixin):
     __tablename__ = "return_to_seller"
-    id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
+    id                  : Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     customer_id         : Mapped[int] = mapped_column(
         Integer,
         ForeignKey(
