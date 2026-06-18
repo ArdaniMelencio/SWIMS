@@ -137,7 +137,7 @@ class EmployeeService(BaseService[Employee]):
         Returns
         -------
          - Dict 
-             - Contains access_token, refresh_token, and token_type
+             - Contains access_token, refresh_token, token_type and role
 
         Raises
         ------
@@ -161,8 +161,13 @@ class EmployeeService(BaseService[Employee]):
             .values(last_login=datetime.now())
             .returning(Employee.last_login)
         )
-        
-        return {"access_token":claims["access_token"], "refresh_token":claims["refresh_token"], "token_type":"bearer"}
+
+        return {
+            "access_token":claims["access_token"], 
+            "refresh_token":claims["refresh_token"], 
+            "token_type":"bearer",
+            "role": login.role.name
+        }
         
     async def logout(self, authorization : HTTPAuthorizationCredentials):
         token = await decode_token(authorization.credentials)

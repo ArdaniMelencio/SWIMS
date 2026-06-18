@@ -13,6 +13,7 @@ from frontend.pages.dashboard import InventoryPage, RTSPage
 from frontend.pages.inventory_operations import StockInPage, StockOutPage, StockPullPage
 from frontend.pages.inventory_management import InventoryReportPage, ProductInventoryPage, StockMovementPage
 from frontend.pages.rts_management import RTSRecordPage, RTSReportPage, RTSStatusPage
+from frontend.pages.admin_panel import AdminPage
 
 class MainWindow(QMainWindow):
     def __init__(self, session):
@@ -73,6 +74,9 @@ class MainWindow(QMainWindow):
             "rts_status": RTSStatusPage,
         }
 
+        if session.role and "admin" in session.role.lower():
+            page_classes["admin"] = AdminPage
+
         self.page_map = {}
 
         for key, cls in page_classes.items():
@@ -95,7 +99,11 @@ class MainWindow(QMainWindow):
             "rts_record": "RTS RECORDS",
             "rts_report": "RTS REPORTS",
             "rts_status": "RTS STATUS",
+            "admin": "ADMIN PANEL"
         }
+
+        if session.role and "admin" in session.role.lower():
+            self.page_titles["admin"] = "ADMIN PANEL"
 
         self.pages.setCurrentWidget(self.inventory_page)
     

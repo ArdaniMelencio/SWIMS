@@ -9,6 +9,7 @@ from PySide6.QtCore import (
     QPropertyAnimation,
     QEasingCurve
 )
+from frontend.core.session import session
 
 class Sidebar(QWidget):
 
@@ -131,6 +132,8 @@ class Sidebar(QWidget):
 
         self.rtsManagement_btn.clicked.connect(lambda: self.toggle_menu("rts"))
 
+        self.insert_admin_panel()
+
         self.layout.addStretch()
 
         self.active_menu = None
@@ -226,3 +229,12 @@ class Sidebar(QWidget):
 
     def navigate(self, page):
         self.page_requested.emit(page)
+
+    def insert_admin_panel(self):
+        if session.role and "admin" in session.role.lower():
+            self.admin_btn = QPushButton("—  Admin Panel")
+            self.layout.addWidget(self.admin_btn)
+
+            self.admin_btn.clicked.connect(
+                lambda: self.navigate("admin")
+            )

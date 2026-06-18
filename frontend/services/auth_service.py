@@ -29,6 +29,7 @@ class AuthService:
             session.access_token = data.get("access_token")
             session.refresh_token = data.get("refresh_token")
             session.employee_id = empid
+            session.role = data.get("role")
 
         return result
     

@@ -6,6 +6,7 @@ class Session:
     access_token: str | None = None
     refresh_token: str | None = None
     employee_id: str | None = None
+    role: str | None = None
 
     @property
     def is_authenticated(self) -> bool:
@@ -23,5 +24,6 @@ class Session:
         self.access_token = None
         self.refresh_token = None
         self.employee_id = None
+        self.role = None
 
 session = Session()
