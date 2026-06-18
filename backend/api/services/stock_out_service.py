@@ -37,6 +37,15 @@ class StockOutService(BaseService[StockOut]):
                 
         return await super().create(payload)
     
+    async def read_stockout(self):
+        
+        try:
+            statement = select(Product.name, Product.sku, StockOut.quantity_out).select_from(StockOut).where(StockOut.inventory_id == Product.id)
+            
+            return (await self.session.execute(statement)).scalars().all()
+        except IntegrityError:
+            raise RecordException
+    
     async def get_weekly(self):
         
         try:
