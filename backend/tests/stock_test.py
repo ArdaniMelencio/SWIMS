@@ -10,8 +10,8 @@ with setup() as auth:
     result = requests.post(
         url="http://localhost:6700/inventory/stockin/create",
         json={
-            "inventory_id":"SKU002",
-            "quantity_received":20
+            "inventory_id":"SKU001",
+            "quantity_received":1000
         },
         headers=headers
     )
@@ -21,8 +21,8 @@ with setup() as auth:
     result = requests.post(
         url="http://localhost:6700/inventory/stockpull/create",
         json={
-        "inventory_id":"SKU002",
-        "quantity_pulled":5
+        "inventory_id":"SKU001",
+        "quantity_pulled":500
     },
         headers=headers
     )
@@ -31,8 +31,8 @@ with setup() as auth:
     result = requests.post(
         url="http://localhost:6700/inventory/stockout/create",
         json={
-            "inventory_id":"SKU002",
-            "quantity_out":5
+            "inventory_id":"SKU001",
+            "quantity_out":440
         },
         headers=headers
     )

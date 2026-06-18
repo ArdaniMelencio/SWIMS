@@ -77,11 +77,25 @@ async def get_daily(
 ):
     try:
         return await service.get_stock_count_daily(payload.model_dump()["inventory_id"])
-    except Exception:
+    except Exception as e:
+        LOG.critical(e)
         raise HTTPException(
             status_code=500,
         )
     
+@inventory_router.post("/get_weekly")
+async def get_weekly(
+    payload : GetDays,
+    service: InventoryService = Depends(),
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))
+):
+    try:
+        return await service.get_stock_count_weekly(payload.model_dump()["inventory_id"])
+    except Exception as e:
+        LOG.critical(e)
+        raise HTTPException(
+            status_code=500,
+        )
     
 @inventory_router.get("/product_inventory")
 async def get_all_products(

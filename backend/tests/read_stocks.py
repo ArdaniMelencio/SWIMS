@@ -32,11 +32,21 @@ with setup() as auth:
     print("Stock Pull Weekly Count")
     for i in result.json():
         print("\t" + i.get("product_id"), i.get("quantity"))
-        
+    
     stockin = requests.post(
         url="http://127.0.0.1:6700/inventory/get_daily",
-        json={"inventory_id":"SKU002"},
+        json={"inventory_id":"SKU001"},
         headers=headers
     )
     
+    print("SKU001: ")
+    print(stockin.json())
+    
+    stockin = requests.post(
+        url="http://127.0.0.1:6700/inventory/get_weekly",
+        json={"inventory_id":"SKU001"},
+        headers=headers
+    )
+    
+    print("SKU001: ")
     print(stockin.json())
