@@ -22,23 +22,26 @@ class RTSService(BaseService[ReturnToSeller]):
         order_service = OrderService(self.session)
         
         customer = await customer_service.create(payload.customer.model_dump())
-        order = await order_service.create(payload.order.model_dump())
+        order = await order_service.get(payload.order.waybill) or \
+                await order_service.create(payload.order.model_dump())
         
         rts : dict = payload.rts.model_dump()
         rts["customer_id"] = customer.id
         rts["order_id"] = order.id
         
         result = await super().create(rts)
-        
+        LOG.debug(f"[RTS] Created RTS id={result.id}")
+
         audit = AuditLogService(self.session)
-        await audit.create({
+        audit_entry = await audit.create({
             "event_type":"create",
             "employee_id": auth.get("emp_id"),
             "resource_type":"rts",
             "target_table":"return_to_seller",
-            "target_id":result.id,
+            "target_id": str(result.id),
             "old_value":"None",
             "new_value":json.dumps({"item":str(self.model)})
         })
-        
+        LOG.debug(f"[RTS] Audit log written id={audit_entry.id}, target_id={audit_entry.target_id}")
+
         return result

@@ -11,6 +11,9 @@ class InventoryOperationService:
             headers=self.session.get_headers()
         )
 
+        if response.status_code != 200:
+            return []
+
         return response.json()
 
     def stock_in(self, data):

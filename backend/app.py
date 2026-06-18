@@ -169,6 +169,7 @@ for router in [stock_in_router, stock_out_router, stock_pull_router]:
     inventory_router.include_router(router)
 app.include_router(system_router)
 app.include_router(inventory_router)
+app.include_router(rts_router)
 
 @app.get("/")
 async def root():

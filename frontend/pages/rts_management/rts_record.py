@@ -221,6 +221,7 @@ class RTSRecordPage(QWidget):
 
     def __init__(self, services=None, current_user="admin"):
         super().__init__()
+        self.services = services
         self.current_user = current_user
         self.setup_data_table()
         self.setup_base_layouts()
@@ -350,10 +351,19 @@ class RTSRecordPage(QWidget):
             )
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
-            
-            # TODO: Backend Database Integration Hooks
-            # payload = {"waybill": data["waybill"], "platform": data["platform"], "sku": data["sku"], "qty": int(data["qty"]), "logger": self.current_user}
-            # requests.post("http://127.0.0.1:8000/system/rts/add-record", json=payload)
+
+            if self.services:
+                try:
+                    self.services.rts_management.add_record(
+                        waybill=data["waybill"],
+                        platform=data["platform"],
+                        sku=data["sku"],
+                        qty=int(data["qty"])
+                    )
+                except Exception as e:
+                    print(f"[RTS] Failed to save record: {e}")
+                    QMessageBox.warning(self, "Error", f"Failed to save RTS record:\n{e}")
+                    return
 
             self.table_model.appendRow([
                 QStandardItem(data["waybill"]),

@@ -48,7 +48,7 @@ class StockInService(BaseService[StockIn]):
             "employee_id": authorization.get("emp_id"),
             "resource_type":"inventory",
             "target_table":"stock_in",
-            "target_id":stockin.id,
+            "target_id": str(stockin.id),
             "old_value":"None",
             "new_value":json.dumps({"item":str(self.model)})
         })
