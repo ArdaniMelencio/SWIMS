@@ -6,6 +6,9 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QColor
+from frontend.services.service_container import ServiceContainer
+from frontend.core.session import session
+
 
 PRODUCT_NAMES = [
     "Advanced Hair Density Spray",
@@ -66,8 +69,10 @@ class DispatchStockDialog(QDialog):
     
     Automatically handles product name formatting mapping based on selected item SKUs.
     """
-    def __init__(self, parent=None):
+    def __init__(self, services, parent=None):
         super().__init__(parent)
+
+        self.services = services
         self.setup_window_properties()
         self.setup_ui()
 
@@ -143,7 +148,12 @@ class DispatchStockDialog(QDialog):
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
-        self.sku_dropdown.addItems(["Choose Product SKU", "hairdensityspray", "tallowcleanser", "tallowcream", "tallowdaycream"])
+        inventories = self.services.inventory_operation.get_inventory()
+
+        for item in inventories:
+            self.sku_dropdown.addItem(
+                item["sku"]
+            )
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
@@ -214,31 +224,24 @@ class DispatchStockDialog(QDialog):
         error_msg.exec()
 
     def get_form_data(self):
-        """Exposes raw items and automatically maps the text values into official descriptions."""
-        sku_key = self.sku_dropdown.currentText()
-        
-        product_mappings = {
-            "tallowcream": "Anti-Aging Tallow Cream",
-            "tallowdaycream": "Anti-Aging Tallow Day Cream",
-            "tallowcleanser": "Anti-Aging Tallow Cleanser",
-            "hairdensityspray": "Advanced Hair Density Spray"
-        }
-        product_name = product_mappings.get(sku_key, "Unknown Product Name")
-
         return {
-            "product_name": product_name,
-            "sku": sku_key,
+            "inventory_id": self.sku_dropdown.currentText(),
+            "sku": self.sku_dropdown.currentText(),
             "qty": self.qty_input.text().strip()
         }
 
 
 class StockOutPage(QWidget):
     """Container workspace layout for tracking outbound fulfillment distribution rows."""
-    def __init__(self, services=None, current_user="admin"):
+    def __init__(self, services):
         super().__init__()
-        self.central_user_session = current_user
+
+        self.services = services
+
         self.setup_layouts()
         self.setup_table()
+
+        self.load_stock_outs()
 
     def setup_layouts(self):
         """Builds standardized bounding paddings and initializes interactive multi-field filters."""
@@ -348,7 +351,7 @@ class StockOutPage(QWidget):
 
     def handle_dispatch_popup(self):
         """Launches contextual popup frames and updates spreadsheet values on confirmation."""
-        dialog = DispatchStockDialog(self)
+        dialog = DispatchStockDialog(self.services, self)
         if self.window():
             main_geo = self.window().geometry()
             dialog.move(
@@ -358,23 +361,39 @@ class StockOutPage(QWidget):
 
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
-            
-            # TODO: Backend Database Integration Hooks
-            # payload = {"product_name": data["product_name"], "sku": data["sku"], "qty": int(data["qty"]), "dispatcher": self.central_user_session}
-            # requests.post("http://127.0.0.1:8000/system/inventory/stock-out", json=payload)
-            
-            new_row_items = [
-                QStandardItem(data["product_name"]),
-                QStandardItem(data["sku"]),
-                QStandardItem(data["qty"]),
-                QStandardItem(str(self.central_user_session))
-            ]
-            self.table_model.appendRow(new_row_items)
+
+            payload = {
+                "inventory_id": data["inventory_id"],
+                "quantity_out": int(data["qty"])
+            }
+
+            result = self.services.inventory_operation.stock_out(payload)
+
+            if result:
+                self.load_stock_outs()
+
+    def load_stock_outs(self):
+        self.table_model.removeRows(0, self.table_model.rowCount())
+
+        stock_outs = self.services.inventory_operation.get_stock_outs()
+
+        if not stock_outs:
+            return
+
+        for item in stock_outs:
+            self.table_model.appendRow([
+                QStandardItem(str(item.get("name", ""))),
+                QStandardItem(str(item.get("sku", ""))),
+                QStandardItem(str(item.get("quantity", ""))),
+                QStandardItem(str(item.get("employee_id", "")))
+            ])
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setStyleSheet("QWidget { background-color: #121212; }")
-    window = StockOutPage(current_user="EmpAdminTest")
+
+    services = ServiceContainer(session)
+    window = StockOutPage(services=services)
     window.show()
     sys.exit(app.exec())
