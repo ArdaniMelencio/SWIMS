@@ -111,13 +111,11 @@ class MainWindow(QMainWindow):
             "rts_record": "RTS RECORDS",
             "rts_report": "RTS REPORTS",
             "rts_status": "RTS STATUS",
-            "admin": "ADMIN PANEL"
         }
 
         if session.role and "admin" in session.role.lower():
-            self.page_titles["admin"] = "ADMIN PANEL"
-
             self.page_titles.update({
+                "admin": "ADMIN PANEL",
                 "employees": "ADMIN PANEL > EMPLOYEES",
                 "admin_products": "ADMIN PANEL > PRODUCTS",
                 "warehouse": "ADMIN PANEL > WAREHOUSE",
@@ -128,9 +126,6 @@ class MainWindow(QMainWindow):
     
     def setup_connections(self):
         self.sidebar.page_requested.connect(self.switch_page)
-
-        if hasattr(self, "admin_page"):
-            self.admin_page.page_requested.connect(self.switch_page)
 
         for page in self.page_map.values():
             if hasattr(page, "page_requested"):
