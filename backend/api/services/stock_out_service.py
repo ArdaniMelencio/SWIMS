@@ -41,8 +41,16 @@ class StockOutService(BaseService[StockOut]):
         
         try:
             statement = select(Product.name, Product.sku, StockOut.quantity_out).select_from(StockOut).where(StockOut.inventory_id == Product.id)
+            result = (await self.session.execute(statement))
+            data_list = []
+            for row in result:
+                data_list.append({
+                    "product_name":row[0],
+                    "inventory_id":row[1],
+                    "quantity_out":row[2]                                                                                   
+                })
             
-            return (await self.session.execute(statement)).scalars().all()
+            return data_list
         except IntegrityError:
             raise RecordException
     
