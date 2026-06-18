@@ -17,10 +17,9 @@ class CreateStockOut(BaseModel):
     inventory_id : str
     quantity_out : int
     
-    
 class CreateStockPull(BaseModel):
     inventory_id : str
     quantity_pulled : int
     
-class GetDays(BaseModel):
+class GetInventoryID(BaseModel):
     inventory_id : str

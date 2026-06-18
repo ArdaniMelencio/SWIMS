@@ -16,7 +16,7 @@ from backend.core.exceptions import (
 from backend.core.token import PermissionChecker
 from backend.core.hashing import get_hashed
 from backend.api.services import *
-from shared.schemas.inventory_schema import CreateStockPull
+from shared.schemas import CreateStockPull
 
 
 stock_pull_router = APIRouter(prefix="/stockpull", tags=["inventory:stockpull"])

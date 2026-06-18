@@ -12,11 +12,8 @@ from backend.core.token import PermissionChecker
 from backend.core.hashing import get_hashed
 from backend.api.services import *
 from shared.log_handler import LOG
-from shared.schemas import CreateInventory, ReadInventory
+from shared.schemas import CreateInventory, ReadInventory, GetInventoryID
 from fastapi import APIRouter, Depends, HTTPException
-
-from shared.schemas.inventory_schema import GetInventoryID
-
 
 inventory_router = APIRouter(prefix="/inventory", tags=["inventory"])
 

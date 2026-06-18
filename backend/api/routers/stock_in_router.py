@@ -17,7 +17,7 @@ from backend.core.exceptions import (
 from backend.core.token import PermissionChecker
 from backend.core.hashing import get_hashed
 from backend.api.services import *
-from shared.schemas.inventory_schema import CreateStockIn, GetInventoryID
+from shared.schemas import CreateStockIn, GetInventoryID
 
 
 stock_in_router = APIRouter(prefix="/stockin", tags=["inventory:stockin"])
