@@ -22,7 +22,7 @@ class StockPullProxyModel(QSortFilterProxyModel):
     Custom filter engine routing rule for inbound tracking staging operations.
     
     Filters data rows by an exact Product Name selection dropdown while simultaneously 
-    searching via text matching against Product Name, SKU, Box Quantity, Location, OR Employee ID.
+    searching via text matching against Product Name, SKU, Box Quantity, OR Employee ID.
     """
     def __init__(self):
         super().__init__()
@@ -44,8 +44,7 @@ class StockPullProxyModel(QSortFilterProxyModel):
         name_val = (model.index(source_row, 0, source_parent).data() or "").strip()
         sku_val  = (model.index(source_row, 1, source_parent).data() or "").lower()
         qty_val  = (model.index(source_row, 2, source_parent).data() or "").strip()
-        loc_val  = (model.index(source_row, 3, source_parent).data() or "").lower()
-        emp_val  = (model.index(source_row, 4, source_parent).data() or "").lower()
+        emp_val  = (model.index(source_row, 3, source_parent).data() or "").lower()
 
         # Product name drop-down exact filter matching check
         name_ok = (name_val == self._product_filter) if self._product_filter else True
@@ -57,7 +56,6 @@ class StockPullProxyModel(QSortFilterProxyModel):
                 (self._search_query in name_val.lower()) or
                 (self._search_query in sku_val) or
                 (self._search_query in qty_val) or
-                (self._search_query in loc_val) or
                 (self._search_query in emp_val)
             )
 
@@ -79,7 +77,8 @@ class PullStockDialog(QDialog):
         """Initializes dialog geometry restrictions and transparent background attributes."""
         self.setWindowTitle("Pull Stock Request")
         self.setModal(True)
-        self.setFixedSize(550, 440) # Shrunk window height cleanly since ID is removed
+        # FIXED: Shrunk window height cleanly down to 360px since Location field is removed
+        self.setFixedSize(550, 360) 
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
 
@@ -145,24 +144,17 @@ class PullStockDialog(QDialog):
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
 
+        positive_int_validator = QIntValidator(1, 999999, self)
+
         # 2. Quantity Box Field (Positive Numeric constraint)
         qty_box_label = QLabel("Quantity (Box)")
         qty_box_label.setStyleSheet(label_css)
         self.qty_box_input = QLineEdit()
         self.qty_box_input.setPlaceholderText("Enter Number of Master Boxes to Pull (Numbers Only)")
         self.qty_box_input.setStyleSheet(input_css)
-        self.qty_box_input.setValidator(QIntValidator(1, 999999, self))
+        self.qty_box_input.setValidator(positive_int_validator)
         form_layout.addWidget(qty_box_label)
         form_layout.addWidget(self.qty_box_input)
-
-        # 3. Source Tracking Location Field
-        location_label = QLabel("Source Location")
-        location_label.setStyleSheet(label_css)
-        self.location_input = QLineEdit()
-        self.location_input.setPlaceholderText("Enter Location (e.g., Aisle 4, Shelf B)")
-        self.location_input.setStyleSheet(input_css)
-        form_layout.addWidget(location_label)
-        form_layout.addWidget(self.location_input)
 
         return form_layout
 
@@ -194,9 +186,8 @@ class PullStockDialog(QDialog):
     def validate_and_accept(self):
         sku = self.sku_dropdown.currentText()
         qty_box = self.qty_box_input.text().strip()
-        location = self.location_input.text().strip()
 
-        if sku == "Choose Product SKU" or not qty_box or not location:
+        if sku == "Choose Product SKU" or not qty_box:
             self.show_validation_error("All input fields must be answered before saving.")
             return
 
@@ -207,6 +198,7 @@ class PullStockDialog(QDialog):
         self.accept()
 
     def show_validation_error(self, message):
+        """Displays formatted error tracking alert messages to the user view."""
         error_msg = QMessageBox(self)
         error_msg.setIcon(QMessageBox.Warning)
         error_msg.setWindowTitle("Invalid Entry Data")
@@ -220,7 +212,6 @@ class PullStockDialog(QDialog):
     def get_form_data(self):
         sku_key = self.sku_dropdown.currentText()
         
-        # Automatic Name Mapper dependent on chosen product SKU
         product_mappings = {
             "tallowcream": "Anti-Aging Tallow Cream",
             "tallowdaycream": "Anti-Aging Tallow Day Cream",
@@ -232,8 +223,7 @@ class PullStockDialog(QDialog):
         return {
             "product_name": product_name,
             "sku": sku_key,
-            "qty_box": self.qty_box_input.text().strip(),
-            "location": self.location_input.text().strip()
+            "qty_box": self.qty_box_input.text().strip()
         }
 
 
@@ -270,7 +260,7 @@ class StockPullPage(QWidget):
         search_icon.setStyleSheet("border: none; background: transparent;")
 
         self.mixed_text_search = QLineEdit()
-        self.mixed_text_search.setPlaceholderText("Search Name, SKU, Box, Location, or Employee...")
+        self.mixed_text_search.setPlaceholderText("Search Name, SKU, Box, or Employee...")
         self.mixed_text_search.setStyleSheet("background-color: transparent; border: none; color: #ffffff; font-size: 14px; padding: 10px 0px;")
         self.mixed_text_search.textChanged.connect(self._on_search_query_changed)
 
@@ -316,7 +306,8 @@ class StockPullPage(QWidget):
     def setup_table(self):
         """Maps spreadsheet matrix tracking layouts cleanly backed by our proxy filter model layers."""
         self.table_model = QStandardItemModel()
-        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Quantity (Box)", "Source Location", "Employee ID"])
+        # FIXED: Removed "Source Location" column header from the horizontally structured array matrix
+        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Quantity (Box)", "Employee ID"])
         
         self.proxy_model = StockPullProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
@@ -362,14 +353,13 @@ class StockPullPage(QWidget):
             data = dialog.get_form_data()
             
             # TODO: Backend Database Integration Hooks
-            # payload = {"product_name": data["product_name"], "sku": data["sku"], "qty_box": int(data["qty_box"]), "location": data["location"], "user": self.central_user_session}
+            # payload = {"product_name": data["product_name"], "sku": data["sku"], "qty_box": int(data["qty_box"]), "user": self.central_user_session}
             # requests.post("http://127.0.0.1:8000/system/inventory/stock-pull", json=payload)
             
             new_row_items = [
                 QStandardItem(data["product_name"]),
                 QStandardItem(data["sku"]),
                 QStandardItem(data["qty_box"]),
-                QStandardItem(data["location"]),
                 QStandardItem(str(self.central_user_session))
             ]
             self.table_model.appendRow(new_row_items)
