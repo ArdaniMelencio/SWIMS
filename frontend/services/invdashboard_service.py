@@ -39,13 +39,25 @@ class InventoryDashboardService:
         return result.json()
 
     def stock_count(self):
-        return [
-            {
-                "name": "Tallow Cream",
-                "values": [120, 115, 130, 125, 140, 135, 128]
-            },
-            {
-                "name": "Tallow Facial Wash",
-                "values": [80, 85, 90, 88, 92, 95, 97]
-            }
-        ] # TODO: TEMPORARY 
+        
+        result = requests.get(
+            url=f"{self.session.base_url}/inventory/product_inventory",
+            headers=self.session.get_headers()
+        ).json()
+
+        data_list = []
+
+        for item in result:
+            stockin = requests.post(
+                    url=f"{self.session.base_url}/inventory/get_daily",
+                    json={"inventory_id":item["inventory_id"]},
+                    headers=self.session.get_headers()
+                )
+            
+            data_list.append({
+                "name":item["product_name"],
+                "values":stockin.json()['stock_count_daily']
+            })
+            
+        
+        return data_list# TODO: TEMPORARY 
