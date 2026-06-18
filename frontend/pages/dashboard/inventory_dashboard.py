@@ -253,9 +253,9 @@ class InventoryPage(QMainWindow):
         return [
             (
                 item["employee_id"], # temporary
-                item["event_type"],
-                item["old_value"],
-                item["target_table"]
+                item["target_table"],
+                item["quantity"],
+                item["inventory_id"]
             )
             for item in self.notifications_data
         ]
