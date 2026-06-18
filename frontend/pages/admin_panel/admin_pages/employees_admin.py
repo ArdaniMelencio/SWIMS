@@ -2,7 +2,7 @@ import sys
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QTableView, QHeaderView, QAbstractItemView, QDialog, QComboBox, 
-    QMessageBox, QGraphicsDropShadowEffect, QListView
+    QMessageBox, QGraphicsDropShadowEffect, QListView, QFrame
 )
 from PySide6.QtCore import Qt, QSortFilterProxyModel, Signal, QSize
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QColor, QIcon
@@ -49,121 +49,286 @@ class AddEmployeeDialog(QDialog):
         self.initial_data = initial_data
         self.setup_window_properties()
         self.setup_ui()
+        self.setStyleSheet(self.get_warehouse_dialog_qss())
+
         if self.initial_data:
             self.prepopulate_fields()
 
     def setup_window_properties(self):
         self.setWindowTitle("Employee Profile")
+        self.setObjectName("Dialog")
         self.setModal(True)
         height = 450 if self.initial_data else 660
         self.setFixedSize(550, height)
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
 
+    def get_warehouse_dialog_qss(self):
+        return """
+QDialog#Dialog{
+    background-color: transparent;
+}
+
+QFrame#card{
+    background-color: #121212;
+    border: 1px solid rgb(55, 55, 55);
+    border-radius: 12px;
+}
+
+QFrame#header_frame{
+    background-color: #A38A53;
+
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
+}
+
+QFrame#body {
+    background-color: #121212;
+
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+
+QLabel#title_2 {
+    color: #F4F4F4;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+QLabel {
+    color: #F4F4F4;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+QLineEdit {
+    min-height: 40px;
+    max-height: 40px;
+
+    background-color: #1E1E1E;
+    color: #F4F4F4;
+
+    border: 1px solid #2E2E2E;
+    border-left: 3px solid #fda528;
+    border-radius: 6px;
+
+    padding-left: 12px;
+    padding-right: 12px;
+
+    font-size: 14px;
+}
+
+QLineEdit:focus {
+    border: 1px solid #fda528;
+    border-left: 3px solid #fda528;
+}
+
+QComboBox {
+    min-height: 40px;
+    max-height: 40px;
+
+    background-color: #1E1E1E;
+    color: #F4F4F4;
+
+    border: 1px solid #2E2E2E;
+    border-left: 3px solid #fda528;
+    border-radius: 6px;
+
+    padding-left: 12px;
+    padding-right: 32px;
+
+    font-size: 14px;
+}
+
+QComboBox:hover {
+    border: 1px solid #fda528;
+    border-left: 3px solid #fda528;
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: 32px;
+    background: transparent;
+}
+
+QComboBox::down-arrow {
+    image: url(frontend/assets/dropdown_icon.svg);
+    width: 12px;
+    height: 12px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #1E1E1E;
+    color: #F4F4F4;
+    border: 1px solid #2E2E2E;
+    selection-background-color: #A38A53;
+    selection-color: white;
+    font-size: 14px;
+}
+
+QPushButton#save_btn {
+    min-width: 100px;
+    max-width: 100px;
+
+    min-height: 42px;
+    max-height: 42px;
+
+    background-color: #fda528;
+    color: #121212;
+
+    border: 1px solid #fda528;
+    border-radius: 6px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QPushButton#save_btn:hover {
+    background-color: #ffb84d;
+    border: 1px solid #ffb84d;
+}
+
+QPushButton#save_btn:pressed {
+    background-color: #ffc978;
+    border: 1px solid #ffc978;
+}
+
+QPushButton#cancel_btn {
+    min-width: 100px;
+    max-width: 100px;
+
+    min-height: 42px;
+    max-height: 42px;
+
+    background-color: rgb(157, 157, 157);
+    color: #121212;
+
+    border: 1px solid #3A3A3A;
+    border-radius: 6px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QPushButton#cancel_btn:hover {
+    background-color: rgb(138, 138, 138);
+    color: #F4F4F4;
+
+    border: 1px solid #5A5A5A;
+}
+
+QPushButton#cancel_btn:pressed {
+    background-color: rgb(113, 113, 113);
+    color: #F4F4F4;
+
+    border: 1px solid #5A5A5A;
+}
+
+QFrame#frame_2{
+    background-color: #A38A53; 
+    border-radius: 12px;
+}
+"""
+
     def setup_ui(self):
         dialog_layout = QVBoxLayout(self)
         dialog_layout.setContentsMargins(10, 10, 10, 10)
 
-        wrapper = QWidget()
-        wrapper.setStyleSheet("""
-            QWidget { background-color: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 16px; }
-        """)
-        
+        card = QFrame()
+        card.setObjectName("card")
+
         shadow = QGraphicsDropShadowEffect(self)
         shadow.setBlurRadius(25)
         shadow.setXOffset(0)
         shadow.setYOffset(4)
         shadow.setColor(QColor(0, 0, 0, 180))
-        wrapper.setGraphicsEffect(shadow)
+        card.setGraphicsEffect(shadow)
 
-        wrapper_layout = QVBoxLayout(wrapper)
-        wrapper_layout.setContentsMargins(0, 0, 0, 30)
-        wrapper_layout.setSpacing(15)
+        card_layout = QVBoxLayout(card)
+        card_layout.setContentsMargins(0, 0, 0, 0)
+        card_layout.setSpacing(0)
+
+        header_frame = QFrame()
+        header_frame.setObjectName("header_frame")
+        header_frame.setFixedHeight(60)
+
+        header_layout = QVBoxLayout(header_frame)
+        header_layout.setContentsMargins(0, 0, 0, 0)
+        header_layout.setSpacing(0)
 
         title_text = "Edit Employee Details" if self.initial_data else "Add New Employee"
+
         header_bar = QLabel(title_text)
+        header_bar.setObjectName("title_2")
         header_bar.setAlignment(Qt.AlignCenter)
-        header_bar.setStyleSheet("""
-            QLabel {
-                background-color: #A38A53; color: #ffffff; font-size: 18px; font-weight: bold;
-                padding: 15px; border-top-left-radius: 14px; border-top-right-radius: 14px;
-                border-bottom-left-radius: 0px; border-bottom-right-radius: 0px; border: none;
-            }
-        """)
-        wrapper_layout.addWidget(header_bar)
-        wrapper_layout.addLayout(self.build_form_layout())
-        wrapper_layout.addLayout(self.build_button_layout())
-        dialog_layout.addWidget(wrapper)
+
+        header_layout.addWidget(header_bar)
+
+        body = QFrame()
+        body.setObjectName("body")
+
+        body_layout = QVBoxLayout(body)
+        body_layout.setContentsMargins(30, 20, 30, 30)
+        body_layout.setSpacing(15)
+
+        body_layout.addLayout(self.build_form_layout())
+        body_layout.addLayout(self.build_button_layout())
+
+        card_layout.addWidget(header_frame)
+        card_layout.addWidget(body)
+
+        dialog_layout.addWidget(card)
 
     def build_form_layout(self):
         form_layout = QVBoxLayout()
-        form_layout.setContentsMargins(30, 10, 30, 10)
+        form_layout.setContentsMargins(0, 0, 0, 0)
         form_layout.setSpacing(18)
 
-        input_css = """
-            QLineEdit, QComboBox {
-                background-color: #242424;
-                border: 1px solid #3a3a3a;
-                border-radius: 6px;
-                color: #ffffff;
-                padding: 0px 14px;
-                font-size: 14px;
-                min-height: 38px;
-            }
-            QLineEdit:focus, QComboBox:focus { border: 1px solid #fda528; }
-            QComboBox::drop-down { border: none; padding-right: 10px; }
-            QAbstractItemView { background-color: #242424; color: #ffffff; border: 1px solid #3a3a3a; selection-background-color: #A38A53; }
-        """
-        label_css = "QLabel { color: #E3E3E3; font-size: 14px; font-weight: bold; border: none; }"
-
         name_label = QLabel("Full Name")
-        name_label.setStyleSheet(label_css)
         self.name_input = QLineEdit()
         self.name_input.setPlaceholderText("Enter employee full name")
-        self.name_input.setStyleSheet(input_css)
+
         form_layout.addWidget(name_label)
         form_layout.addWidget(self.name_input)
 
         email_label = QLabel("Email Address")
-        email_label.setStyleSheet(label_css)
         self.email_input = QLineEdit()
         self.email_input.setPlaceholderText("name@example.com")
-        self.email_input.setStyleSheet(input_css)
+
         form_layout.addWidget(email_label)
         form_layout.addWidget(self.email_input)
 
         phone_label = QLabel("Phone Number")
-        phone_label.setStyleSheet(label_css)
         self.phone_input = QLineEdit()
         self.phone_input.setPlaceholderText("Enter phone number")
-        self.phone_input.setStyleSheet(input_css)
+
         form_layout.addWidget(phone_label)
         form_layout.addWidget(self.phone_input)
 
         if not self.initial_data:
             id_label = QLabel("Employee ID")
-            id_label.setStyleSheet(label_css)
             self.id_input = QLineEdit()
             self.id_input.setPlaceholderText("Enter employee ID")
-            self.id_input.setStyleSheet(input_css)
+
             form_layout.addWidget(id_label)
             form_layout.addWidget(self.id_input)
 
             perm_label = QLabel("Permission Level")
-            perm_label.setStyleSheet(label_css)
             self.perm_dropdown = QComboBox()
             self.perm_dropdown.setView(QListView())
             self.perm_dropdown.addItems(["Choose Permission Level", "Employee", "Admin"])
-            self.perm_dropdown.setStyleSheet(input_css)
+
             form_layout.addWidget(perm_label)
             form_layout.addWidget(self.perm_dropdown)
 
             pass_label = QLabel("Account Password")
-            pass_label.setStyleSheet(label_css)
             self.pass_input = QLineEdit()
             self.pass_input.setEchoMode(QLineEdit.Password)
             self.pass_input.setPlaceholderText("Enter account access password")
-            self.pass_input.setStyleSheet(input_css)
+
             form_layout.addWidget(pass_label)
             form_layout.addWidget(self.pass_input)
 
@@ -171,44 +336,24 @@ class AddEmployeeDialog(QDialog):
 
     def build_button_layout(self):
         btn_layout = QHBoxLayout()
-        btn_layout.setContentsMargins(30, 15, 30, 0)
-        btn_layout.setSpacing(15)
+        btn_layout.setContentsMargins(0, 10, 0, 0)
+        btn_layout.setSpacing(6)
 
-        action_text = "SAVE CHANGES" if self.initial_data else "ADD EMPLOYEE"
+        action_text = "SAVE CHANGES" if self.initial_data else "SAVE"
+
         save_btn = QPushButton(action_text)
+        save_btn.setObjectName("save_btn")
         save_btn.setCursor(Qt.PointingHandCursor)
-        save_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #fda528;
-                color: #121212;
-                font-weight: bold;
-                font-size: 14px;
-                min-height: 42px;
-                border-radius: 6px;
-                border: none;
-            }
-            QPushButton:hover { background-color: #FFB64F; }
-        """)
         save_btn.clicked.connect(self.validate_and_accept)
 
         cancel_btn = QPushButton("CANCEL")
+        cancel_btn.setObjectName("cancel_btn")
         cancel_btn.setCursor(Qt.PointingHandCursor)
-        cancel_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #e67e22;
-                color: #ffffff;
-                font-weight: bold;
-                font-size: 14px;
-                min-height: 42px;
-                border-radius: 6px;
-                border: none;
-            }
-            QPushButton:hover { background-color: #f39c12; }
-        """)
         cancel_btn.clicked.connect(self.reject)
 
         btn_layout.addWidget(save_btn)
         btn_layout.addWidget(cancel_btn)
+
         return btn_layout
 
     def prepopulate_fields(self):
@@ -216,7 +361,6 @@ class AddEmployeeDialog(QDialog):
         self.email_input.setText(self.initial_data["email"])
         self.phone_input.setText(self.initial_data["phone"])
 
-    # FIXED: Re-added the missing validation method that caused your crash!
     def validate_and_accept(self):
         if not self.name_input.text().strip() or not self.email_input.text().strip() or not self.phone_input.text().strip():
             QMessageBox.warning(self, "Invalid Entry Data", "All editable information fields must be answered before saving.")
@@ -235,10 +379,12 @@ class AddEmployeeDialog(QDialog):
             "email": self.email_input.text().strip(),
             "phone": self.phone_input.text().strip(),
         }
+
         if not self.initial_data:
             data["id"] = self.id_input.text().strip()
             data["permission"] = self.perm_dropdown.currentText()
             data["password"] = self.pass_input.text()
+
         return data
 
 
@@ -264,7 +410,7 @@ class EmployeesPage(QWidget):
 
         top_navigation_bar = QHBoxLayout()
         
-        self.back_btn = QPushButton("< Back")
+        self.back_btn = QPushButton("← Back")
         self.back_btn.setCursor(Qt.PointingHandCursor)
         self.back_btn.setStyleSheet("""
             QPushButton { background-color: #242424; color: #ffffff; border: 1px solid #3a3a3a; padding: 8px 16px; border-radius: 6px; font-weight: bold; }
