@@ -10,11 +10,16 @@ from backend.api.routers.inventory_router import inventory_router
 from backend.api.routers.stock_in_router import stock_in_router
 from backend.api.routers.stock_out_router import stock_out_router
 from backend.api.routers.stock_pull_router import stock_pull_router
+from backend.api.routers.rts_router import rts_router
 
 system_router = APIRouter(prefix="/system", tags=["system"])
 """Router for all endpoints."""
 
-__all__ = ["auth_router", "employee_router", "warehouse_router", "system_router", "role_router", "product_router", "inventory_router", "stock_in_router", "stock_out_router", "stock_pull_router"]
+__all__ = [
+    "auth_router", "employee_router", "warehouse_router",
+    "system_router", "role_router", "product_router", 
+    "inventory_router", "stock_in_router", "stock_out_router", 
+    "stock_pull_router", "rts_router"]
 
 
 # Inventory gets created with product *should be changed when multiple warehouses

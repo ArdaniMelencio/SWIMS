@@ -12,7 +12,7 @@ from backend.api.services.stock_pull_service import StockPullService
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.customer_service import CustomerService
 from backend.api.services.order_service import OrderService
-from backend.api.services.rts_service import ReturnToSeller
+from backend.api.services.rts_service import RTSService
 
 
 __all__ = [
@@ -20,4 +20,4 @@ __all__ = [
     "ProductService", "RoleService", "InventoryService", 
     "StockInService", "StockOutService", "StockPullService", 
     "AuditLogService", "CustomerService", "OrderService", 
-    "ReturnToSeller"]
+    "RTSService"]
