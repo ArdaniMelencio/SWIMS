@@ -30,7 +30,8 @@ class StockInService(BaseService[StockIn]):
         
         result = await acknowledgement_service.create({
             "employee_id":authorization.get("emp_id"),
-            "warehouse_id":1})
+            "warehouse_id":1,
+            "supplier_id":1})
         
         inventory = await inventory_service.get(payload.get("inventory_id")) or  Inventory
         inventory.system_count += payload.get("quantity_received") or 0
