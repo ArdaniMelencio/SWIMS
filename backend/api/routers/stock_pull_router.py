@@ -45,3 +45,10 @@ async def get_weekly(service : StockPullService = Depends(), authorization = Dep
         return await service.get_weekly()
     except Exception as e:
         raise HTTPException(status_code=500, detail="internal error")
+    
+@stock_pull_router.get("/get_monthly")
+async def get_monthly(service : StockPullService = Depends(), authorization = Depends(PermissionChecker("inventory.stocks.read"))):
+    try:
+        return await service.get_monthly()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="internal error")

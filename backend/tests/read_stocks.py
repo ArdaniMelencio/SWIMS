@@ -25,11 +25,41 @@ with setup() as auth:
         print("\t" + i.get("product_id"), i.get("quantity"))
     
     result = requests.get(
-        url="http://127.0.0.1:6700/inventory/stockpull/get_weekly",
+        url="http://127.0.0.1:6700/inventory/stockpull/get_monthly",
         headers=headers
     )
     
     print("Stock Pull Weekly Count")
+    for i in result.json():
+        print("\t" + i.get("product_id"), i.get("quantity"))
+    
+    print("\n\n")
+
+    
+    result = requests.get(
+        url="http://127.0.0.1:6700/inventory/stockin/get_monthly",
+        headers=headers
+    )
+        
+    print("Stock In Monthly Count")
+    for i in result.json():
+        print("\t" + i.get("product_id"), i.get("quantity"))
+    
+    result = requests.get(
+        url="http://127.0.0.1:6700/inventory/stockout/get_monthly",
+        headers=headers
+    )
+    
+    print("Stock Out Monthly Count")
+    for i in result.json():
+        print("\t" + i.get("product_id"), i.get("quantity"))
+    
+    result = requests.get(
+        url="http://127.0.0.1:6700/inventory/stockpull/get_monthly",
+        headers=headers
+    )
+    
+    print("Stock Pull Monthly Count")
     for i in result.json():
         print("\t" + i.get("product_id"), i.get("quantity"))
     

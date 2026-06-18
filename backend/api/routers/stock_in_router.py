@@ -17,7 +17,7 @@ from backend.core.exceptions import (
 from backend.core.token import PermissionChecker
 from backend.core.hashing import get_hashed
 from backend.api.services import *
-from shared.schemas.inventory_schema import CreateStockIn, GetDays
+from shared.schemas.inventory_schema import CreateStockIn, GetInventoryID
 
 
 stock_in_router = APIRouter(prefix="/stockin", tags=["inventory:stockin"])
@@ -45,9 +45,16 @@ async def get_weekly(service : StockInService = Depends(), authorization = Depen
     except Exception as e:
         raise HTTPException(status_code=500, detail="internal error")
     
+@stock_in_router.get("/get_monthly")
+async def get_monthly(service : StockInService = Depends(), authorization = Depends(PermissionChecker("inventory.stocks.read"))):
+    try:
+        return await service.get_monthly()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="internal error")
+    
 @stock_in_router.post("/get_day")
 async def get_day(
-    payload : GetDays, 
+    payload : GetInventoryID, 
     service : StockInService = Depends(),
     authorization = Depends(PermissionChecker("inventory.stocks.read"))
 ):

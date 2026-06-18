@@ -20,7 +20,7 @@ class InventoryService(BaseService[Inventory]):
     def __init__(self, session : AsyncSession = Depends(as_session)):
         super().__init__(Inventory, session)
 
-    async def lowest_stock(self):
+    async def lowest_stock(self): # change to min. cap
         stmt = (
             select(Inventory, Product.name)
             .join(Product, Product.sku == Inventory.sku)
@@ -43,56 +43,7 @@ class InventoryService(BaseService[Inventory]):
             "warehouse_id": inventory.warehouse_id
         }
         
-    async def get_stock_movement(self):
 
-        try:
-            
-            default_args = [AuditLog.employee_id, AuditLog.target_table, Product.name]
-            
-            stockins = select(StockIn.inventory_id, StockIn.quantity_received.label("quantity"), *default_args, StockIn.created_at).select_from(
-                StockIn).join_from(
-                StockIn, AuditLog, AuditLog.target_table == "stock_in"
-            ).join_from(
-                StockIn, Product, StockIn.inventory_id == Product.id
-            )
-            
-            stockouts = select(StockOut.inventory_id, StockOut.quantity_out.label("quantity"), *default_args, StockOut.created_at).select_from(
-                StockOut).join_from(
-                StockOut, AuditLog, AuditLog.target_table == "stock_out"
-            ).join_from(
-                StockOut, Product, StockOut.inventory_id == Product.id
-            )
-            
-            stockpulls = select(StockPull.inventory_id, StockPull.quantity_pulled.label("quantity"), *default_args, StockPull.created_at).select_from(
-                StockPull).join_from(
-                StockPull, AuditLog, AuditLog.target_table == "stock_pull"
-            ).join_from(
-                StockPull, Product, StockPull.inventory_id == Product.id
-            )
-            
-            statement = stockins.union(stockouts, stockpulls)
-            #statement = stockpulls.union(statement)
-            
-            result = (await self.session.execute(statement))
-            data_list = []
-            
-            for row in result:
-                
-                
-                row_dict = {
-                    "sku":row[0],
-                    "quantity":row[1],
-                    "emp_id":row[2],
-                    "type":row[3],
-                    "product_name":row[4],
-                    "created_at":row[5]
-                }
-                data_list.append(row_dict)
-                
-            return data_list
-        except Exception as e:
-            LOG.critical(e)
-            raise NoRecords
         
     async def get_days_stock_in(self, payload : dict):
         try:
@@ -263,37 +214,3 @@ class InventoryService(BaseService[Inventory]):
         except:
             raise
 
-    async def get_all_products(self):
-        try:
-            statement = select(Product.name, 
-                               Product.sku, 
-                               func.sum(StockIn.quantity_received).label("stock_in"),
-                               func.sum(StockPull.quantity_pulled).label("stock_pull"),
-                               func.sum(StockOut.quantity_out).label("stock_out"),
-                               (func.sum(StockIn.quantity_received)-func.sum(StockOut.quantity_out)).label("stock_count")
-                ).select_from(Product).join_from(
-                    Product, StockIn, Product.sku == StockIn.inventory_id
-                ).join_from(
-                    Product, StockPull, Product.sku == StockPull.inventory_id
-                ).join_from(
-                    Product, StockOut, Product.sku == StockOut.inventory_id
-                ).group_by(Product.sku).order_by(Product.sku.desc())
-
-            result = await self.session.execute(statement)
-            data_list = []
-            
-            for row in result:
-                data_list.append({
-                    "product_name":row[0],
-                    "inventory_id":row[1],
-                    "stock_in":row[2],
-                    "stock_pull":row[3],
-                    "stock_out":row[4],
-                    "stock_count":row[5]
-                })
-                
-            return data_list 
-
-        except Exception as e:
-            LOG.critical(e)
-            raise RecordException

@@ -3,7 +3,7 @@ import json
 
 from sqlalchemy.ext.asyncio     import AsyncSession
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy                 import func, select
+from sqlalchemy                 import and_, func, select
 from fastapi                    import Depends
 
 from backend.api.services.audit_service import AuditLogService
@@ -39,7 +39,31 @@ class StockPullService(BaseService[StockPull]):
     async def get_weekly(self):
         
         try:
-            statement = select(func.sum(StockPull.quantity_pulled).label("Total"), StockPull.inventory_id).where(StockPull.created_at > (datetime.datetime.now()- datetime.timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)).group_by(StockPull.inventory_id)
+            statement = select(func.sum(StockPull.quantity_pulled).label("Total"), Product.name).where(and_(
+                    StockPull.created_at > (datetime.datetime.now()- datetime.timedelta(weeks=1)).replace(
+                        hour=0, minute=0, second=0, microsecond=0),
+                    Product.id == StockPull.inventory_id)).group_by(StockPull.inventory_id)
+            result = (await self.session.execute(statement))
+            data_list = []
+            
+            for row in result:
+                data_dict = {
+                    "quantity":row[0],
+                    "product_id":row[1]
+                }
+                data_list.append(data_dict)
+            
+            return data_list
+        except IntegrityError as e:
+            raise RecordException
+        
+    async def get_monthly(self):
+        
+        try:
+            statement = select(func.sum(StockPull.quantity_pulled).label("Total"), Product.name).where(and_(
+                    StockPull.created_at > (datetime.datetime.now()- datetime.timedelta(weeks=4)).replace(
+                        hour=0, minute=0, second=0, microsecond=0),
+                    Product.id == StockPull.inventory_id)).group_by(StockPull.inventory_id)
             result = (await self.session.execute(statement))
             data_list = []
             

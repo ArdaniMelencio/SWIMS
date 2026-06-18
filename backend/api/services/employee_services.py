@@ -25,7 +25,7 @@ from backend.core.token import (
 from backend.core.hashing import compare_password
 from backend.db.models import Employee, Role, RolePermission
 from backend.db.session_helper import as_session
-from backend.api.services.base_service import BaseService
+from backend.api.services.base_service import BaseService, ModelType
 from shared.schemas import Login
 from shared.log_handler import LOG
 
@@ -194,3 +194,8 @@ class EmployeeService(BaseService[Employee]):
         await refresh_session(token["jti"])
         
         return access_token
+    
+    async def update_information(self, primary_key: Any, payload: dict) -> Optional[ModelType]:
+        
+        # Will do this mamaya i promise
+        return await super().update(primary_key, payload)

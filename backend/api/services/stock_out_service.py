@@ -9,7 +9,7 @@ from fastapi                    import Depends
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.inventory_service import InventoryService
 from backend.core.exceptions import RecordException
-from backend.db.models          import StockOut
+from backend.db.models          import Product, StockOut
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
 from shared.log_handler import LOG
@@ -40,7 +40,31 @@ class StockOutService(BaseService[StockOut]):
     async def get_weekly(self):
         
         try:
-            statement = select(func.sum(StockOut.quantity_out).label("Total"), StockOut.inventory_id).where(StockOut.created_at > (datetime.datetime.now()- datetime.timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)).group_by(StockOut.inventory_id)
+            statement = select(func.sum(StockOut.quantity_out).label("Total"), Product.name).where(and_(
+                    StockOut.created_at > (datetime.datetime.now()- datetime.timedelta(weeks=1)).replace(
+                        hour=0, minute=0, second=0, microsecond=0),
+                    Product.id == StockOut.inventory_id)).group_by(StockOut.inventory_id)
+            result = (await self.session.execute(statement))
+            data_list = []
+            
+            for row in result:
+                data_dict = {
+                    "quantity":row[0],
+                    "product_id":row[1]
+                }
+                data_list.append(data_dict)
+            
+            return data_list
+        except IntegrityError as e:
+            raise RecordException
+    
+    async def get_monthly(self):
+        
+        try:
+            statement = select(func.sum(StockOut.quantity_out).label("Total"), Product.name).where(and_(
+                    StockOut.created_at > (datetime.datetime.now()- datetime.timedelta(weeks=5)).replace(
+                        hour=0, minute=0, second=0, microsecond=0),
+                    Product.id == StockOut.inventory_id)).group_by(StockOut.inventory_id)
             result = (await self.session.execute(statement))
             data_list = []
             

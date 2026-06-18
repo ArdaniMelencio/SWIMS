@@ -1,3 +1,4 @@
+from backend.api.services.inventory_management_service import InventoryManagementService
 from backend.core.exceptions import ( 
     ActiveUserError,
     DomainException,
@@ -14,7 +15,7 @@ from shared.log_handler import LOG
 from shared.schemas import CreateInventory, ReadInventory
 from fastapi import APIRouter, Depends, HTTPException
 
-from shared.schemas.inventory_schema import GetDays
+from shared.schemas.inventory_schema import GetInventoryID
 
 
 inventory_router = APIRouter(prefix="/inventory", tags=["inventory"])
@@ -59,7 +60,7 @@ async def audit_logs(
         
 @inventory_router.get("/stock_movement")
 async def get_stock_movement(
-    service: InventoryService = Depends(),
+    service: InventoryManagementService = Depends(),
 ):
     try:
         return await service.get_stock_movement()
@@ -71,7 +72,7 @@ async def get_stock_movement(
         
 @inventory_router.post("/get_daily")
 async def get_daily(
-    payload : GetDays,
+    payload : GetInventoryID,
     service: InventoryService = Depends(),
     authorization = Depends(PermissionChecker("inventory.stocks.read"))
 ):
@@ -85,7 +86,7 @@ async def get_daily(
     
 @inventory_router.post("/get_weekly")
 async def get_weekly(
-    payload : GetDays,
+    payload : GetInventoryID,
     service: InventoryService = Depends(),
     authorization = Depends(PermissionChecker("inventory.stocks.read"))
 ):
@@ -99,7 +100,7 @@ async def get_weekly(
     
 @inventory_router.get("/product_inventory")
 async def get_all_products(
-    service : InventoryService = Depends(),
+    service : InventoryManagementService = Depends(),
     authorization = Depends(PermissionChecker("inventory.stocks.read"))
 ):
     try:
