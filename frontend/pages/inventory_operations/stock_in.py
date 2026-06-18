@@ -132,14 +132,7 @@ class AddStockDialog(QDialog):
         products = self.services.inventory_operation.get_inventory()
 
         for item in products:
-<<<<<<< Updated upstream
             self.sku_dropdown.addItem(item["inventory_id"])
-=======
-            if isinstance(item, dict):
-                self.sku_dropdown.addItem(item["sku"])
-            else:
-                self.sku_dropdown.addItem(item)
->>>>>>> Stashed changes
 
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
@@ -283,16 +276,8 @@ class StockInPage(QWidget):
         inventories = self.services.inventory_operation.get_inventory()
 
         for item in inventories:
-<<<<<<< Updated upstream
             self.sku_filter.addItem(item["inventory_id"])
         self.sku_filter.setStyleSheet("""
-=======
-            if isinstance(item, dict):
-                self.sku_filter.addItem(item["sku"])
-        else:
-                self.sku_filter.addItem(item)
-                self.sku_filter.setStyleSheet("""
->>>>>>> Stashed changes
             QComboBox {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
                 border-left: 3px solid #FFD8A1; border-radius: 5px; padding: 10px 12px; font-size: 14px;
