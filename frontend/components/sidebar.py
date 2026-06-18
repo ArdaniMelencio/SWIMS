@@ -43,13 +43,13 @@ class Sidebar(QWidget):
         self.sub_db_layout.setSpacing(0)
 
         self.inventory_btn = QPushButton("  —  Inventory")
-        self.rts_btn = QPushButton("  —  RTS")
+        #self.rts_btn = QPushButton("  —  RTS")
 
         self.sub_db_layout.addWidget(self.inventory_btn)
         self.inventory_btn.clicked.connect(lambda: self.navigate("inventory"))
 
-        self.sub_db_layout.addWidget(self.rts_btn)
-        self.rts_btn.clicked.connect(lambda: self.navigate("rts"))
+        #self.sub_db_layout.addWidget(self.rts_btn)
+        #self.rts_btn.clicked.connect(lambda: self.navigate("rts"))
 
         self.layout.addWidget(self.sub_db_menu)
 
@@ -117,7 +117,7 @@ class Sidebar(QWidget):
 
         self.rts_record_btn = QPushButton("  —  RTS Record")
         self.rts_status_btn = QPushButton("  —  RTS Status")
-        self.rts_report_btn = QPushButton("  —  RTS Report")
+        #self.rts_report_btn = QPushButton("  —  RTS Report")
 
         self.sub_rtsM_layout.addWidget(self.rts_record_btn)
         self.rts_record_btn.clicked.connect(lambda: self.navigate("rts_record"))
@@ -125,8 +125,8 @@ class Sidebar(QWidget):
         self.sub_rtsM_layout.addWidget(self.rts_status_btn)
         self.rts_status_btn.clicked.connect(lambda: self.navigate("rts_status"))
 
-        self.sub_rtsM_layout.addWidget(self.rts_report_btn)
-        self.rts_report_btn.clicked.connect(lambda: self.navigate("rts_report"))
+        #self.sub_rtsM_layout.addWidget(self.rts_report_btn)
+        #self.rts_report_btn.clicked.connect(lambda: self.navigate("rts_report"))
 
         self.layout.addWidget(self.sub_rtsM_menu)
 

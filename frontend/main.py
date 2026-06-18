@@ -68,7 +68,7 @@ class MainWindow(QMainWindow):
     def setup_pages(self):
         page_classes = {
             "inventory": InventoryPage,
-            "rts": RTSPage,
+            #"rts": RTSPage,
             "inventory_report": InventoryReportPage,
             "product_inventory": ProductInventoryPage,
             "stock_movement": StockMovementPage,
@@ -76,7 +76,7 @@ class MainWindow(QMainWindow):
             "stock_out": StockOutPage,
             "stock_pull": StockPullPage,
             "rts_record": RTSRecordPage,
-            "rts_report": RTSReportPage,
+            #"rts_report": RTSReportPage,
             "rts_status": RTSStatusPage,
         }
 
@@ -101,7 +101,7 @@ class MainWindow(QMainWindow):
 
         self.page_titles = {
             "inventory": "INVENTORY",
-            "rts": "RTS",
+            #"rts": "RTS",
             "inventory_report": "INVENTORY REPORT",
             "product_inventory": "PRODUCT INVENTORY",
             "stock_movement": "STOCK MOVEMENT",
@@ -109,7 +109,7 @@ class MainWindow(QMainWindow):
             "stock_out": "STOCK OUT",
             "stock_pull": "STOCK PULL",
             "rts_record": "RTS RECORDS",
-            "rts_report": "RTS REPORTS",
+            #"rts_report": "RTS REPORTS",
             "rts_status": "RTS STATUS",
         }
 
