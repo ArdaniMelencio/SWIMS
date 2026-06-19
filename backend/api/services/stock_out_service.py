@@ -8,7 +8,8 @@ from fastapi                    import Depends
 
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.inventory_service import InventoryService
-from backend.core.exceptions import InventoryStockLow, RecordException
+from backend.api.services.stock_pull_service import StockPullService
+from backend.core.exceptions import InventoryStockLow, RecordException, StockPullLow
 from backend.db.models          import AuditLog, Product, StockOut
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
@@ -21,10 +22,12 @@ class StockOutService(BaseService[StockOut]):
 
     async def create_stockout(self, payload, authorization):
         inventory_service = InventoryService(self.session)
+        stock_pull_service = StockPullService(self.session)
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
-      
-        if payload.get("quantity_out") > payload["inventory"].system_count:
-            raise InventoryStockLow
+        stock_pull = await stock_pull_service.get_all_of_key(payload.get("inventory_id"))
+
+        if (payload.get("quantity_out") or 0) > stock_pull - (await self.get_all_of_key(payload.get("inventory_id"))):
+            raise StockPullLow  
         
         payload["inventory"].system_count -= payload.get("quantity_out") or 0
 
@@ -143,3 +146,11 @@ class StockOutService(BaseService[StockOut]):
         except Exception as e:
             LOG.critical(e)
             raise RecordException
+        
+    async def get_all_of_key(self, primary_key : any):
+        try:
+            statement = select(func.sum(StockOut.quantity_out)).where(StockOut.inventory_id == primary_key)
+
+            return (await self.session.execute(statement)).scalar_one_or_none()
+        except:
+            raise

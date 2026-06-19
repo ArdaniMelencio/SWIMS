@@ -23,7 +23,7 @@ class StockPullService(BaseService[StockPull]):
         
         inventory_service = InventoryService(self.session)
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
-        if payload.get("quantity_out") or 0 > payload["inventory"].system_count:
+        if (payload.get("quantity_out") or 0) > payload["inventory"].system_count:
             raise InventoryStockLow
         stockpull = await super().create(payload)
         
@@ -140,3 +140,11 @@ class StockPullService(BaseService[StockPull]):
             ]
         except IntegrityError as e:
             raise RecordException
+        
+    async def get_all_of_key(self, primary_key : any):
+        try:
+            statement = select(func.sum(StockPull.quantity_pulled)).where(StockPull.inventory_id == primary_key)
+
+            return (await self.session.execute(statement)).scalar_one_or_none()
+        except:
+            raise
