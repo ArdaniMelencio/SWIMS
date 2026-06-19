@@ -69,6 +69,21 @@ class InventoryPage(QMainWindow):
         )
         self.setStyleSheet(load_style("inv_db_style.qss"))
 
+    def load_data(self):
+        self.load_dashboard_data()
+
+        while self.left_column.count():
+            item = self.left_column.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+        while self.right_column.count():
+            item = self.right_column.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+        self.build_dashboard()
+
     def setup_layout(self):
         main_widget = QWidget()
         main_widget.setObjectName("DashboardCentralWidget")
@@ -222,9 +237,9 @@ class InventoryPage(QMainWindow):
         notif_layout.addWidget(notif_title)
 
         ACTION_LABELS = {
-            "stock_in": "stocked in",
             "stock_out": "stocked out",
             "stock_pull": "pulled",
+            "stock_in": "stocked in",
             "return_to_seller": "returned to seller",
         }
         for empname, action, qty, product in self.action_done():
@@ -256,6 +271,12 @@ class InventoryPage(QMainWindow):
     def action_done(self):
         if not self.notifications_data:
             return []
+
+        action_map = {
+            "stock_pull": "pulled",
+            "stock_in": "received",
+            "stock_out": "released",
+        }
 
         return [
             (

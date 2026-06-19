@@ -2,7 +2,7 @@ from datetime import timedelta
 import datetime
 import json
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import String, and_, cast, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio     import AsyncSession
 from fastapi                    import Depends
@@ -13,7 +13,7 @@ from backend.api.services.audit_service import AuditLogService
 from backend.api.services.employee_services import EmployeeService
 from backend.api.services.inventory_service import InventoryService
 from backend.core.exceptions import RecordException
-from backend.db.models          import Acknowledgement, Employee, Inventory, Product, StockIn
+from backend.db.models          import Inventory, Product, StockIn, AuditLog
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
 from shared.log_handler import LOG
@@ -55,6 +55,59 @@ class StockInService(BaseService[StockIn]):
         
         return stockin
     
+    async def read_stockin(self):
+        
+        try:
+            subquery = select(AuditLog.employee_id).where(and_(
+                AuditLog.target_id == StockIn.id,
+                AuditLog.target_table == "stock_out"
+            )).scalar_subquery()
+            
+            statement = select(Product.name, Product.sku, StockIn.quantity_out, subquery.label("emp_id")
+                ).select_from(StockIn
+                    ).where(StockIn.inventory_id == Product.id)
+            result = (await self.session.execute(statement))
+            data_list = []
+            for row in result:
+                data_list.append({
+                    "product_name":row[0],
+                    "inventory_id":row[1],
+                    "quantity_in":row[2], 
+                    "employee_id":row[3]                                                        
+                })
+            
+            return data_list
+        except IntegrityError:
+            raise RecordException
+    
+    async def read_stockin(self):
+        try:
+            emp_subquery = select(AuditLog.employee_id).where(
+                and_(
+                    AuditLog.target_id == cast(StockIn.id, String),
+                    AuditLog.target_table == "stock_in"
+                )
+            ).scalar_subquery()
+
+            statement = select(
+                StockIn.inventory_id,
+                StockIn.quantity_received,
+                emp_subquery.label("employee_id")
+            )
+            result = await self.session.execute(statement)
+            data_list = []
+            for row in result:
+                data_list.append({
+                    "inventory_id":  row[0],
+                    "quantity_box":  row[1],
+                    "quantity_per_box": 1,
+                    "employee_id":   row[2] or "N/A"
+                })
+            return data_list
+        except IntegrityError as e:
+            LOG.critical(e)
+            raise RecordException
+
     async def get_weekly(self):
         
         try:

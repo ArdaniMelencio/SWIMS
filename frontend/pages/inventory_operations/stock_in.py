@@ -230,6 +230,7 @@ class StockInPage(QWidget):
 
         self.setup_layouts()
         self.setup_table()
+        self.load_data()
 
     def setup_layouts(self):
         """Initializes fundamental page layouts and multi-field filtering query search components."""
@@ -269,10 +270,14 @@ class StockInPage(QWidget):
         self.sku_filter = QComboBox()
         self.sku_filter.setView(QListView())
         self.sku_filter.addItem("All SKUs")
+        '''inventories = self.services.inventory_operation.get_inventory()
+
+        for item in inventories:
+            self.sku_filter.addItem(item["sku"])'''
         inventories = self.services.inventory_operation.get_inventory()
 
         for item in inventories:
-            self.sku_filter.addItem(item["sku"])
+            self.sku_filter.addItem(item["inventory_id"])
         self.sku_filter.setStyleSheet("""
             QComboBox {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
@@ -371,13 +376,22 @@ class StockInPage(QWidget):
                 )
                 return
             
-            new_row_items = [
-                QStandardItem(data["inventory_id"]),
-                QStandardItem(data["qty_box"]),
-                QStandardItem(data["qty_per_box"]),
-                QStandardItem(self.services.inventory_operation.session.employee_id)
+            self.load_data()
+    
+    def load_data(self):
+        self.table_model.removeRows(0, self.table_model.rowCount())
+
+        records = self.services.inventory_operation.get_stock_in()
+
+        for item in records:
+            row = [
+                QStandardItem(str(item["inventory_id"])),
+                QStandardItem(str(item["quantity_box"])),
+                QStandardItem(str(item["quantity_per_box"])),
+                QStandardItem(str(item["employee_id"]))
             ]
-            self.table_model.appendRow(new_row_items)
+
+            self.table_model.appendRow(row)
 
 
 if __name__ == "__main__":

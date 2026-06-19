@@ -10,10 +10,17 @@ class InventoryOperationService:
             f"{self.session.base_url}/inventory/read",
             headers=self.session.get_headers()
         )
-
         if response.status_code != 200:
             return []
+        return response.json()
 
+    def get_stock_in(self):
+        response = requests.get(
+            f"{self.session.base_url}/inventory/stockin/read",
+            headers=self.session.get_headers()
+        )
+        if response.status_code != 200:
+            return []
         return response.json()
 
     def stock_in(self, data):
