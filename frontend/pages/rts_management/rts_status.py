@@ -422,8 +422,8 @@ class RTSStatusPage(QWidget):
 
         for record in records:
             row = [
-                QStandardItem(str(record["waybill_number"])),
-                QStandardItem(str(record["reason_of_return"])),
+                QStandardItem(str(record["waybill"])),
+                QStandardItem(str(record["reason"])),
                 QStandardItem(str(record["received_date"])),
                 QStandardItem(str(record["call_date"])),
                 QStandardItem(str(record["status"])),
