@@ -34,10 +34,10 @@ class StockInProxyModel(QSortFilterProxyModel):
         model = self.sourceModel()
         
         # Grab cell values across all remaining target columns
-        sku_val     = (model.index(source_row, 0, source_parent).data() or "").strip()
-        qty_box_val = (model.index(source_row, 1, source_parent).data() or "").strip()
-        qty_per_val = (model.index(source_row, 2, source_parent).data() or "").strip()
-        emp_val     = (model.index(source_row, 3, source_parent).data() or "").lower()
+        name_val = (model.index(source_row, 0, source_parent).data() or "").strip()
+        sku_val  = (model.index(source_row, 1, source_parent).data() or "").lower()
+        qty_val  = (model.index(source_row, 2, source_parent).data() or "").strip()
+        emp_val  = (model.index(source_row, 3, source_parent).data() or "").lower()
 
         # SKU drop-down criteria check
         sku_ok = (sku_val == self._sku_filter) if self._sku_filter else True
@@ -46,10 +46,10 @@ class StockInProxyModel(QSortFilterProxyModel):
         search_ok = True
         if self._search_query:
             search_ok = (
-                (self._search_query in sku_val.lower()) or 
-                (self._search_query in qty_box_val) or 
-                (self._search_query in qty_per_val) or 
-                (self._search_query in emp_val)
+                self._search_query in name_val.lower() or
+                self._search_query in sku_val or
+                self._search_query in qty_val or
+                self._search_query in emp_val
             )
 
         return sku_ok and search_ok
@@ -312,7 +312,7 @@ class StockInPage(QWidget):
         """Constructs localized table attributes mapped down into our proxy routing layer rules."""
         self.table_model = QStandardItemModel()
         # Removed "Acknowledgement" column header
-        self.table_model.setHorizontalHeaderLabels(["SKU", "Quantity (Box)", "Quantity per Box", "Employee ID"])
+        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Quantity (per Product)", "Employee ID"])
         
         self.proxy_model = StockInProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
@@ -382,15 +382,17 @@ class StockInPage(QWidget):
         self.table_model.removeRows(0, self.table_model.rowCount())
 
         records = self.services.inventory_operation.get_stock_in()
-        
-        for item in records:
-            
-            row = [
-                QStandardItem(str(item["inventory_id"])),
-                QStandardItem(str(item["quantity_received"]))
-            ]
 
-            self.table_model.appendRow(row)
+        if not records:
+            return
+
+        for item in records:
+            self.table_model.appendRow([
+                QStandardItem(str(item.get("product_name", ""))),
+                QStandardItem(str(item.get("inventory_id", ""))),
+                QStandardItem(str(item.get("quantity_in", ""))),
+                QStandardItem(str(item.get("employee_id", "")))
+            ])
 
 
 if __name__ == "__main__":
