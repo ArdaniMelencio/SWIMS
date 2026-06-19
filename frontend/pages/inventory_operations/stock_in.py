@@ -279,7 +279,7 @@ class StockInPage(QWidget):
         
         for item in inventories:
             if isinstance(item, str): return 
-            self.sku_filter.addItem(item["inventory_id"])
+            self.sku_filter.addItem(item.get("inventory_id"))
         self.sku_filter.setStyleSheet("""
             QComboBox {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;

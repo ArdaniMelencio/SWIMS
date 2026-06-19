@@ -274,7 +274,9 @@ class StockPullPage(QWidget):
         for item in inventories:
             if isinstance(item, str): return 
 
-            self.product_filter.addItem(item["inventory_id"])
+            self.product_filter.addItem(
+                item.get("inventory_id")
+            )
         self.product_filter.setStyleSheet("""
             QComboBox {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;

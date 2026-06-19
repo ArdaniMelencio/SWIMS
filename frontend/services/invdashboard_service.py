@@ -25,7 +25,7 @@ class InventoryDashboardService:
         if result.status_code != 200:
             return None
 
-        return result.json()
+        return result.json()[:2]
 
     def stock_pull(self):
         result = requests.get(
