@@ -152,7 +152,7 @@ class DispatchStockDialog(QDialog):
 
         for item in inventories:
             self.sku_dropdown.addItem(
-                item["sku"]
+                item["inventory_id"]
             )
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
@@ -241,7 +241,7 @@ class StockOutPage(QWidget):
         self.setup_layouts()
         self.setup_table()
 
-        self.load_stock_outs()
+        self.load_data()
 
     def setup_layouts(self):
         """Builds standardized bounding paddings and initializes interactive multi-field filters."""
@@ -370,13 +370,13 @@ class StockOutPage(QWidget):
             result = self.services.inventory_operation.stock_out(payload)
 
             if result:
-                self.load_stock_outs()
+                self.load_data()
 
-    def load_stock_outs(self):
+    def load_data(self):
         self.table_model.removeRows(0, self.table_model.rowCount())
 
         stock_outs = self.services.inventory_operation.get_stock_outs()
-        
+
         if not stock_outs:
             return
 

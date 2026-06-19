@@ -23,7 +23,7 @@ class Ui_Dialog(object):
     def setupUi(self, Dialog):
         if not Dialog.objectName():
             Dialog.setObjectName(u"Dialog")
-        Dialog.resize(623, 481)
+        Dialog.resize(623, 464)
         Dialog.setStyleSheet(u"QDialog#Dialog{\n"
 "    background-color: transparent;\n"
 "}\n"
@@ -116,7 +116,7 @@ class Ui_Dialog(object):
 "}\n"
 "\n"
 "QComboBox::down-arrow {\n"
-"    image: url(frontend/assets/dropdown_icon.svg);\n"
+"    image: url(frontend/assets/dropdown.svg);\n"
 "    width: 12px;\n"
 "    height: 12px;\n"
 "}\n"
@@ -124,8 +124,8 @@ class Ui_Dialog(object):
 "QComboBox QAbstractItemView {\n"
 "    background-color: #1E1E1E;\n"
 "    color: #F4F4F4;\n"
-"    borde"
-                        "r: 1px solid #2E2E2E;\n"
+"    border: 1p"
+                        "x solid #2E2E2E;\n"
 "    selection-background-color: #A38A53;\n"
 "    selection-color: white;\n"
 "    font-size: 14px;\n"
@@ -173,8 +173,8 @@ class Ui_Dialog(object):
 "    border-radius: 6px;\n"
 "\n"
 "    font-size: 14px;\n"
-"    f"
-                        "ont-weight: 600;\n"
+"    font-w"
+                        "eight: 600;\n"
 "}\n"
 "\n"
 "QPushButton#cancel_btn:hover {\n"
@@ -229,18 +229,18 @@ class Ui_Dialog(object):
         self.body.setFrameShadow(QFrame.Raised)
         self.nameenter = QLineEdit(self.body)
         self.nameenter.setObjectName(u"nameenter")
-        self.nameenter.setGeometry(QRect(0, 54, 599, 42))
+        self.nameenter.setGeometry(QRect(0, 40, 599, 42))
         self.status = QLabel(self.body)
         self.status.setObjectName(u"status")
-        self.status.setGeometry(QRect(0, 103, 599, 51))
+        self.status.setGeometry(QRect(0, 90, 599, 51))
         self.status_combobox = QComboBox(self.body)
         self.status_combobox.addItem("")
         self.status_combobox.addItem("")
         self.status_combobox.setObjectName(u"status_combobox")
-        self.status_combobox.setGeometry(QRect(0, 161, 599, 42))
+        self.status_combobox.setGeometry(QRect(0, 130, 599, 42))
         self.widget = QWidget(self.body)
         self.widget.setObjectName(u"widget")
-        self.widget.setGeometry(QRect(0, 316, 599, 66))
+        self.widget.setGeometry(QRect(0, 290, 599, 66))
         self.horizontalLayout_2 = QHBoxLayout(self.widget)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
         self.horizontalSpacer = QSpacerItem(120, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
@@ -251,6 +251,10 @@ class Ui_Dialog(object):
         self.save_btn.setObjectName(u"save_btn")
 
         self.horizontalLayout_2.addWidget(self.save_btn)
+
+        self.horizontalSpacer_3 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_2.addItem(self.horizontalSpacer_3)
 
         self.cancel_btn = QPushButton(self.widget)
         self.cancel_btn.setObjectName(u"cancel_btn")
@@ -266,10 +270,10 @@ class Ui_Dialog(object):
         self.warehousename.setGeometry(QRect(0, -3, 599, 50))
         self.entercapacity = QLineEdit(self.body)
         self.entercapacity.setObjectName(u"entercapacity")
-        self.entercapacity.setGeometry(QRect(0, 267, 599, 42))
+        self.entercapacity.setGeometry(QRect(0, 220, 599, 42))
         self.capacity = QLabel(self.body)
         self.capacity.setObjectName(u"capacity")
-        self.capacity.setGeometry(QRect(0, 210, 599, 50))
+        self.capacity.setGeometry(QRect(0, 180, 599, 50))
 
         self.verticalLayout.addWidget(self.body)
 
@@ -290,8 +294,8 @@ class Ui_Dialog(object):
         self.status_combobox.setItemText(0, QCoreApplication.translate("Dialog", u"Active", None))
         self.status_combobox.setItemText(1, QCoreApplication.translate("Dialog", u"Inactive", None))
 
-        self.save_btn.setText(QCoreApplication.translate("Dialog", u"Save", None))
-        self.cancel_btn.setText(QCoreApplication.translate("Dialog", u"Cancel", None))
+        self.save_btn.setText(QCoreApplication.translate("Dialog", u"SAVE", None))
+        self.cancel_btn.setText(QCoreApplication.translate("Dialog", u"CANCEL", None))
         self.warehousename.setText(QCoreApplication.translate("Dialog", u"Warehouse Name", None))
         self.entercapacity.setPlaceholderText(QCoreApplication.translate("Dialog", u"Enter warehouse capacity", None))
         self.capacity.setText(QCoreApplication.translate("Dialog", u"Capacity", None))

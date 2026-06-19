@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout, QVBoxLayout, QStackedWidget
 )
 from PySide6.QtGui import QIcon
+from PySide6.QtCore import QTimer
 from frontend.core.session import session
 from frontend.components import Sidebar, Topbar
 from frontend.windows import LoginWindow
@@ -33,6 +34,9 @@ class MainWindow(QMainWindow):
         self.setup_ui()
         self.setup_pages()
         self.setup_connections()
+        self.refresh_timer = QTimer(self)
+        self.refresh_timer.timeout.connect(self.refresh_current_page)
+        self.refresh_timer.start(30000)
 
     def setup_window(self):
         self.setWindowTitle("SWIMS - Zenith™")
@@ -168,6 +172,12 @@ class MainWindow(QMainWindow):
 
         self.new_main_window = MainWindow(self.session)
         self.new_main_window.show()
+
+    def refresh_current_page(self):
+        current_page = self.pages.currentWidget()
+
+        if hasattr(current_page, "load_data"):
+            current_page.load_data()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

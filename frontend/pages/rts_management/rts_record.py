@@ -6,7 +6,8 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, Signal, QRegularExpression, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValidator, QRegularExpressionValidator, QColor
-
+from frontend.services.service_container import ServiceContainer
+from frontend.core.session import session
 
 PLATFORMS = ["Shopee", "Shopify", "Lazada", "TikTok Shop"]
 
@@ -53,7 +54,7 @@ class AddRecordDialog(QDialog):
     """
     Modal Dialog frame form layout for recording outbound return-to-seller requests (RTS).
     """
-    def __init__(self, parent=None):
+    def __init__(self, services, parent=None):
         super().__init__(parent)
         self.setup_window_properties()
         self.setup_ui()
@@ -219,11 +220,12 @@ class RTSRecordPage(QWidget):
     """Main dashboard presentation grid page layout tracking verified RTS return records."""
     record_added = Signal(str)
 
-    def __init__(self, services=None, current_user="admin"):
+    def __init__(self, services):
         super().__init__()
-        self.current_user = current_user
+        self.services = services
         self.setup_data_table()
         self.setup_base_layouts()
+        self.load_data()
 
     def setup_base_layouts(self):
         """Initializes application layout windows and configures dual-filtering query options."""
@@ -341,7 +343,7 @@ class RTSRecordPage(QWidget):
 
     def handle_add_record_popup(self):
         """Launches popout overlay and appends validated rows into database grids."""
-        dialog = AddRecordDialog(self)
+        dialog = AddRecordDialog(self.services, self)
         if self.window():
             main_geo = self.window().geometry()
             dialog.move(
@@ -351,23 +353,41 @@ class RTSRecordPage(QWidget):
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
             
-            # TODO: Backend Database Integration Hooks
-            # payload = {"waybill": data["waybill"], "platform": data["platform"], "sku": data["sku"], "qty": int(data["qty"]), "logger": self.current_user}
-            # requests.post("http://127.0.0.1:8000/system/rts/add-record", json=payload)
+            payload = {
+                "waybill_number": data["waybill"],
+                "platform": data["platform"],
+                "inventory_id": data["sku"],
+                "quantity": int(data["qty"])
+            }
 
+            result = self.services.rts_management.create_rts(payload)
+
+            if result:
+                self.load_data()
+
+    def load_data(self):
+        self.table_model.removeRows(0, self.table_model.rowCount())
+
+        records = self.services.rts_management.get_rts_records()
+
+        if not records:
+            return
+
+        for item in records:
             self.table_model.appendRow([
-                QStandardItem(data["waybill"]),
-                QStandardItem(data["platform"]),
-                QStandardItem(data["sku"]),
-                QStandardItem(data["qty"]),
-                QStandardItem(str(self.current_user)),
+                QStandardItem(str(item.get("waybill_number", ""))),
+                QStandardItem(str(item.get("platform", ""))),
+                QStandardItem(str(item.get("inventory_id", ""))),
+                QStandardItem(str(item.get("quantity", ""))),
+                QStandardItem(str(item.get("employee_id", "")))
             ])
-            self.record_added.emit(data["waybill"])
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setStyleSheet("QWidget { background-color: #121212; }")
-    window = RTSRecordPage(current_user="EmpAdminTest")
+
+    services = ServiceContainer(session)
+    window = RTSRecordPage(services=services)
     window.show()
     sys.exit(app.exec())

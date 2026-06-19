@@ -34,10 +34,10 @@ class StockInProxyModel(QSortFilterProxyModel):
         model = self.sourceModel()
         
         # Grab cell values across all remaining target columns
-        sku_val     = (model.index(source_row, 0, source_parent).data() or "").strip()
-        qty_box_val = (model.index(source_row, 1, source_parent).data() or "").strip()
-        qty_per_val = (model.index(source_row, 2, source_parent).data() or "").strip()
-        emp_val     = (model.index(source_row, 3, source_parent).data() or "").lower()
+        name_val = (model.index(source_row, 0, source_parent).data() or "").strip()
+        sku_val  = (model.index(source_row, 1, source_parent).data() or "").lower()
+        qty_val  = (model.index(source_row, 2, source_parent).data() or "").strip()
+        emp_val  = (model.index(source_row, 3, source_parent).data() or "").lower()
 
         # SKU drop-down criteria check
         sku_ok = (sku_val == self._sku_filter) if self._sku_filter else True
@@ -46,10 +46,10 @@ class StockInProxyModel(QSortFilterProxyModel):
         search_ok = True
         if self._search_query:
             search_ok = (
-                (self._search_query in sku_val.lower()) or 
-                (self._search_query in qty_box_val) or 
-                (self._search_query in qty_per_val) or 
-                (self._search_query in emp_val)
+                self._search_query in name_val.lower() or
+                self._search_query in sku_val or
+                self._search_query in qty_val or
+                self._search_query in emp_val
             )
 
         return sku_ok and search_ok
@@ -132,14 +132,7 @@ class AddStockDialog(QDialog):
         products = self.services.inventory_operation.get_inventory()
 
         for item in products:
-<<<<<<< Updated upstream
-            self.sku_dropdown.addItem(item["inventory_id"])
-=======
-            if isinstance(item, dict):
-                self.sku_dropdown.addItem(item["sku"])
-            else:
-                self.sku_dropdown.addItem(item)
->>>>>>> Stashed changes
+            self.sku_dropdown.addItem(item.get("inventory_id"))
 
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
@@ -237,6 +230,7 @@ class StockInPage(QWidget):
 
         self.setup_layouts()
         self.setup_table()
+        self.load_data()
 
     def setup_layouts(self):
         """Initializes fundamental page layouts and multi-field filtering query search components."""
@@ -283,16 +277,8 @@ class StockInPage(QWidget):
         inventories = self.services.inventory_operation.get_inventory()
 
         for item in inventories:
-<<<<<<< Updated upstream
             self.sku_filter.addItem(item["inventory_id"])
         self.sku_filter.setStyleSheet("""
-=======
-            if isinstance(item, dict):
-                self.sku_filter.addItem(item["sku"])
-        else:
-                self.sku_filter.addItem(item)
-                self.sku_filter.setStyleSheet("""
->>>>>>> Stashed changes
             QComboBox {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
                 border-left: 3px solid #FFD8A1; border-radius: 5px; padding: 10px 12px; font-size: 14px;
@@ -326,7 +312,7 @@ class StockInPage(QWidget):
         """Constructs localized table attributes mapped down into our proxy routing layer rules."""
         self.table_model = QStandardItemModel()
         # Removed "Acknowledgement" column header
-        self.table_model.setHorizontalHeaderLabels(["SKU", "Quantity (Box)", "Quantity per Box", "Employee ID"])
+        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Quantity (per Product)", "Employee ID"])
         
         self.proxy_model = StockInProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
@@ -390,13 +376,23 @@ class StockInPage(QWidget):
                 )
                 return
             
-            new_row_items = [
-                QStandardItem(data["inventory_id"]),
-                QStandardItem(data["qty_box"]),
-                QStandardItem(data["qty_per_box"]),
-                QStandardItem(self.services.inventory_operation.session.employee_id)
-            ]
-            self.table_model.appendRow(new_row_items)
+            self.load_data()
+    
+    def load_data(self):
+        self.table_model.removeRows(0, self.table_model.rowCount())
+
+        records = self.services.inventory_operation.get_stock_in()
+
+        if not records:
+            return
+
+        for item in records:
+            self.table_model.appendRow([
+                QStandardItem(str(item.get("product_name", ""))),
+                QStandardItem(str(item.get("inventory_id", ""))),
+                QStandardItem(str(item.get("quantity_in", ""))),
+                QStandardItem(str(item.get("employee_id", "")))
+            ])
 
 
 if __name__ == "__main__":
