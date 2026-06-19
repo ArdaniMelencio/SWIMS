@@ -9,6 +9,7 @@ from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QIntValida
 from frontend.services.service_container import ServiceContainer
 from frontend.core.session import session
 
+import requests
 PLATFORMS = ["Shopee", "Shopify", "Lazada", "TikTok Shop"]
 
 
@@ -139,7 +140,12 @@ class AddRecordDialog(QDialog):
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
-        self.sku_dropdown.addItems(["Choose Product SKU", "hairdensityspray", "tallowcleanser", "tallowcream", "tallowdaycream"])
+        self.sku_dropdown.addItems(
+        requests.get(
+                url="http://127.0.0.1:6700/system/product/read",
+                headers=session.get_headers()
+            ).json())
+
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)

@@ -38,3 +38,9 @@ class RTSManagementService:
             return []
 
         return response.json()
+    
+    def get_rts_products(self):
+        response = requests.get(
+            f"{self.session.base_url}/system/product/read",
+            headers=self.session.get_headers()
+        )

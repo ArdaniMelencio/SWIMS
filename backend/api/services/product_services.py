@@ -1,5 +1,6 @@
 import json
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio     import AsyncSession
 from fastapi                    import Depends
 
@@ -49,3 +50,11 @@ class ProductService(BaseService[Product]):
         })
         
         return result
+    
+    async def get_all_product_sku(self):
+        try:
+            statement = select(Product.sku)
+            return (await self.session.execute(statement)).scalars().all()
+
+        except:
+            raise
