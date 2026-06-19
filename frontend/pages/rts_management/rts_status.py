@@ -6,7 +6,8 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QDate, QRegularExpression, QSortFilterProxyModel
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QRegularExpressionValidator, QColor
-
+from frontend.services.service_container import ServiceContainer
+from frontend.core.session import session
 
 class RTSStatusCombinedProxyModel(QSortFilterProxyModel):
     """
@@ -256,11 +257,12 @@ class UpdateStatusDialog(QDialog):
 
 class RTSStatusPage(QWidget):
     """Dashboard view layout monitoring current return states and logging process updates."""
-    def __init__(self, services=None, current_user="admin"):
+    def __init__(self, services):
         super().__init__()
-        self.current_user = current_user
+        self.services = services
         self.setup_table_properties()
         self.setup_base_layouts()
+        self.load_data()
 
     def setup_base_layouts(self):
         """Initializes structural display panels and mounts filtering bars."""
@@ -377,7 +379,7 @@ class RTSStatusPage(QWidget):
             QStandardItem(""),
             QStandardItem(""),
             QStandardItem("Pending Update"),
-            QStandardItem(self.current_user)
+            QStandardItem()
         ]
         self.table_model.appendRow(new_row)
 
@@ -400,24 +402,42 @@ class RTSStatusPage(QWidget):
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
             
-            # TODO: Backend Database Integration Hooks
-            # payload = {"waybill": data["waybill"], "reason": data["reason"], "received": data["received"], "call_date": data["call_date"], "status": data["status"], "updater": self.current_user}
-            # requests.put(f"http://127.0.0.1:8000/system/rts/update-status", json=payload)
+            payload = {
+                "waybill_number": data["waybill"],
+                "reason_of_return": data["reason"],
+                "received_date": data["received"],
+                "call_date": data["call_date"],
+                "status": data["status"],
+                "employee_id": session.employee_id
+            }
 
-            for row in range(self.table_model.rowCount()):
-                waybill_cell = self.table_model.item(row, 0)
-                if waybill_cell and waybill_cell.text() == data["waybill"]:
-                    self.table_model.setItem(row, 1, QStandardItem(data["reason"]))
-                    self.table_model.setItem(row, 2, QStandardItem(data["received"]))
-                    self.table_model.setItem(row, 3, QStandardItem(data["call_date"]))
-                    self.table_model.setItem(row, 4, QStandardItem(data["status"]))
-                    self.table_model.setItem(row, 5, QStandardItem(self.current_user))
-                    break
+            self.services.rts_management.update_rts_status(payload)
+
+            self.load_data()
+        
+    def load_data(self):
+        self.table_model.setRowCount(0)
+
+        records = self.services.rts_management.get_rts_status()
+
+        for record in records:
+            row = [
+                QStandardItem(str(record["waybill_number"])),
+                QStandardItem(str(record["reason_of_return"])),
+                QStandardItem(str(record["received_date"])),
+                QStandardItem(str(record["call_date"])),
+                QStandardItem(str(record["status"])),
+                QStandardItem(str(record["employee_id"]))
+            ]
+
+            self.table_model.appendRow(row)   
+            
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setStyleSheet("QWidget { background-color: #121212; }")
-    window = RTSStatusPage(services=None, current_user="admin") 
+    services = ServiceContainer(session)
+    window = RTSStatusPage(services=services)
     window.show()
     sys.exit(app.exec())
