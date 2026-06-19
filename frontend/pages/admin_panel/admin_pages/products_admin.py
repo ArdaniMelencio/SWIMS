@@ -137,7 +137,7 @@ QComboBox::drop-down {
 }
 
 QComboBox::down-arrow {
-    image: url(frontend/assets/dropdown_icon.svg);
+    image: url(frontend/assets/dropdown.svg);
     width: 12px;
     height: 12px;
 }
