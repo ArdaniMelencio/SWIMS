@@ -1,3 +1,16 @@
+"""
+Employee Router
+
+Handles employee CRUD operations. 
+
+Endpoints
+---------
+POST   /create
+GET    /read
+POST   /update
+POST   /delete
+"""
+
 from fastapi import APIRouter
 
 from backend.api.routers.product_router import product_router

@@ -152,7 +152,7 @@ class DispatchStockDialog(QDialog):
 
         for item in inventories:
             self.sku_dropdown.addItem(
-                item["sku"]
+                item["inventory_id"]
             )
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)

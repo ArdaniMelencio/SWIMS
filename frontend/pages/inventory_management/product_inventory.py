@@ -100,7 +100,6 @@ class ProductInventoryPage(QWidget):
             stock_count = (
                 item.get("stock_in", 0)
                 - item.get("stock_out", 0)
-                - item.get("stock_pull", 0)
             )
             rows.append([
                 item.get("product_name", ""),

@@ -16,7 +16,7 @@ SECRET_KEY = "SWIMS_DATABASE_298328_SECRET_KEY"
 ALGORITHM = "HS256"
 
 # Token Expiration Constants
-ACCESS_TOKEN_EXPIRE_MINUTES = 1       # Value in minutes
+ACCESS_TOKEN_EXPIRE_MINUTES = 30       # Value in minutes
 REFRESH_TOKEN_EXPIRE_HOURS  = 60*8     # 8 Hours for whole-day validity
 REDIS_BUFFER                = 3
 

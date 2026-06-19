@@ -130,7 +130,6 @@ async def create_default(args: list):
 async def lifespan(app: FastAPI):
     """Lifespan Context Manager of the FastAPI server"""
     
-    LOG.info(os.getenv("DB_USER"))
     DB_URL = os.getenv("DB_URL", "Null")
     try:
         launch_engine(DB_URL, database_mode=database_mode)

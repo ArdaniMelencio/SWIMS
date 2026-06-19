@@ -69,7 +69,7 @@ class Ui_Form(object):
 "}\n"
 "\n"
 "QComboBox::down-arrow {\n"
-"    image: url(frontend/assets/dropdown_icon.svg);\n"
+"    image: url(frontend/assets/dropdown.svg);\n"
 "    width: 12px;\n"
 "    height: 12px;\n"
 "}\n"

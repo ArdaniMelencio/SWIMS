@@ -23,10 +23,9 @@ class InventoryService(BaseService[Inventory]):
 
     async def lowest_stock(self) -> dict: # change to min. cap
         stmt = (
-            select(Inventory, Product.name)
-            .join(Product, Product.sku == Inventory.sku)
-            .order_by(Inventory.system_count.asc())
-            .limit(1)
+            select(Inventory, 
+                   select(Product.name).select_from(Inventory).where(Inventory.sku == Product.sku).scalar_subquery()   
+                ).where(Inventory.system_count < 500 ).limit(1)
         )
 
         result = await self.session.execute(stmt)

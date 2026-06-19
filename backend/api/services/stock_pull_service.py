@@ -1,5 +1,6 @@
 import datetime
 import json
+from typing import Dict, Sequence
 
 from sqlalchemy.ext.asyncio     import AsyncSession
 from sqlalchemy.exc import IntegrityError
@@ -8,8 +9,8 @@ from fastapi                    import Depends
 
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.inventory_service import InventoryService
-from backend.core.exceptions import RecordException
-from backend.db.models          import StockPull, Product
+from backend.core.exceptions import InventoryStockLow, RecordException
+from backend.db.models          import AuditLog, StockPull, Product
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
 
@@ -22,7 +23,8 @@ class StockPullService(BaseService[StockPull]):
         
         inventory_service = InventoryService(self.session)
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
-        
+        if (payload.get("quantity_out") or 0) > payload["inventory"].system_count:
+            raise InventoryStockLow
         stockpull = await super().create(payload)
         
         audit = AuditLogService(self.session)
@@ -37,6 +39,36 @@ class StockPullService(BaseService[StockPull]):
         })
         
         return stockpull
+    
+    async def read_stockpull(self) -> Sequence[Dict]:
+        
+        try:
+            statement = select(
+                select(Product.name).where(Product.id == StockPull.inventory_id).scalar_subquery().label("product_name"),
+                StockPull.inventory_id,
+                StockPull.quantity_pulled,
+                select(
+                    AuditLog.employee_id
+                ).select_from(StockPull
+                    ).where(and_(
+                        AuditLog.target_table == "stock_pull",
+                        AuditLog.target_id == StockPull.id
+                    )).scalar_subquery()
+            ).order_by(StockPull.created_at.desc())
+            result = await self.session.execute(statement)
+            data_list = []
+            for row in result:
+                data_list.append({
+                    "product_name":row[0],
+                    "inventory_id":row[1],
+                    "quantity_pulled":row[2],
+                    "employee_id":row[3]
+                })
+                
+            return data_list
+            
+        except IntegrityError:
+            raise RecordException
     
     async def get_weekly(self):
         
@@ -108,3 +140,11 @@ class StockPullService(BaseService[StockPull]):
             ]
         except IntegrityError as e:
             raise RecordException
+        
+    async def get_all_of_key(self, primary_key : any):
+        try:
+            statement = select(func.sum(StockPull.quantity_pulled)).where(StockPull.inventory_id == primary_key)
+
+            return (await self.session.execute(statement)).scalar_one_or_none()
+        except:
+            raise

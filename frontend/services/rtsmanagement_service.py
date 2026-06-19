@@ -25,5 +25,30 @@ class RTSManagementService:
             json=payload,
             headers=self.session.get_headers()
         )
-        response.raise_for_status()
+
+        if response.status_code not in [200, 201]:
+            return None
+
+        return response.json()
+
+    def get_rts_status(self):
+        response = requests.get(
+            f"{self.session.base_url}/rts/view_status",
+            headers=self.session.get_headers()
+        )
+
+        if response.status_code != 200:
+            return []
+
+        return response.json()
+    
+    def get_rts_records(self):
+        response = requests.get(
+            f"{self.session.base_url}/rts/view_records",
+            headers=self.session.get_headers()
+        )
+
+        if response.status_code != 200:
+            return []
+
         return response.json()

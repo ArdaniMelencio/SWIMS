@@ -89,10 +89,10 @@ with setup() as auth:
     
     print("SKU001: ")
     print(stockin.json())
-
+    print("\n\n")
 
     stockout_read = requests.get(
-        url="http://127.0.0.1:6700/inventory/stockout/read",
+        url="http://127.0.0.1:6700/inventory/stockpull/read",
         headers=headers
     )
     
