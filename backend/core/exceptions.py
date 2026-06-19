@@ -76,3 +76,7 @@ class WarehouseCreateError(WarehouseException):
 class SessionNotExists(RedisException):
     def __init__(self):
         super().__init__(f"Redis session does not exist")
+
+class InventoryStockLow(RecordException):
+    def __init__(self):
+        super().__init__(f"Inventory stock is lower than stock out")
