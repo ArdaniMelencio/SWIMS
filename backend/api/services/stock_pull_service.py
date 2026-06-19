@@ -1,5 +1,6 @@
 import datetime
 import json
+from typing import Dict, Sequence
 
 from sqlalchemy.ext.asyncio     import AsyncSession
 from sqlalchemy.exc import IntegrityError
@@ -9,7 +10,7 @@ from fastapi                    import Depends
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.inventory_service import InventoryService
 from backend.core.exceptions import RecordException
-from backend.db.models          import StockPull, Product
+from backend.db.models          import AuditLog, StockPull, Product
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
 
@@ -37,6 +38,34 @@ class StockPullService(BaseService[StockPull]):
         })
         
         return stockpull
+    
+    async def read_stockpull(self) -> Sequence[Dict]:
+        
+        try:
+            statement = select(
+                StockPull.inventory_id,
+                StockPull.quantity_pulled,
+                select(
+                    AuditLog.employee_id
+                ).select_from(StockPull
+                    ).where(and_(
+                        AuditLog.target_table == "stock_pull",
+                        AuditLog.target_id == StockPull.id
+                    )).scalar_subquery()
+            ).order_by(StockPull.created_at.desc())
+            result = await self.session.execute(statement)
+            data_list = []
+            for row in result:
+                data_list.append({
+                    "inventory_id":row[0],
+                    "quantity_pulled":row[1],
+                    "employee_id":row[2]
+                })
+                
+            return data_list
+            
+        except IntegrityError:
+            raise RecordException
     
     async def get_weekly(self):
         
