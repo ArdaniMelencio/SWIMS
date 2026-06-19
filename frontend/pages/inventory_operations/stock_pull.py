@@ -128,7 +128,13 @@ class PullStockDialog(QDialog):
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
         self.sku_dropdown.addItem("Choose Product SKU")
-        self.sku_dropdown.addItems(SKU_CHOICES)
+
+        inventories = self.services.inventory_operation.get_inventory()
+
+        for item in inventories:
+            self.sku_dropdown.addItem(
+                item["inventory_id"] 
+            )
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
@@ -220,8 +226,13 @@ class StockPullPage(QWidget):
     """Presentation management view container displaying stock-pull logistics entries."""
     def __init__(self, services):
         super().__init__()
+
+        self.services = services
+
         self.setup_layouts()
         self.setup_table()
+
+        self.load_data()
 
     def setup_layouts(self):
         self.main_layout = QVBoxLayout(self)
@@ -329,7 +340,8 @@ class StockPullPage(QWidget):
 
     def handle_pull_popup(self):
         """Instantiates pull dialogue and loads verified input rows into table framework."""
-        dialog = PullStockDialog(self)
+        dialog = PullStockDialog(self.services, self)
+
         if self.window():
             main_geo = self.window().geometry()
             dialog.move(
@@ -339,18 +351,37 @@ class StockPullPage(QWidget):
 
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
-            
-            # TODO: Backend Database Integration Hooks
-            # payload = {"sku": data["sku"], "qty_box": int(data["qty_box"]), "qty_per": int(data["qty_per"]), "user": self.central_user_session}
-            # requests.post("http://127.0.0.1:8000/system/inventory/stock-pull", json=payload)
-            
-            new_row_items = [
-                QStandardItem(data["sku"]),
-                QStandardItem(data["qty_box"]),
-                QStandardItem(data["qty_per"]),
-                QStandardItem(str(self.central_user_session))
-            ]
-            self.table_model.appendRow(new_row_items)
+
+            payload = {
+                "inventory_id": data["inventory_id"],
+                "quantity_received": (
+                    int(data["qty_box"]) * int(data["qty_per_box"])
+                )
+            }
+
+            result = self.services.inventory_operation.stock_pull(payload)
+
+            if result:
+                self.load_data()
+    
+    def load_data(self):
+        self.table_model.removeRows(
+            0,
+            self.table_model.rowCount()
+        )
+
+        pulls = self.services.inventory_operation.get_stock_pulls()
+
+        if not pulls:
+            return
+
+        for item in pulls:
+            self.table_model.appendRow([
+                QStandardItem(str(item.get("inventory_id", ""))),
+                QStandardItem(str(item.get("quantity_box", ""))),
+                QStandardItem(str(item.get("quantity_per_box", ""))),
+                QStandardItem(str(item.get("employee_id", "")))
+            ])
 
 
 if __name__ == "__main__":

@@ -56,3 +56,29 @@ class InventoryOperationService:
             return []
 
         return response.json()
+    
+    def get_stock_pulls(self):
+        response = requests.get(
+            f"{self.session.base_url}/inventory/stockpull/read",
+            headers=self.session.get_headers()
+        )
+
+        if response.status_code != 200:
+            return []
+
+        return response.json()
+
+
+    def stock_pull(self, payload):
+        print(payload)
+
+        result = requests.post(
+            f"{self.session.base_url}/inventory/stockpull/create",
+            json=payload,
+            headers=self.session.get_headers()
+        )
+
+        if result.status_code not in [200, 201]:
+            return None
+
+        return result.json()
