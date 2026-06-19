@@ -9,6 +9,7 @@ from fastapi import (
 from backend.core.exceptions import ( 
     ActiveUserError,
     DomainException,
+    InventoryStockLow,
     NoRecords,
     RecordCreateError,
     RecordExists,
@@ -24,10 +25,12 @@ stock_out_router = APIRouter(prefix="/stockout", tags=["inventory:stockout"])
 """Router for all role-related endpoints."""
 
 @stock_out_router.post("/create")
-async def create_role(payload : CreateStockOut, service : StockOutService = Depends(), authorization = Depends(PermissionChecker("inventory.transaction.out"))):
+async def create_stockout(payload : CreateStockOut, service : StockOutService = Depends(), authorization = Depends(PermissionChecker("inventory.transaction.out"))):
     try:
         result = await service.create_stockout(payload.model_dump(), authorization)
         return result
+    except InventoryStockLow:
+        raise HTTPException(status_code=403, detail="Inventory stock is too low")
     except:
         raise HTTPException(status_code=400, detail="Update pending on httpexceptions")
 

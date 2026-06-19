@@ -115,7 +115,8 @@ class RTSService(BaseService[ReturnToSeller]):
                     "reason":row[1],
                     "received_date":row[2],
                     "call_date":row[3],
-                    "employee_id":row[4]
+                    "status":row[4],
+                    "employee_id":row[5]
                 })
             
             return data_list

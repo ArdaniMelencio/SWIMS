@@ -8,7 +8,7 @@ from fastapi                    import Depends
 
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.inventory_service import InventoryService
-from backend.core.exceptions import RecordException
+from backend.core.exceptions import InventoryStockLow, RecordException
 from backend.db.models          import AuditLog, Product, StockOut
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
@@ -22,6 +22,10 @@ class StockOutService(BaseService[StockOut]):
     async def create_stockout(self, payload, authorization):
         inventory_service = InventoryService(self.session)
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
+      
+        if payload.get("quantity_out") > payload["inventory"].system_count:
+            raise InventoryStockLow
+        
         payload["inventory"].system_count -= payload.get("quantity_out") or 0
 
         stockout = await super().create(payload)

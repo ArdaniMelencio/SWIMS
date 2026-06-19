@@ -18,7 +18,7 @@ async def rts_records(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@rts_router.patch("/status")
+@rts_router.get("/view_records")
 async def rts_status(
     service: RTSService = Depends(),
     authorization=Depends(PermissionChecker("inventory.stocks.update"))

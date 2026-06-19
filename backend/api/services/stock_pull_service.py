@@ -9,7 +9,7 @@ from fastapi                    import Depends
 
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.inventory_service import InventoryService
-from backend.core.exceptions import RecordException
+from backend.core.exceptions import InventoryStockLow, RecordException
 from backend.db.models          import AuditLog, StockPull, Product
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
@@ -23,7 +23,8 @@ class StockPullService(BaseService[StockPull]):
         
         inventory_service = InventoryService(self.session)
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
-        
+        if payload.get("quantity_out") or 0 > payload["inventory"].system_count:
+            raise InventoryStockLow
         stockpull = await super().create(payload)
         
         audit = AuditLogService(self.session)
@@ -43,6 +44,7 @@ class StockPullService(BaseService[StockPull]):
         
         try:
             statement = select(
+                select(Product.name).where(Product.id == StockPull.inventory_id).scalar_subquery().label("product_name"),
                 StockPull.inventory_id,
                 StockPull.quantity_pulled,
                 select(
@@ -57,9 +59,10 @@ class StockPullService(BaseService[StockPull]):
             data_list = []
             for row in result:
                 data_list.append({
-                    "inventory_id":row[0],
-                    "quantity_pulled":row[1],
-                    "employee_id":row[2]
+                    "product_name":row[0],
+                    "inventory_id":row[1],
+                    "quantity_pulled":row[2],
+                    "employee_id":row[3]
                 })
                 
             return data_list

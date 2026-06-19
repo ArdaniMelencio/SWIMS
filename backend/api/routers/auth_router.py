@@ -32,7 +32,6 @@ async def login_employee(payload : Login, service : EmployeeService = Depends())
     """    
     try:
         value = await service.login(payload)
-#        value = await login_employee_service(payload, db)
         return value
     except RecordNotFound:
         raise HTTPException(status_code=404, detail="Employee Not Found")

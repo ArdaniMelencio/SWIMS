@@ -60,10 +60,10 @@ class StockInService(BaseService[StockIn]):
         try:
             subquery = select(AuditLog.employee_id).where(and_(
                 AuditLog.target_id == StockIn.id,
-                AuditLog.target_table == "stock_out"
+                AuditLog.target_table == "stock_in"
             )).scalar_subquery()
             
-            statement = select(Product.name, Product.sku, StockIn.quantity_out, subquery.label("emp_id")
+            statement = select(Product.name, Product.sku, StockIn.quantity_received, subquery.label("emp_id")
                 ).select_from(StockIn
                     ).where(StockIn.inventory_id == Product.id)
             result = (await self.session.execute(statement))
