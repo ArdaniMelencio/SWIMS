@@ -272,6 +272,8 @@ class StockPullPage(QWidget):
         inventories = self.services.inventory_operation.get_inventory()
 
         for item in inventories:
+            if isinstance(item, str): return 
+
             self.product_filter.addItem(item["inventory_id"])
         self.product_filter.setStyleSheet("""
             QComboBox {
@@ -387,7 +389,7 @@ class StockPullPage(QWidget):
             self.table_model.appendRow([
                 QStandardItem(str(item.get("product_name", ""))),
                 QStandardItem(str(item.get("inventory_id", ""))),
-                QStandardItem(str(item.get("quantity_received", ""))),
+                QStandardItem(str(item.get("quantity_pulled", ""))),
                 QStandardItem(str(item.get("employee_id", "")))
             ])
 

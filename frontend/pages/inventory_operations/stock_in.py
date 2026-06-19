@@ -276,7 +276,9 @@ class StockInPage(QWidget):
             self.sku_filter.addItem(item["sku"])'''
         inventories = self.services.inventory_operation.get_inventory()
 
+        
         for item in inventories:
+            if isinstance(item, str): return 
             self.sku_filter.addItem(item["inventory_id"])
         self.sku_filter.setStyleSheet("""
             QComboBox {
