@@ -27,10 +27,9 @@ class InventoryManagementService:
 
         return result.json()
 
-    def stock_in_report(self, period):
+    def _get_stock_in_report(self, endpoint):
         result = requests.get(
-            f"{self.session.base_url}/inventory/stockin/read",
-            params={"period": period},
+            f"{self.session.base_url}{endpoint}",
             headers=self.session.get_headers()
         )
 
@@ -39,10 +38,22 @@ class InventoryManagementService:
 
         return result.json()
 
-    def stock_pull_report(self, period):
+
+    def get_weekly_stock_in(self):
+        return self._get_stock_in_report(
+            "/inventory/stockin/get_weekly"
+        )
+
+
+    def get_monthly_stock_in(self):
+        return self._get_stock_in_report(
+            "/inventory/stockin/get_monthly"
+        )
+
+
+    def _get_stock_pull_report(self, endpoint):
         result = requests.get(
-            f"{self.session.base_url}/inventory/stockpull/read",
-            params={"period": period},
+            f"{self.session.base_url}{endpoint}",
             headers=self.session.get_headers()
         )
 
@@ -50,6 +61,16 @@ class InventoryManagementService:
             return []
 
         return result.json()
+    
+    def get_weekly_stock_pull(self):
+        return self._get_stock_pull_report(
+            "/inventory/stockpull/get_weekly"
+        )
+
+    def get_monthly_stock_pull(self):
+        return self._get_stock_pull_report(
+            "/inventory/stockpull/get_monthly"
+        )
 
     def stock_out_report(self, period):
         result = requests.get(

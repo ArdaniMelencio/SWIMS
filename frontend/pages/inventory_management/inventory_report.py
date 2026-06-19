@@ -90,7 +90,7 @@ class InventoryReportPage(QWidget):
             period == "Weekly Report" #if not, default it to weekly filter
 
         row_stock_in = self.get_stock_in(period)
-        row_current_stock = self.get_current_stock(period)
+        row_current_stock = self.get_current_stock()
         row_stock_pull = self.get_stock_pull(period)
         row_stock_out = self.get_stock_out(period)
 
@@ -117,20 +117,23 @@ class InventoryReportPage(QWidget):
         self.stock_out_table.setModel(self.stock_out_model)
 
     def get_stock_in(self, period):
-        stock_in = self.services.inventory_management.stock_in_report(period)
+        report_map = {
+            "Weekly Report": self.services.inventory_management.get_weekly_stock_in,
+            "Monthly Report": self.services.inventory_management.get_monthly_stock_in,
+        }
 
-        rows = []
+        stock_in = report_map.get(period, lambda: [])()
 
-        for item in stock_in:
-            rows.append([
+        return [
+            [
                 item.get("product_name", ""),
-                item.get("quantity_in", 0)
-            ])
+                item.get("quantity_received", 0)
+            ]
+            for item in stock_in
+        ]
 
-        return rows
 
-
-    def get_current_stock(self, period):
+    def get_current_stock(self):
         products = self.services.inventory_management.product_inventory()
 
         rows = []
@@ -151,17 +154,31 @@ class InventoryReportPage(QWidget):
 
 
     def get_stock_pull(self, period):
-        stock_pull = self.services.inventory_management.stock_pull_report(period)
+        report_map = {
+            "Weekly Report": self.services.inventory_management.get_weekly_stock_pull,
+            "Monthly Report": self.services.inventory_management.get_monthly_stock_pull,
+        }
 
-        rows = []
+        stock_pull = report_map.get(period, lambda: [])()
 
-        for item in stock_pull:
-            rows.append([
+        return [
+            [
                 item.get("product_name", ""),
-                item.get("quantity_pull", 0)
-            ])
+                item.get("quantity_pulled", 0)
+            ]
+            for item in stock_pull
+        ]
 
-        return rows
+
+    def get_weekly_stock_pull(self):
+        return self._get_stock_pull_report(
+            "/inventory/stockpull/get_weekly"
+        )
+
+    def get_monthly_stock_pull(self):
+        return self._get_stock_pull_report(
+            "/inventory/stockpull/get_monthly"
+        )
 
 
     def get_stock_out(self, period):
