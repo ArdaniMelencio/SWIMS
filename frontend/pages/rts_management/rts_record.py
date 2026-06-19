@@ -375,9 +375,9 @@ class RTSRecordPage(QWidget):
 
         for item in records:
             self.table_model.appendRow([
-                QStandardItem(str(item.get("waybill_number", ""))),
+                QStandardItem(str(item.get("waybill", ""))),
                 QStandardItem(str(item.get("platform", ""))),
-                QStandardItem(str(item.get("inventory_id", ""))),
+                QStandardItem(str(item.get("product_id", ""))),
                 QStandardItem(str(item.get("quantity", ""))),
                 QStandardItem(str(item.get("employee_id", "")))
             ])
