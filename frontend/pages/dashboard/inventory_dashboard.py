@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
     QGridLayout, QLabel, QFrame, QComboBox, QPushButton, QMenu
 )
-from PySide6.QtGui import QFontDatabase
+from PySide6.QtGui import QFontDatabase, QPixmap, QColor, QIcon
 from PySide6.QtSvgWidgets import QSvgWidget
 from frontend.utilities.style_loader import load_style
 
@@ -22,22 +22,22 @@ class PullStatCard(QFrame):
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
-        title_lbl = QLabel(title)
-        title_lbl.setWordWrap(True)
-        title_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title_lbl.setObjectName("pull_stat_title")
-        
-        count_lbl = QLabel(str(count))
-        count_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        count_lbl.setObjectName("pull_stat_count")
-        
-        unit_lbl = QLabel("Boxes")
-        unit_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        unit_lbl.setObjectName("pull_stat_unit")
-        
-        layout.addWidget(title_lbl)
-        layout.addWidget(count_lbl)
-        layout.addWidget(unit_lbl)
+        self.title_lbl = QLabel(title)
+        self.title_lbl.setWordWrap(True)
+        self.title_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title_lbl.setObjectName("pull_stat_title")
+
+        self.count_lbl = QLabel(str(count))
+        self.count_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.count_lbl.setObjectName("pull_stat_count")
+
+        self.unit_lbl = QLabel("Boxes")
+        self.unit_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.unit_lbl.setObjectName("pull_stat_unit")
+                
+        layout.addWidget(self.title_lbl)
+        layout.addWidget(self.count_lbl)
+        layout.addWidget(self.unit_lbl)
 
 class InventoryPage(QMainWindow):
     def __init__(self, services):
@@ -75,17 +75,12 @@ class InventoryPage(QMainWindow):
     def load_data(self):
         self.load_dashboard_data()
 
-        while self.left_column.count():
-            item = self.left_column.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
-
-        while self.right_column.count():
-            item = self.right_column.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
-
-        self.build_dashboard()
+        self.update_chart(
+            self.chart_dropdown.currentText()
+        )
+        self.refresh_low_stock()
+        self.refresh_notifications()
+        self.refresh_stock_pull()
 
     def setup_layout(self):
         main_widget = QWidget()
@@ -131,6 +126,7 @@ class InventoryPage(QMainWindow):
         self.plot_widget.setBackground('#1e1e1e')
         self.plot_widget.hideButtons()
         self.plot_widget.showGrid(x=False, y=True, alpha=0.1)
+
         self.setup_chart_data()
         chart_layout.addWidget(self.plot_widget)
         
@@ -142,13 +138,29 @@ class InventoryPage(QMainWindow):
 
         menu = QMenu(legends_btn)
 
-        for text in ["Tallow Cream", "Tallow Facial Wash", "Tallow Day Cream", "Hair Density Spray"]:
-            action = menu.addAction(text)
-            action.setEnabled(False)
+        colors = [
+            "#9E5A00",
+            "#FF9D4C",
+            "#FF9800",
+            "#FFDF51",
+            "#FF5E00",
+            "#FFEDD1",
+        ]
+
+        for i, product in enumerate(self.monthly_chart_data):
+            pixmap = QPixmap(12, 12)
+            pixmap.fill(QColor(colors[i % len(colors)]))
+
+            action = menu.addAction(
+                QIcon(pixmap),
+                product["name"]
+            )
+            action.triggered.connect(lambda: None)
         legends_btn.setMenu(menu)
         
         chart_layout.addWidget(legends_btn)
         self.update_chart("Monthly")
+        self.chart_dropdown = dropdown
 
         return chart_card
 
@@ -179,11 +191,13 @@ class InventoryPage(QMainWindow):
         warning_icon = QSvgWidget("frontend/assets/warning.svg")
         warning_icon.setFixedSize(50, 50)
 
-        text_label = QLabel(f"{product} has {qty} pieces remaining")
-        text_label.setObjectName("low_stock_lbl")
+        self.low_stock_label = QLabel(
+            f"{product} has {qty} pieces remaining"
+        )
+        self.low_stock_label.setObjectName("low_stock_lbl")
 
         warning_layout.addWidget(warning_icon, alignment=Qt.AlignmentFlag.AlignBottom)
-        warning_layout.addWidget(text_label)
+        warning_layout.addWidget(self.low_stock_label)
         warning_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         
         low_stock_layout.addWidget(low_stock_title)
@@ -192,7 +206,7 @@ class InventoryPage(QMainWindow):
         low_stock_layout.addWidget(warning_widget)
 
         return low_stock_card
-
+            
     def create_stock_pull_card(self):
         stock_pull_card = DashboardCard()
         stock_pull_card_layout = QVBoxLayout(stock_pull_card)
@@ -217,16 +231,22 @@ class InventoryPage(QMainWindow):
             (1, 1)
         ]
 
+        self.pull_cards = []
+
         for item, card_name, (row, col) in zip(
             self.stock_pull_data,
             cards,
             positions
         ):
-            grid_layout.addWidget(PullStatCard(
-                    item["name"],   
-                    str(item["quantity_pulled"]),
-                    card_name
-                ), row, col)
+            card = PullStatCard(
+                item["name"],
+                str(item["quantity_pulled"]),
+                card_name
+            )
+
+            self.pull_cards.append(card)
+
+            grid_layout.addWidget(card, row, col)
         stock_pull_card_layout.addLayout(grid_layout)
 
         return stock_pull_card
@@ -238,6 +258,8 @@ class InventoryPage(QMainWindow):
         notif_title = QLabel("Notifications")
         notif_title.setObjectName("notif_title")
         notif_layout.addWidget(notif_title)
+
+        self.notif_layout = notif_layout
 
         for empname, action, qty, sku in self.action_done():
             message = (
@@ -325,9 +347,48 @@ class InventoryPage(QMainWindow):
         ticks = [(i, label) for i, label in enumerate(categories)]
         self.plot_widget.getAxis("bottom").setTicks([ticks])
 
-        for product in products:
+        colors = [
+            "#9E5A00", 
+            "#FF9D4C",  
+            "#FF9800",  
+            "#FFDF51",  
+            "#FF5E00",  
+            "#FFEDD1",  
+        ]
+
+        for i, product in enumerate(products):
             self.plot_widget.plot(
                 list(range(len(product["values"]))),
                 product["values"],
-                name=product["name"]
+                pen=pg.mkPen(colors[i % len(colors)], width=3)
             )
+
+    def refresh_low_stock(self):
+        product, qty = self.get_lowest_stock()
+
+        self.low_stock_label.setText(
+            f"{product} has {qty} pieces remaining"
+        )
+
+    def refresh_notifications(self):
+        while self.notif_layout.count() > 1:
+            item = self.notif_layout.takeAt(1)
+
+            if item.widget():
+                item.widget().deleteLater()
+
+        for empname, action, qty, sku in self.action_done():
+            message = (
+                f"<span style='font-weight:600'>{empname}</span> "
+                f"{action} {qty} boxes of {sku}"
+            )
+
+            self.notif_layout.addWidget(
+                self.create_alert_bar(message)
+        )
+        self.notif_layout.addStretch()
+
+    def refresh_stock_pull(self):
+        for card, item in zip(self.pull_cards, self.stock_pull_data):
+            card.title_lbl.setText(item["name"])
+            card.count_lbl.setText(str(item["quantity_pulled"]))
