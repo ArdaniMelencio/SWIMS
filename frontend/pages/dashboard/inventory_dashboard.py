@@ -57,7 +57,10 @@ class InventoryPage(QMainWindow):
         self.lowest_stock_data = self.dashboard_service.lowest_stock()
         self.notifications_data = self.dashboard_service.notifications()
         self.stock_pull_data = self.dashboard_service.stock_pull()
-        self.chart_data = self.dashboard_service.stock_count()
+
+        self.daily_chart_data = self.dashboard_service.stock_count_daily()
+        self.weekly_chart_data = self.dashboard_service.stock_count_weekly()
+        self.monthly_chart_data = self.dashboard_service.stock_count_monthly()
 
     def setup_window(self):
         self.setObjectName("InventoryDashboardPage")
@@ -306,25 +309,25 @@ class InventoryPage(QMainWindow):
 
         if period == "Daily":
             categories = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+            products = self.daily_chart_data
 
         elif period == "Weekly":
             categories = ["Week 1", "Week 2", "Week 3", "Week 4"]
+            products = self.weekly_chart_data
 
         else:
             categories = [
                 "Jan", "Feb", "Mar", "Apr", "May", "Jun",
                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
             ]
-
-        products = self.chart_data
+            products = self.monthly_chart_data
 
         ticks = [(i, label) for i, label in enumerate(categories)]
         self.plot_widget.getAxis("bottom").setTicks([ticks])
 
         for product in products:
-            x = list(range(len(product["values"])))
             self.plot_widget.plot(
-                x,
+                list(range(len(product["values"]))),
                 product["values"],
                 name=product["name"]
             )
