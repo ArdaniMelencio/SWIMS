@@ -26,7 +26,7 @@ class StockOutService(BaseService[StockOut]):
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
         stock_pull = await stock_pull_service.get_all_of_key(payload.get("inventory_id"))
 
-        if (payload.get("quantity_out") or 0) > stock_pull - (await self.get_all_of_key(payload.get("inventory_id"))):
+        if (payload.get("quantity_out") or 0) > (stock_pull or 0) - (await self.get_all_of_key(payload.get("inventory_id"))):
             raise StockPullLow  
         
         payload["inventory"].system_count -= payload.get("quantity_out") or 0

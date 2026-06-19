@@ -18,7 +18,7 @@ with setup() as auth:
                 waybill="waybillnumber",
                 courier="courierdata",
                 platform="Lazada",
-                sku="SKU001",
+                sku="SKU002",
                 quantity=1
             ),
             rts=RTSSchema(
