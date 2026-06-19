@@ -435,7 +435,16 @@ class Order(TimestampMixin, Base):
     waybill             : Mapped[str] = mapped_column(String, primary_key=True)
     courier             : Mapped[str] = mapped_column(String, nullable=False)
     platform            : Mapped[str] = mapped_column(String, nullable=False)
-    
+    sku                 : Mapped[str] = mapped_column(
+        String,
+        ForeignKey(
+            "product.sku",
+            ondelete="RESTRICT",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+        )
+    quantity            : Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     id = synonym('waybill')
 
     
