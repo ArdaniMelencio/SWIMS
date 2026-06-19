@@ -5,6 +5,7 @@ from fastapi import (
     Depends
     )
 
+from shared.log_handler import LOG
 from shared.schemas import CreateEmployee, DeleteEmployee, UpdateEmployee
 from backend.core.exceptions import ( 
     ActiveUserError,
@@ -48,7 +49,7 @@ async def create_employee(
         payload.pwd_hash = get_hashed(payload.pwd_hash)
         await service.create(payload.model_dump())
         return {"details":"employee created successfully"}
-    except RecordExists:
+    except RecordExists as e:
         raise HTTPException(status_code=405, detail="Employee record already exists")
     except RecordCreateError:
         raise HTTPException(status_code=405, detail="Attempt to create employee failed")

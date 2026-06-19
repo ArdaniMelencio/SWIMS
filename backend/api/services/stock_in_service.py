@@ -90,6 +90,7 @@ class StockInService(BaseService[StockIn]):
             ).scalar_subquery()
 
             statement = select(
+                select(Product.name).select_from(StockIn).where(StockIn.inventory_id == Product.id).scalar_subquery().label("product_name"),
                 StockIn.inventory_id,
                 StockIn.quantity_received,
                 emp_subquery.label("employee_id")
@@ -98,10 +99,10 @@ class StockInService(BaseService[StockIn]):
             data_list = []
             for row in result:
                 data_list.append({
-                    "inventory_id":  row[0],
-                    "quantity_box":  row[1],
-                    "quantity_per_box": 1,
-                    "employee_id":   row[2] or "N/A"
+                    "product_name":  row[0],
+                    "inventory_id":  row[1],
+                    "quantity_received": row[2],
+                    "employee_id":   row[3]
                 })
             return data_list
         except IntegrityError as e:

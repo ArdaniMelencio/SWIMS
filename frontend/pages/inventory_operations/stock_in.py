@@ -392,7 +392,7 @@ class StockInPage(QWidget):
             self.table_model.appendRow([
                 QStandardItem(str(item.get("product_name", ""))),
                 QStandardItem(str(item.get("inventory_id", ""))),
-                QStandardItem(str(item.get("quantity_in", ""))),
+                QStandardItem(str(item.get("quantity_received", ""))),
                 QStandardItem(str(item.get("employee_id", "")))
             ])
 

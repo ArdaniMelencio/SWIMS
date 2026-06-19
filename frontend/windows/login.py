@@ -108,10 +108,9 @@ class LoginWindow(QWidget):
             self.visible_action.setIcon(QIcon("frontend/assets/eye_off.svg"))
 
     def handle_login(self):
-        empid = self.empid_input.text()
 
         result = AuthService().login(
-            empid,
+            self.empid_input.text(),
             self.pw_input.text()
         )
 

@@ -106,7 +106,7 @@ class EmployeeService(BaseService[Employee]):
     async def get_employee_with_permissions(self, payload : str):
         return await self.session.execute(
             select(Employee)
-                .filter(Employee.id == payload)
+                .where(Employee.id == payload)
                     .options(
                          selectinload(Employee.role)
                         .selectinload(Role.role_permission)

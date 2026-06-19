@@ -4,6 +4,7 @@ from backend.core.exceptions import RecordNotFound, InvalidCredentials, Incorrec
 from backend.core.token import bearer_scheme, HTTPAuthorizationCredentials
 from backend.api.services import EmployeeService
 
+from shared.log_handler import LOG
 from shared.schemas import Login
 
 auth_router = APIRouter(prefix="/auth", tags=["system:employees:auth"])
@@ -33,7 +34,8 @@ async def login_employee(payload : Login, service : EmployeeService = Depends())
     try:
         value = await service.login(payload)
         return value
-    except RecordNotFound:
+    except RecordNotFound as e:
+        LOG.critical(e)
         raise HTTPException(status_code=404, detail="Employee Not Found")
     except InvalidCredentials:
         raise HTTPException(status_code=403, detail="Invalid Credentials")
