@@ -80,3 +80,7 @@ class SessionNotExists(RedisException):
 class InventoryStockLow(RecordException):
     def __init__(self):
         super().__init__(f"Inventory stock is lower than stock out")
+
+class StockPullLow(InventoryStockLow):
+    def __init__(self):
+        super().__init__()
