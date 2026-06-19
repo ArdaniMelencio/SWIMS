@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 class CreateInventory(BaseModel):
     sku            :    str
@@ -6,6 +6,8 @@ class CreateInventory(BaseModel):
     system_count   :    int
 
 class ReadInventory(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     sku: str | None = None
     system_count: int | None = None
     

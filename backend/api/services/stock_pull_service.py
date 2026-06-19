@@ -33,7 +33,7 @@ class StockPullService(BaseService[StockPull]):
             "employee_id": authorization.get("emp_id"),
             "resource_type":"inventory",
             "target_table":"stock_pull",
-            "target_id":stockpull.id,
+            "target_id": str(stockpull.id),
             "old_value":"None",
             "new_value":json.dumps({"item":str(self.model)})
         })

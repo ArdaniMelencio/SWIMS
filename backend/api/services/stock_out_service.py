@@ -39,7 +39,7 @@ class StockOutService(BaseService[StockOut]):
             "employee_id": authorization.get("emp_id"),
             "resource_type":"inventory",
             "target_table":"stock_out",
-            "target_id":stockout.id,
+            "target_id": str(stockout.id),
             "old_value":"None",
             "new_value":json.dumps({"item":str(self.model)})
         })
