@@ -130,7 +130,6 @@ async def create_default(args: list):
 async def lifespan(app: FastAPI):
     """Lifespan Context Manager of the FastAPI server"""
     
-    LOG.info(os.getenv("DB_USER"))
     DB_URL = os.getenv("DB_URL", "Null")
     try:
         launch_engine(DB_URL, database_mode=database_mode)
@@ -169,6 +168,7 @@ for router in [stock_in_router, stock_out_router, stock_pull_router]:
     inventory_router.include_router(router)
 app.include_router(system_router)
 app.include_router(inventory_router)
+app.include_router(rts_router)
 
 @app.get("/")
 async def root():
