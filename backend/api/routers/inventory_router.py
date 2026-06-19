@@ -1,4 +1,4 @@
-from typing import Dict, Sequence
+from typing import Dict, List, Sequence
 
 from fastapi import APIRouter, Depends, HTTPException
 
@@ -8,15 +8,15 @@ from backend.core.token import PermissionChecker
 from backend.api.services import *
 
 from shared.log_handler import LOG
-from shared.schemas import GetInventoryID
+from shared.schemas import GetInventoryID, ReadInventory
 
 inventory_router = APIRouter(prefix="/inventory", tags=["inventory"])
 """Router for all inventory-related endpoints."""
 
-@inventory_router.get("/read")
+@inventory_router.get("/read", response_model=List[ReadInventory])
 async def read_inventory(
     service: InventoryService = Depends(),
-    authorization = Depends(PermissionChecker("inventory.product.read"))) -> Sequence[object]:
+    authorization = Depends(PermissionChecker("inventory.product.read"))) -> List[ReadInventory]:
     """
     Endpoint for reading inventory list
         
@@ -69,9 +69,9 @@ async def lowest_stock(
 async def audit_logs(
     service: AuditLogService = Depends(),
     authorization = Depends(PermissionChecker("inventory.stocks.read"))):
-    
+
     try:
-        return await service.get_audits_by_order()
+        return await service.get_full_audit_logs()
     except NoRecords:
         raise HTTPException(
             status_code=404,

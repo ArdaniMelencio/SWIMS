@@ -2,7 +2,7 @@ from datetime import timedelta
 import datetime
 import json
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import String, and_, cast, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio     import AsyncSession
 from fastapi                    import Depends
@@ -48,7 +48,7 @@ class StockInService(BaseService[StockIn]):
             "employee_id": authorization.get("emp_id"),
             "resource_type":"inventory",
             "target_table":"stock_in",
-            "target_id":stockin.id,
+            "target_id": str(stockin.id),
             "old_value":"None",
             "new_value":json.dumps({"item":str(self.model)})
         })
@@ -80,6 +80,34 @@ class StockInService(BaseService[StockIn]):
         except IntegrityError:
             raise RecordException
     
+    async def read_stockin(self):
+        try:
+            emp_subquery = select(AuditLog.employee_id).where(
+                and_(
+                    AuditLog.target_id == cast(StockIn.id, String),
+                    AuditLog.target_table == "stock_in"
+                )
+            ).scalar_subquery()
+
+            statement = select(
+                StockIn.inventory_id,
+                StockIn.quantity_received,
+                emp_subquery.label("employee_id")
+            )
+            result = await self.session.execute(statement)
+            data_list = []
+            for row in result:
+                data_list.append({
+                    "inventory_id":  row[0],
+                    "quantity_box":  row[1],
+                    "quantity_per_box": 1,
+                    "employee_id":   row[2] or "N/A"
+                })
+            return data_list
+        except IntegrityError as e:
+            LOG.critical(e)
+            raise RecordException
+
     async def get_weekly(self):
         
         try:

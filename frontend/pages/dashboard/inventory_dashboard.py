@@ -259,13 +259,15 @@ class InventoryPage(QMainWindow):
         notif_title.setObjectName("notif_title")
         notif_layout.addWidget(notif_title)
 
-        self.notif_layout = notif_layout
-
-        for empname, action, qty, sku in self.action_done():
-            message = (
-                f"<span style='font-weight:600'>{empname}</span> "
-                f"{action} {qty} boxes of {sku}"
-            )
+        ACTION_LABELS = {
+            "stock_out": "stocked out",
+            "stock_pull": "pulled",
+            "stock_in": "stocked in",
+            "return_to_seller": "returned to seller",
+        }
+        for empname, action, qty, product in self.action_done():
+            label = ACTION_LABELS.get(action, action.replace("_", " "))
+            message = f"<span style='font-weight:600'>{empname}</span> {label} {qty} of {product}"
             notif_layout.addWidget(self.create_alert_bar(message))
         
         notif_layout.addStretch()
@@ -301,10 +303,10 @@ class InventoryPage(QMainWindow):
 
         return [
             (
-                item["employee_id"],
-                action_map.get(item["target_table"], "updated"),
-                item["quantity"],
-                item["inventory_id"]
+                item.get("employee_name") or item.get("employee_id", ""),
+                item.get("action", ""),
+                item.get("quantity", 0),
+                item.get("sku", "")
             )
             for item in self.notifications_data
         ]
