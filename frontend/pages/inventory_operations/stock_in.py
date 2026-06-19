@@ -132,7 +132,7 @@ class AddStockDialog(QDialog):
         products = self.services.inventory_operation.get_inventory()
 
         for item in products:
-            self.sku_dropdown.addItem(item["inventory_id"])
+            self.sku_dropdown.addItem(item.get("inventory_id"))
 
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
