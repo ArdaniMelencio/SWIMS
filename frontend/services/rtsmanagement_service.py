@@ -19,7 +19,7 @@ class RTSManagementService:
 
     def get_rts_status(self):
         response = requests.get(
-            f"{self.session.base_url}/rts/status",
+            f"{self.session.base_url}/rts/view_status",
             headers=self.session.get_headers()
         )
 
@@ -30,7 +30,7 @@ class RTSManagementService:
     
     def get_rts_records(self):
         response = requests.get(
-            f"{self.session.base_url}/rts/record",
+            f"{self.session.base_url}/rts/view_records",
             headers=self.session.get_headers()
         )
 
