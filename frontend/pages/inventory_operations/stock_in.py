@@ -382,13 +382,12 @@ class StockInPage(QWidget):
         self.table_model.removeRows(0, self.table_model.rowCount())
 
         records = self.services.inventory_operation.get_stock_in()
-
+        
         for item in records:
+            
             row = [
                 QStandardItem(str(item["inventory_id"])),
-                QStandardItem(str(item["quantity_box"])),
-                QStandardItem(str(item["quantity_per_box"])),
-                QStandardItem(str(item["employee_id"]))
+                QStandardItem(str(item["quantity_received"]))
             ]
 
             self.table_model.appendRow(row)

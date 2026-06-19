@@ -10,6 +10,8 @@ class InventoryReportPage(QWidget):
     def __init__(self, services):
         super().__init__()
 
+        self.services = services
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
@@ -114,22 +116,66 @@ class InventoryReportPage(QWidget):
         self.stock_pull_table.setModel(self.stock_pull_model)
         self.stock_out_table.setModel(self.stock_out_model)
 
-    #to load values from db
-    def get_stock_in (self, period):
-        #TODO: insert from db
-        return [ ]
-    
-    def get_current_stock (self, period):
-        #TODO: insert from db
-        return [ ]
-    
-    def get_stock_pull (self, period):
-        #TODO: insert from db
-        return [ ]
-    
+    def get_stock_in(self, period):
+        stock_in = self.services.inventory_management.stock_in_report(period)
+
+        rows = []
+
+        for item in stock_in:
+            rows.append([
+                item.get("product_name", ""),
+                item.get("quantity_in", 0)
+            ])
+
+        return rows
+
+
+    def get_current_stock(self, period):
+        products = self.services.inventory_management.product_inventory()
+
+        rows = []
+
+        for item in products:
+            stock_count = (
+                item.get("stock_in", 0)
+                - item.get("stock_out", 0)
+                - item.get("stock_pull", 0)
+            )
+
+            rows.append([
+                item.get("product_name", ""),
+                stock_count
+            ])
+
+        return rows
+
+
+    def get_stock_pull(self, period):
+        stock_pull = self.services.inventory_management.stock_pull_report(period)
+
+        rows = []
+
+        for item in stock_pull:
+            rows.append([
+                item.get("product_name", ""),
+                item.get("quantity_pull", 0)
+            ])
+
+        return rows
+
+
     def get_stock_out(self, period):
-        #TODO: insert from db
-        return [ ]
+        stock_out = self.services.inventory_management.stock_out_report(period)
+
+        rows = []
+
+        for item in stock_out:
+            rows.append([
+                item.get("product_name", ""),
+                item.get("quantity_out", 0)
+            ])
+
+        return rows
     
     def unique_file_path (self, file_path):
 
