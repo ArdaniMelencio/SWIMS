@@ -5,7 +5,11 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QIcon
 from PySide6.QtCore import QTimer
-from frontend.core.session import session
+
+from frontend.core.session import start_session
+session = start_session()
+
+
 from frontend.components import Sidebar, Topbar
 from frontend.windows import LoginWindow
 from frontend.utilities import load_style
@@ -25,9 +29,8 @@ from frontend.pages.admin_panel.admin_pages import (
 class MainWindow(QMainWindow):
     def __init__(self, session):
         super().__init__()
-
-        self.session = session
-
+        self.session = session        
+        
         self.services = ServiceContainer(self.session)
 
         self.setup_window()
@@ -84,7 +87,7 @@ class MainWindow(QMainWindow):
             "rts_status": RTSStatusPage,
         }
 
-        if session.role and "admin" in session.role.lower():
+        if self.session.role and "admin" in self.session.role.lower():
             page_classes.update({
                 "admin": AdminPage,
                 "employees": EmployeesPage,
@@ -181,6 +184,7 @@ class MainWindow(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    
     
     from PySide6.QtGui import QFontDatabase
 

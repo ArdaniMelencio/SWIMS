@@ -6,9 +6,9 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtSvgWidgets import QSvgWidget
+from frontend.core.session import session
 from frontend.services.auth_service import AuthService
 from shared.schemas import Login
-import requests
 
 class LoginWindow(QWidget):
     def __init__(self, on_login_success):
@@ -109,7 +109,7 @@ class LoginWindow(QWidget):
 
     def handle_login(self):
 
-        result = AuthService().login(
+        result = session.login(
             self.empid_input.text(),
             self.pw_input.text()
         )

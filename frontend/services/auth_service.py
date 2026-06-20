@@ -1,7 +1,6 @@
 import asyncio
 import requests
 
-from frontend.core.session import session
 from frontend.services.zeroconf_service import discover_swims_server
 
 class AuthService:
