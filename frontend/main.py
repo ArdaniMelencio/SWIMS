@@ -1,4 +1,5 @@
 import sys
+from typing import ClassVar, Dict
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, 
     QHBoxLayout, QVBoxLayout, QStackedWidget
@@ -73,7 +74,7 @@ class MainWindow(QMainWindow):
         self.main_layout.addLayout(right_column_layout, 1)
 
     def setup_pages(self):
-        page_classes = {
+        page_classes : Dict[str, type]= {
             "inventory": InventoryPage,
             #"rts": RTSPage,
             "inventory_report": InventoryReportPage,
@@ -129,7 +130,7 @@ class MainWindow(QMainWindow):
                 "audit_logs": "ADMIN PANEL > SYSTEM AUDIT LOGS",
             })
 
-        self.pages.setCurrentWidget(self.inventory_page)
+        self.pages.setCurrentWidget(self.page_map["inventory"])
     
     def setup_connections(self):
         self.sidebar.page_requested.connect(self.switch_page)
@@ -140,8 +141,8 @@ class MainWindow(QMainWindow):
 
         self.topbar.logout_requested.connect(self.logout)
 
-        self.rts_record_page.record_added.connect(
-            self.rts_status_page.add_new_waybill_placeholder
+        self.page_map["rts_record"].record_added.connect(
+            self.page_map["rts_status"].add_new_waybill_placeholder
         )
 
     def switch_page(self, page_name):
@@ -150,7 +151,7 @@ class MainWindow(QMainWindow):
         if page:
             self.pages.setCurrentWidget(page)
 
-            title = self.page_titles.get(page_name, page_name)
+            title = self.page_titles.get(page_name, page_name) or ""
             self.topbar.set_title(title)
     
     def logout(self):
@@ -160,7 +161,7 @@ class MainWindow(QMainWindow):
             print(f"Logout failed: {e}")
 
         app = QApplication.instance()
-        app.setStyleSheet(load_style("login_style.qss"))
+        app.setStyleSheet(load_style("login_style.qss")) # type: ignore
         
         self.close()
 
@@ -171,7 +172,7 @@ class MainWindow(QMainWindow):
 
     def open_dashboard_again(self):
         app = QApplication.instance()
-        app.setStyleSheet(load_style("main_style.qss"))
+        app.setStyleSheet(load_style("main_style.qss")) # type: ignore
 
         self.new_main_window = MainWindow(self.session)
         self.new_main_window.show()
@@ -180,7 +181,7 @@ class MainWindow(QMainWindow):
         current_page = self.pages.currentWidget()
 
         if hasattr(current_page, "load_data"):
-            current_page.load_data()
+            current_page.load_data() # pyright: ignore[reportAttributeAccessIssue]
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
