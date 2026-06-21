@@ -466,17 +466,18 @@ class ProductsPage(QWidget):
         actions_layout.setContentsMargins(10, 0, 10, 0)
         actions_layout.setSpacing(15)
 
-        icon_pixmap = QPixmap("frontend/assets/eye_off.svg")
-        icon_wrapper = QIcon(icon_pixmap) if not icon_pixmap.isNull() else QIcon()
-
+        edit_pixmap = QPixmap("frontend/assets/edit_icon.svg")
+        edit_wrapper = QIcon(edit_pixmap) if not edit_pixmap.isNull() else QIcon()
+        delete_pixmap = QPixmap("frontend/assets/delete_icon.svg")
+        delete_wrapper = QIcon(delete_pixmap) if not delete_pixmap.isNull() else QIcon()
         edit_btn = QPushButton()
-        edit_btn.setIcon(icon_wrapper)
+        edit_btn.setIcon(edit_wrapper)
         edit_btn.setIconSize(QSize(18, 18))
         edit_btn.setCursor(Qt.PointingHandCursor)
         edit_btn.setStyleSheet("background: transparent; border: none;")
         
         delete_btn = QPushButton()
-        delete_btn.setIcon(icon_wrapper)
+        delete_btn.setIcon(delete_wrapper)
         delete_btn.setIconSize(QSize(18, 18))
         delete_btn.setCursor(Qt.PointingHandCursor)
         delete_btn.setStyleSheet("background: transparent; border: none;")
