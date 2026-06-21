@@ -1,5 +1,6 @@
 import datetime
 import json
+from typing import Any
 
 from sqlalchemy import and_, func, select
 from sqlalchemy.exc import IntegrityError
@@ -24,7 +25,7 @@ class StockOutService(BaseService[StockOut]):
         inventory_service = InventoryService(self.session)
         stock_pull_service = StockPullService(self.session)
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
-        stock_pull = await stock_pull_service.get_all_of_key(payload.get("inventory_id"))
+        stock_pull = await stock_pull_service.get_all_of_key(payload.get("inventory_id")) or 0
 
         if (payload.get("quantity_out") or 0) > stock_pull - (await self.get_all_of_key(payload.get("inventory_id")) or 0):
             raise StockPullLow  
@@ -147,7 +148,7 @@ class StockOutService(BaseService[StockOut]):
             LOG.critical(e)
             raise RecordException
         
-    async def get_all_of_key(self, primary_key : any):
+    async def get_all_of_key(self, primary_key : Any):
         try:
             statement = select(func.sum(StockOut.quantity_out)).where(StockOut.inventory_id == primary_key)
 
