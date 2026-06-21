@@ -38,7 +38,7 @@ class InventoryOperationService:
         return response.json()
     
     def stock_out(self, payload):
-        print(payload)
+        
         result = session.post(
             f"{session.base_url}/inventory/stockout/create",
             json=payload,
@@ -71,7 +71,6 @@ class InventoryOperationService:
 
 
     def stock_pull(self, payload):
-        print(payload)
 
         result = session.post(
             f"{session.base_url}/inventory/stockpull/create",
