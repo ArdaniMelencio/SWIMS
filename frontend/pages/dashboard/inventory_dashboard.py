@@ -240,7 +240,7 @@ class InventoryPage(QMainWindow):
         ):
             card = PullStatCard(
                 item["name"],
-                str(item["quantity_pulled"]),
+                str(item["quantity"]),
                 card_name
             )
 

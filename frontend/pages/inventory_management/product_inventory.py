@@ -97,9 +97,13 @@ class ProductInventoryPage(QWidget):
         rows = []
 
         for item in products:
+            in_process = (
+                (item.get("stock_pull") or 0)
+                - (item.get("stock_out") or 0)
+            )
             stock_count = (
-                item.get("stock_in", 0)
-                - item.get("stock_out", 0)
+                (item.get("stock_in") or 0)
+                - (item.get("stock_out") or 0)
             )
             rows.append([
                 item.get("product_name", ""),
@@ -107,6 +111,7 @@ class ProductInventoryPage(QWidget):
                 item.get("stock_in", 0),
                 item.get("stock_pull", 0),
                 item.get("stock_out", 0),
+                in_process,
                 stock_count
             ])
 
@@ -232,6 +237,7 @@ class ProductInventoryPage(QWidget):
             "Stock In",
             "Stock Pull",
             "Stock Out",
+            "In-Process",
             "Stock Count"
         ])
 

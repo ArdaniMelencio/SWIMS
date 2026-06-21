@@ -22,7 +22,7 @@ class StockPullProxyModel(QSortFilterProxyModel):
         self._product_filter = ""
 
     def set_search_query(self, text):
-        self._search_query = text.strip().lower()
+        self._search_query = text.strip().upper()
         self.invalidateFilter()
 
     def set_product_filter(self, name):
@@ -33,25 +33,25 @@ class StockPullProxyModel(QSortFilterProxyModel):
         model = self.sourceModel()
         
         # Grab cell values mapped to new column constraints order indices
-        name_val = (model.index(source_row, 0, source_parent).data() or "").strip().lower()
-        sku_val  = (model.index(source_row, 1, source_parent).data() or "").lower()
+        name_val = (model.index(source_row, 0, source_parent).data() or "").strip().upper()
+        sku_val  = (model.index(source_row, 1, source_parent).data() or "").upper()
         qty_val  = (model.index(source_row, 2, source_parent).data() or "").strip()
-        emp_val  = (model.index(source_row, 3, source_parent).data() or "").lower()
+        emp_val  = (model.index(source_row, 3, source_parent).data() or "").upper()
 
         # SKU Drop-down exact criteria check
-        name_ok = (name_val == self._product_filter.lower()) if self._product_filter else True
+        sku_ok = (sku_val == self._product_filter.upper()) if self._product_filter != "" else True
         
         # Multi-field string text matching search logic routing
         search_ok = True
         if self._search_query:
             search_ok = (
-                (self._search_query in name_val.lower()) or
+                (self._search_query in name_val.upper()) or
                 (self._search_query in sku_val) or
                 (self._search_query in qty_val) or
                 (self._search_query in emp_val)
             )
 
-        return name_ok and search_ok
+        return sku_ok and search_ok
 
 
 class PullStockDialog(QDialog):
@@ -129,9 +129,7 @@ class PullStockDialog(QDialog):
         inventories = self.services.inventory_operation.get_inventory()
 
         for item in inventories:
-            self.sku_dropdown.addItem(
-                item["inventory_id"] 
-            )
+            self.sku_dropdown.addItem(item)
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
@@ -272,11 +270,8 @@ class StockPullPage(QWidget):
         inventories = self.services.inventory_operation.get_inventory()
 
         for item in inventories:
-            if isinstance(item, str): return 
-
-            self.product_filter.addItem(
-                item.get("inventory_id")
-            )
+            self.product_filter.addItem(item)
+        
         self.product_filter.setStyleSheet("""
             QComboBox {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
@@ -366,7 +361,7 @@ class StockPullPage(QWidget):
 
             payload = {
                 "inventory_id": data["inventory_id"],
-                "quantity_received": (
+                "quantity_pulled": (
                     int(data["qty_box"]) * int(data["qty_per_box"])
                 )
             }

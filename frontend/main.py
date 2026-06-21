@@ -13,7 +13,7 @@ session = start_session()
 from frontend.components import Sidebar, Topbar
 from frontend.windows import LoginWindow
 from frontend.utilities import load_style
-from frontend.services import ServiceContainer, AuthService
+from frontend.services import ServiceContainer
 from frontend.pages.dashboard import InventoryPage, RTSPage
 from frontend.pages.inventory_operations import StockInPage, StockOutPage, StockPullPage
 from frontend.pages.inventory_management import InventoryReportPage, ProductInventoryPage, StockMovementPage
@@ -31,7 +31,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.session = session        
         
-        self.services = ServiceContainer(self.session)
+        self.services = ServiceContainer()
 
         self.setup_window()
         self.setup_ui()
@@ -155,7 +155,7 @@ class MainWindow(QMainWindow):
     
     def logout(self):
         try:
-            AuthService().logout()
+            session.logout()
         except Exception as e:
             print(f"Logout failed: {e}")
 

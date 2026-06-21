@@ -149,3 +149,17 @@ async def get_all_products(
             status_code=500,
             detail="Something went wrong :C"
         )
+    
+
+@inventory_router.get("/get_inventory_id")
+async def get_inventory_id(
+    service : InventoryManagementService = Depends(),
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))):
+
+    try:
+        return await service.get_inventory_id()
+    except Exception as e:
+        LOG.critical(e)
+        raise HTTPException(
+            status_code=500
+        )

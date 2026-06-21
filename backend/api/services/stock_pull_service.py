@@ -9,8 +9,9 @@ from fastapi                    import Depends
 
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.inventory_service import InventoryService
+from backend.api.services.stock_in_service import StockInService
 from backend.core.exceptions import InventoryStockLow, RecordException
-from backend.db.models          import AuditLog, StockPull, Product
+from backend.db.models          import AuditLog, StockIn, StockPull, Product
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
 
@@ -23,7 +24,7 @@ class StockPullService(BaseService[StockPull]):
         
         inventory_service = InventoryService(self.session)
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
-        if (payload.get("quantity_out") or 0) > payload["inventory"].system_count:
+        if (payload.get("quantity_pulled") or 0) > (await self.get_all_stock_in_of_key(payload.get("inventory_id")) or 0):
             raise InventoryStockLow
         stockpull = await super().create(payload)
         
@@ -83,7 +84,7 @@ class StockPullService(BaseService[StockPull]):
             for row in result:
                 data_dict = {
                     "quantity":row[0],
-                    "product_id":row[1]
+                    "product_name":row[1]
                 }
                 data_list.append(data_dict)
             
@@ -134,7 +135,7 @@ class StockPullService(BaseService[StockPull]):
             return [
                 {
                     "name": row.name,
-                    "quantity_pulled": row.quantity_pulled
+                    "quantity": row.quantity_pulled
                 }
                 for row in result
             ]
@@ -144,6 +145,14 @@ class StockPullService(BaseService[StockPull]):
     async def get_all_of_key(self, primary_key : any):
         try:
             statement = select(func.sum(StockPull.quantity_pulled)).where(StockPull.inventory_id == primary_key)
+
+            return (await self.session.execute(statement)).scalar_one_or_none()
+        except:
+            raise
+
+    async def get_all_stock_in_of_key(self, primary_key : any):
+        try:
+            statement = select(func.sum(StockIn.quantity_received)).where(StockIn.inventory_id == primary_key)
 
             return (await self.session.execute(statement)).scalar_one_or_none()
         except:

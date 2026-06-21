@@ -7,7 +7,6 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtSvgWidgets import QSvgWidget
 from frontend.core.session import session
-from frontend.services.auth_service import AuthService
 from shared.schemas import Login
 
 class LoginWindow(QWidget):

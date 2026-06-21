@@ -7,6 +7,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSortFilterProxyModel, Signal, QSize
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QColor, QIcon
 
+from shared.schemas.employee_schema import CreateEmployee
+
 
 class EmployeeProxyModel(QSortFilterProxyModel):
     """
@@ -403,6 +405,11 @@ class EmployeesPage(QWidget):
         self.setup_table()
         self.load_debug_row()
 
+        for employee in self.services.admin_panel.get_all_employees():
+            print(employee)
+            self.add_employee_row(employee["name"], employee["email"], employee["contact"], employee["id"])
+            
+
     def setup_layouts(self):
         self.main_layout = QVBoxLayout(self)
         self.main_layout.setContentsMargins(30, 20, 30, 20)
@@ -501,7 +508,7 @@ class EmployeesPage(QWidget):
     def load_debug_row(self):
         pass
 
-    def add_employee_row(self, name, email, phone, emp_id, permission):
+    def add_employee_row(self, name, email, phone, emp_id):
         row_idx = self.table_model.rowCount()
         
         self.table_model.appendRow([
@@ -509,7 +516,6 @@ class EmployeesPage(QWidget):
             QStandardItem(email),
             QStandardItem(phone),
             QStandardItem(emp_id),
-            QStandardItem(permission),
             QStandardItem("") 
         ])
 
@@ -593,8 +599,15 @@ class EmployeesPage(QWidget):
             # TODO: Backend Database Integration Hooks for Employee Creation
             # payload = {"name": data["name"], "email": data["email"], "phone": data["phone"], "id": data["id"], "permission": data["permission"], "password": data["password"]}
             # requests.post("http://127.0.0.1:8000/system/employees/add", json=payload)
-            
-            self.add_employee_row(data["name"], data["email"], data["phone"], data["id"], data["permission"])
+            self.services.admin_panel.add_employee(CreateEmployee(
+                id = data["id"],
+                name = data["name"],
+                pwd_hash= data["password"],
+                contact=data["phone"],
+                email=data["email"],
+                role_id=1 if data["permission"] == "Admin" else 2
+            ).model_dump())
+            self.add_employee_row(data["name"], data["email"], data["phone"], data["id"])
 
     def handle_edit_row(self, employee_id):
         target_row = -1

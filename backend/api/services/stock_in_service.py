@@ -101,7 +101,7 @@ class StockInService(BaseService[StockIn]):
                 data_list.append({
                     "product_name":  row[0],
                     "inventory_id":  row[1],
-                    "quantity_received": row[2],
+                    "quantity": row[2],
                     "employee_id":   row[3]
                 })
             return data_list
@@ -123,7 +123,7 @@ class StockInService(BaseService[StockIn]):
             for row in result:
                 data_dict = {
                     "quantity":row[0],
-                    "product_id":row[1]
+                    "product_name":row[1]
                 }
                 data_list.append(data_dict)
             
@@ -186,3 +186,11 @@ class StockInService(BaseService[StockIn]):
         except Exception as e:
             LOG.critical(e)
             raise RecordException
+        
+    async def get_all_of_key(self, primary_key : any):
+        try:
+            statement = select(func.sum(StockIn.quantity_received)).where(StockIn.inventory_id == primary_key)
+
+            return (await self.session.execute(statement)).scalar_one_or_none()
+        except:
+            raise

@@ -1,14 +1,10 @@
-import requests
+from frontend.core.session import session
 
 class InventoryManagementService:
 
-    def __init__(self, session):
-        self.session = session
-
     def stock_movement(self):
-        result = requests.get(
-            f"{self.session.base_url}/inventory/stock_movement",
-            headers=self.session.get_headers()
+        result = session.get(
+            f"{session.base_url}/inventory/stock_movement",
         )
 
         if result.status_code != 200:
@@ -17,9 +13,8 @@ class InventoryManagementService:
         return result.json()
     
     def product_inventory(self):
-        result = requests.get(
-            f"{self.session.base_url}/inventory/product_inventory",
-            headers=self.session.get_headers()
+        result = session.get(
+            f"{session.base_url}/inventory/product_inventory",
         )
 
         if result.status_code != 200:
@@ -28,9 +23,8 @@ class InventoryManagementService:
         return result.json()
 
     def _get_stock_in_report(self, endpoint):
-        result = requests.get(
-            f"{self.session.base_url}{endpoint}",
-            headers=self.session.get_headers()
+        result = session.get(
+            f"{session.base_url}{endpoint}",
         )
 
         if result.status_code != 200:
@@ -52,9 +46,8 @@ class InventoryManagementService:
 
 
     def _get_stock_pull_report(self, endpoint):
-        result = requests.get(
-            f"{self.session.base_url}{endpoint}",
-            headers=self.session.get_headers()
+        result = session.get(
+            f"{session.base_url}{endpoint}",
         )
 
         if result.status_code != 200:
@@ -73,10 +66,9 @@ class InventoryManagementService:
         )
 
     def stock_out_report(self, period):
-        result = requests.get(
-            f"{self.session.base_url}/inventory/stockout/read",
+        result = session.get(
+            f"{session.base_url}/inventory/stockout/read",
             params={"period": period},
-            headers=self.session.get_headers()
         )
 
         if result.status_code != 200:

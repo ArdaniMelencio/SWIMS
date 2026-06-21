@@ -28,14 +28,15 @@ class StockOutProxyModel(QSortFilterProxyModel):
     def __init__(self):
         super().__init__()
         self._search_query = ""
-        self._product_filter = ""
+        self._sku_filter = ""
 
     def set_search_query(self, text):
-        self._search_query = text.strip().lower()
+        self._search_query = text.strip().upper()
         self.invalidateFilter()
 
-    def set_product_filter(self, name):
-        self._product_filter = name.strip()
+    def set_sku_filter(self, name):
+        self._sku_filter = name.strip()
+        print(self._sku_filter)
         self.invalidateFilter()
 
     def filterAcceptsRow(self, source_row, source_parent):
@@ -43,24 +44,24 @@ class StockOutProxyModel(QSortFilterProxyModel):
         
         # Grab explicit cell values across target horizontal indices
         name_val = (model.index(source_row, 0, source_parent).data() or "").strip()
-        sku_val  = (model.index(source_row, 1, source_parent).data() or "").lower()
+        sku_val  = (model.index(source_row, 1, source_parent).data() or "").upper()
         qty_val  = (model.index(source_row, 2, source_parent).data() or "").strip()
-        emp_val  = (model.index(source_row, 3, source_parent).data() or "").lower()
+        emp_val  = (model.index(source_row, 3, source_parent).data() or "").upper()
 
         # Product name drop-down exact filter matching check
-        name_ok = (name_val == self._product_filter) if self._product_filter else True
+        sku_ok = (sku_val == self._sku_filter) if self._sku_filter != "" else True
         
         # FIXED: Expanded search criteria to match against ALL table metadata properties
         search_ok = True
         if self._search_query:
             search_ok = (
-                (self._search_query in name_val.lower()) or
+                (self._search_query in name_val.upper()) or
                 (self._search_query in sku_val) or
                 (self._search_query in qty_val) or
                 (self._search_query in emp_val)
             )
 
-        return name_ok and search_ok
+        return sku_ok and search_ok
 
 
 class DispatchStockDialog(QDialog):
@@ -148,13 +149,9 @@ class DispatchStockDialog(QDialog):
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
-        inventories = self.services.inventory_operation.get_inventory()
-
-        for item in inventories:
-            if isinstance(item, str): return
-            self.sku_dropdown.addItem(
-                item.get("inventory_id")
-            )
+        self.sku_dropdown.addItem("Choose Product SKU")
+        for item in self.services.inventory_operation.get_inventory():
+            self.sku_dropdown.addItem(item)
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
         form_layout.addWidget(self.sku_dropdown)
@@ -279,11 +276,14 @@ class StockOutPage(QWidget):
         control_layout.addWidget(search_container, stretch=3)
 
         # Official Product Name Target Filter Dropdown
-        self.product_filter = QComboBox()
-        self.product_filter.setView(QListView())
-        self.product_filter.addItem("All Products")
-        self.product_filter.addItems(PRODUCT_NAMES)
-        self.product_filter.setStyleSheet("""
+        self.sku_filter = QComboBox()
+        self.sku_filter.setView(QListView())
+        self.sku_filter.addItem("All Products")
+
+        for item in self.services.inventory_operation.get_inventory():
+            self.sku_filter.addItem(item)
+
+        self.sku_filter.setStyleSheet("""
             QComboBox {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
                 border-left: 3px solid #FFD8A1; border-radius: 5px; padding: 10px 12px; font-size: 14px;
@@ -298,8 +298,8 @@ class StockOutPage(QWidget):
                 selection-background-color: #A38A53; selection-color: #ffffff; outline: 0;
             }
         """)
-        self.product_filter.currentIndexChanged.connect(self._on_product_filter_changed)
-        control_layout.addWidget(self.product_filter, stretch=1)
+        self.sku_filter.currentIndexChanged.connect(self._on_sku_filter_changed)
+        control_layout.addWidget(self.sku_filter, stretch=1)
 
         # Outbound Dispatch Action Controller Setup
         action_btn = QPushButton("- Dispatch Stock")
@@ -345,10 +345,10 @@ class StockOutPage(QWidget):
         """Pushes current search textbox keystrokes to the filtering query execution pipeline."""
         self.proxy_model.set_search_query(text)
 
-    def _on_product_filter_changed(self, index):
+    def _on_sku_filter_changed(self, index):
         """Routes selected drop-down category titles to the proxy constraint rule parameters."""
-        selected = self.product_filter.currentText()
-        self.proxy_model.set_product_filter("" if selected == "All Products" else selected)
+        selected = self.sku_filter.currentText().strip()
+        self.proxy_model.set_sku_filter("" if selected == "All Products" else selected)
 
     def handle_dispatch_popup(self):
         """Launches contextual popup frames and updates spreadsheet values on confirmation."""

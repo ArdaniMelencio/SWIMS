@@ -8,6 +8,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSortFilterProxyModel, Signal, QSize
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QColor, QIcon
 
+from shared.schemas.product_schema import CreateProduct
+
 PRODUCT_TYPE_CHOICES = ["Skincare", "Haircare"]
 
 
@@ -40,7 +42,7 @@ class AddProductDialog(QDialog):
         self.setWindowTitle("Product Profile")
         self.setObjectName("Dialog")
         self.setModal(True)
-        height = 340 if self.initial_data else 420
+        height = 500 if self.initial_data else 580 
         self.setFixedSize(550, height)
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
@@ -292,6 +294,13 @@ QFrame#frame_2{
         form_layout.addWidget(type_label)
         form_layout.addWidget(self.type_dropdown)
 
+        price_label = QLabel("Price")
+        self.price_input = QLineEdit()
+        self.price_input.setPlaceholderText("Enter price of product")
+
+        form_layout.addWidget(price_label)
+        form_layout.addWidget(self.price_input)
+
         return form_layout
 
     def build_button_layout(self):
@@ -338,6 +347,7 @@ QFrame#frame_2{
         }
         if not self.initial_data:
             data["sku"] = self.sku_input.text().strip()
+            data["price"] = self.price_input.text().strip()
         return data
 
 
@@ -354,6 +364,10 @@ class ProductsPage(QWidget):
         self.setup_layouts()
         self.setup_table()
         self.load_debug_rows()
+
+        for product in self.services.admin_panel.get_all_products():
+            print(product)
+            self.add_product_row(name=product["name"], sku=product["sku"], p_type=product.get("product_type"), price=product["price"])
 
     def setup_layouts(self):
         self.main_layout = QVBoxLayout(self)
@@ -391,7 +405,7 @@ class ProductsPage(QWidget):
 
     def setup_table(self):
         self.table_model = QStandardItemModel()
-        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Type", "Actions"])
+        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Type", "Price", "Actions"])
         
         self.proxy_model = ProductProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
@@ -431,14 +445,15 @@ class ProductsPage(QWidget):
     def load_debug_rows(self):
         pass
 
-    def add_product_row(self, name, sku, p_type):
+    def add_product_row(self, name, sku, p_type, price):
         row_idx = self.table_model.rowCount()
         
         self.table_model.appendRow([
             QStandardItem(name),
             QStandardItem(sku),
             QStandardItem(p_type),
-            QStandardItem("") 
+            QStandardItem(f"{price:.2f}"),
+            QStandardItem("")
         ])
 
         actions_container = QWidget()
@@ -468,7 +483,7 @@ class ProductsPage(QWidget):
         actions_layout.addWidget(edit_btn)
         actions_layout.addWidget(delete_btn)
         
-        source_model_index = self.table_model.index(row_idx, 3)
+        source_model_index = self.table_model.index(row_idx, 4)
         proxy_index = self.proxy_model.mapFromSource(source_model_index)
         self.table.setIndexWidget(proxy_index, actions_container)
 
@@ -478,7 +493,7 @@ class ProductsPage(QWidget):
 
         for row in range(self.table_model.rowCount()):
             sku = self.table_model.item(row, 1).text()
-            source_index = self.table_model.index(row, 3)
+            source_index = self.table_model.index(row, 4)
             proxy_index = self.proxy_model.mapFromSource(source_index)
 
             if proxy_index.isValid():
@@ -518,7 +533,16 @@ class ProductsPage(QWidget):
             # payload = {"name": data["name"], "sku": data["sku"], "type": data["type"]}
             # requests.post("http://127.0.0.1:8000/system/products/add", json=payload)
             
-            self.add_product_row(data["name"], data["sku"], data["type"])
+            self.services.admin_panel.add_product(CreateProduct(
+                id=data["sku"],
+                name=data["name"],
+                description="",
+                product_type=data["type"],
+                price=data["price"]
+                
+            ).model_dump())
+
+            self.add_product_row(data["name"], data["sku"], data["type"], data["price"])
 
     def handle_edit_row(self, sku_code):
         target_row = -1

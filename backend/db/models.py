@@ -83,6 +83,7 @@ class Product(TimestampMixin, Base, StatusMixin):
     __tablename__ = "product"
     sku                 : Mapped[str] = mapped_column(String, primary_key=True)
     name                : Mapped[str] = mapped_column(String, nullable=False)
+    product_type        : Mapped[str] = mapped_column(String, nullable=True)
     description         : Mapped[str] = mapped_column(String(300), nullable=True)
     price               : Mapped[float] = mapped_column(Float, nullable=False)
     

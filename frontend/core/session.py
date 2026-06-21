@@ -2,14 +2,14 @@ import asyncio
 from dataclasses import dataclass
 
 import requests
+from zeroconf.asyncio import AsyncZeroconf
 
-from frontend.services.zeroconf_service import discover_swims_server
 
 class Session(requests.Session):
     
     def __init__(self) -> None:
         
-        self.base_url = asyncio.run(discover_swims_server())
+        self.base_url = asyncio.run(self.discover_swims_server())
 
         self.access_token: str | None = None
         self.refresh_token: str | None = None
@@ -18,6 +18,26 @@ class Session(requests.Session):
 
         self.emp_url = "/system/employees"
         super().__init__()
+
+    async def discover_swims_server(self):
+        async with AsyncZeroconf() as zeroconf:
+
+            service = await zeroconf.async_get_service_info(
+                "_http._tcp.local.",
+                "swims._http._tcp.local."
+            )
+
+            if service is None:
+                return None
+
+            ip = service.parsed_addresses()[0]
+
+            if ip == "0.0.0.0":
+                ip = "127.0.0.1"
+
+            port = service.port
+
+            return f"http://{ip}:{port}"
 
     @property
     def is_authenticated(self) -> bool:
@@ -36,7 +56,7 @@ class Session(requests.Session):
         if not self.base_url:
             raise Exception("SWIMS server not found")
 
-        result = requests.post(
+        result = self.post(
             url=f"{self.base_url}/system/employees/auth/login",
             json={
                 "id": empid,
@@ -52,7 +72,21 @@ class Session(requests.Session):
             self.employee_id = empid
             self.role = data.get("role")
             
-            self.headers["Authorization"] = f"Bearer {self.access_token}"
+            self.headers.update({"Authorization":f"Bearer {self.access_token}"})
+        return result
+    
+    def logout(self):
+
+
+        result = self.get(
+            url=f"{self.base_url}/system/employees/auth/logout",
+        )
+
+        if result.ok:
+            self.access_token = None
+            self.refresh_token = None
+            self.employee_id = None
+
         return result
 
     def clear(self):

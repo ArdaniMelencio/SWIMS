@@ -27,7 +27,8 @@ async def create_stockpull(payload : CreateStockPull, service : StockPullService
     try:
         result = await service.create_stockpull(payload.model_dump(), authorization)
         return result
-    except:
+    except Exception as e:
+        LOG.critical(e)
         raise HTTPException(status_code=400, detail="Update pending on httpexceptions")
 
 @stock_pull_router.get("/read")

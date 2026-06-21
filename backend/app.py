@@ -82,13 +82,24 @@ async def create_default(args: list):
                 session.add(RolePermission(role_id=superadmin.id, permission_code=permission.code))
             
             LOG.info(f"Generated role {superadmin.name}")
+
+            employee_role = Role(
+                id=2,
+                name="employee",
+                description="Default Employee Role"
+            )
+
+            permissions = (await session.execute(select(Permission).where(Permission.category != "system"))).scalars().all()
+            session.add(employee_role)
+            for permission in permissions:
+                session.add(RolePermission(role_id=employee_role.id, permission_code=permission.code))
     
     if args[2]:
         
         LOG.info("Initializing default employee")
         async with get_session() as session:
 
-            employee = Employee(
+            admin = Employee(
                 id="root",
                 role_id=1,
                 name="root",
@@ -96,10 +107,20 @@ async def create_default(args: list):
                 pwd_hash=get_hashed("admin123")
             )
             
+            session.add(admin)
+            LOG.info(f"Generated admin account {admin.name} with default password admin123")
+            
+            employee = Employee(
+                id="EMP001",
+                role_id=2,
+                name="Employee 1",
+                email="employee@swims.local",
+                pwd_hash=get_hashed("admin123")
+            )
+
             session.add(employee)
-            
-            LOG.info(f"Generated employee account {employee.name} with default password admin123")
-            
+            LOG.info(f"Generated admin account {employee.name} with default password admin123")
+
     if args[3]:
         
         LOG.info("Initializing default warehouse")

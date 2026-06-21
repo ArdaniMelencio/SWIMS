@@ -30,7 +30,7 @@ async def create_product(
 @product_router.get("/read")
 async def read_product(service : ProductService = Depends(), authorization = Depends(PermissionChecker("inventory.product.read"))) -> Sequence:
     try:
-        return await service.get_all_product_sku()
+        return await service.list_range()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     

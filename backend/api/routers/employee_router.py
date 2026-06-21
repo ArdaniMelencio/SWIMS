@@ -72,8 +72,9 @@ async def read_employees(service : EmployeeService = Depends()) -> Sequence:
          - 500 -- An internal server error occurs
     """    
     try:
-        return await service.list_range()
+        return await service.read()
     except Exception as e:
+        LOG.critical(e)
         raise HTTPException(status_code=500, detail=str(e))
     
 @employee_router.post("/update")

@@ -127,7 +127,7 @@ class InventoryReportPage(QWidget):
         return [
             [
                 item.get("product_name", ""),
-                item.get("quantity_received", 0)
+                item.get("quantity", 0)
             ]
             for item in stock_in
         ]
@@ -140,9 +140,8 @@ class InventoryReportPage(QWidget):
 
         for item in products:
             stock_count = (
-                item.get("stock_in", 0)
-                - item.get("stock_out", 0)
-                - item.get("stock_pull", 0)
+                (item.get("stock_in") or 0)
+                - (item.get("stock_out") or 0)
             )
 
             rows.append([
@@ -164,7 +163,7 @@ class InventoryReportPage(QWidget):
         return [
             [
                 item.get("product_name", ""),
-                item.get("quantity_pulled", 0)
+                item.get("quantity", 0)
             ]
             for item in stock_pull
         ]
@@ -189,7 +188,7 @@ class InventoryReportPage(QWidget):
         for item in stock_out:
             rows.append([
                 item.get("product_name", ""),
-                item.get("quantity_out", 0)
+                item.get("quantity", 0)
             ])
 
         return rows

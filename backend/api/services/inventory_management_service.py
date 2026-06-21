@@ -111,3 +111,11 @@ class InventoryManagementService():
         except Exception as e:
             LOG.critical(e)
             raise RecordException
+        
+    async def get_inventory_id(self):
+        try:
+            statement = select(Inventory.sku.label("inventory_id"))
+            result = (await self.session.execute(statement)).scalars().all()
+            return result
+        except IntegrityError as e:
+            raise RecordException(e)

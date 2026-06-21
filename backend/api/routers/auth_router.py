@@ -69,5 +69,6 @@ async def logout_employee(service : EmployeeService = Depends(), authorization :
     """
     try:
         await service.logout(authorization)
-    except:
+    except Exception as e:
+        LOG.critical(e)
         raise HTTPException(status_code=400)

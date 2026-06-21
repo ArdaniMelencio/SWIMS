@@ -23,7 +23,7 @@ class StockInProxyModel(QSortFilterProxyModel):
         self._sku_filter = ""
 
     def set_search_query(self, text):
-        self._search_query = text.strip().lower()
+        self._search_query = text.strip().upper()
         self.invalidateFilter()
 
     def set_sku_filter(self, sku):
@@ -35,18 +35,18 @@ class StockInProxyModel(QSortFilterProxyModel):
         
         # Grab cell values across all remaining target columns
         name_val = (model.index(source_row, 0, source_parent).data() or "").strip()
-        sku_val  = (model.index(source_row, 1, source_parent).data() or "").lower()
+        sku_val  = (model.index(source_row, 1, source_parent).data() or "").upper()
         qty_val  = (model.index(source_row, 2, source_parent).data() or "").strip()
-        emp_val  = (model.index(source_row, 3, source_parent).data() or "").lower()
+        emp_val  = (model.index(source_row, 3, source_parent).data() or "").upper()
 
         # SKU drop-down criteria check
-        sku_ok = (sku_val == self._sku_filter) if self._sku_filter else True
+        sku_ok = (sku_val == self._sku_filter) if self._sku_filter != "" else True
         
         # Multi-field search mapping matching text query against metadata parameters
         search_ok = True
         if self._search_query:
             search_ok = (
-                self._search_query in name_val.lower() or
+                self._search_query in name_val.upper() or
                 self._search_query in sku_val or
                 self._search_query in qty_val or
                 self._search_query in emp_val
@@ -129,10 +129,8 @@ class AddStockDialog(QDialog):
         self.sku_dropdown = QComboBox()
         self.sku_dropdown.addItem("Choose Product SKU")
 
-        products = self.services.inventory_operation.get_inventory()
-
-        for item in products:
-            self.sku_dropdown.addItem(item.get("inventory_id"))
+        for item in self.services.inventory_operation.get_inventory():
+            self.sku_dropdown.addItem(item)
 
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
@@ -278,8 +276,7 @@ class StockInPage(QWidget):
 
         
         for item in inventories:
-            if isinstance(item, str): return 
-            self.sku_filter.addItem(item.get("inventory_id"))
+            self.sku_filter.addItem(item)
         self.sku_filter.setStyleSheet("""
             QComboBox {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
@@ -392,7 +389,7 @@ class StockInPage(QWidget):
             self.table_model.appendRow([
                 QStandardItem(str(item.get("product_name", ""))),
                 QStandardItem(str(item.get("inventory_id", ""))),
-                QStandardItem(str(item.get("quantity_received", ""))),
+                QStandardItem(str(item.get("quantity", ""))),
                 QStandardItem(str(item.get("employee_id", "")))
             ])
 

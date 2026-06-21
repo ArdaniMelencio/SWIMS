@@ -46,6 +46,20 @@ class EmployeeService(BaseService[Employee]):
     def __init__(self, session: AsyncSession = Depends(as_session)):
         super().__init__(Employee, session)
     
+    async def read(self):
+        statement = select(Employee)
+        result = (await self.session.execute(statement)).scalars().all()
+        data_list = []
+        for row in result:
+            data_list.append({
+                "id":row.id,
+                "name":row.name,
+                "contact":row.contact,
+                "email":row.email
+            })
+        return data_list
+
+
     async def __get_token_claims(self, payload : Employee) -> dict:
         """
         Private get-token helper function,

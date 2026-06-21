@@ -7,10 +7,10 @@ from .admin_service import AdminService
 
 class ServiceContainer:
 
-    def __init__(self, session):
-        self.inventory_dashboard = InventoryDashboardService(session)
+    def __init__(self):
+        self.inventory_dashboard = InventoryDashboardService()
         #self.rts_dashboard = RTSDashboardService(session)
-        self.inventory_operation = InventoryOperationService(session)
-        self.inventory_management = InventoryManagementService(session)
-        self.rts_management = RTSManagementService(session)
-        self.admin_panel = AdminService(session)
+        self.inventory_operation = InventoryOperationService()
+        self.inventory_management = InventoryManagementService()
+        self.rts_management = RTSManagementService()
+        self.admin_panel = AdminService()

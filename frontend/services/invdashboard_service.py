@@ -1,14 +1,10 @@
-import requests
+from frontend.core.session import session
 
 class InventoryDashboardService:
 
-    def __init__(self, session):
-        self.session = session
-
     def lowest_stock(self):
-        result = requests.get(
-            f"{self.session.base_url}/inventory/lowest_stock",
-            headers=self.session.get_headers()
+        result = session.get(
+            f"{session.base_url}/inventory/lowest_stock",
         )
 
         if result.status_code != 200:
@@ -17,9 +13,8 @@ class InventoryDashboardService:
         return result.json()
     
     def notifications(self):
-        result = requests.get(
-            f"{self.session.base_url}/inventory/audit",
-            headers=self.session.get_headers()
+        result = session.get(
+            f"{session.base_url}/inventory/audit",
         )
 
         if result.status_code != 200:
@@ -28,9 +23,8 @@ class InventoryDashboardService:
         return result.json()[:2]
 
     def stock_pull(self):
-        result = requests.get(
-            f"{self.session.base_url}/inventory/stockpull/dashboard",
-            headers=self.session.get_headers()
+        result = session.get(
+            f"{session.base_url}/inventory/stockpull/dashboard",
         )
 
         if result.status_code != 200:
@@ -39,9 +33,8 @@ class InventoryDashboardService:
         return result.json()
 
     def _stock_count(self, endpoint, result_key):
-        result = requests.get(
-            f"{self.session.base_url}/inventory/product_inventory",
-            headers=self.session.get_headers()
+        result = session.get(
+            f"{session.base_url}/inventory/product_inventory",
         )
 
         if result.status_code != 200:
@@ -50,10 +43,9 @@ class InventoryDashboardService:
         data_list = []
 
         for item in result.json():
-            response = requests.post(
-                f"{self.session.base_url}/inventory/{endpoint}",
+            response = session.post(
+                f"{session.base_url}/inventory/{endpoint}",
                 json={"inventory_id": item["inventory_id"]},
-                headers=self.session.get_headers()
             )
 
             if response.status_code != 200:
