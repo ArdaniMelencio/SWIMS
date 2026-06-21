@@ -198,6 +198,10 @@ if __name__ == "__main__":
     def open_dashboard():
         global main_win
         
+        auth_refresher = QTimer(None, interval=100_000)
+        auth_refresher.timeout.connect(session.refresh_auth)
+        auth_refresher.start()
+
         dashboard_stylesheet = load_style("main_style.qss")
         app.setStyleSheet(dashboard_stylesheet)
         

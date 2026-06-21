@@ -75,6 +75,14 @@ class AdminService:
         response.raise_for_status()
         return response.json()
     
+    def get_all_warehouses(self):
+        response = session.get(
+            f"{session.base_url}/system/warehouse/read"
+        )
+
+        response.raise_for_status()
+        return response.json()
+    
     def add_product(self, payload : dict):
         response = session.post(
             f"{session.base_url}/system/product/create",
@@ -106,5 +114,6 @@ class AdminService:
             f"{session.base_url}/system/product/read"
         )
 
-        response.raise_for_status()
+        if response.status_code not in [200, 201]:
+            return None
         return response.json()

@@ -1,4 +1,5 @@
 import sys
+from types import NoneType
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QTableView, QHeaderView, QAbstractItemView, QDialog, QComboBox, 
@@ -364,8 +365,11 @@ class ProductsPage(QWidget):
         self.setup_layouts()
         self.setup_table()
         self.load_debug_rows()
+        products = self.services.admin_panel.get_all_products()
 
-        for product in self.services.admin_panel.get_all_products():
+        if isinstance(products, NoneType):
+            return
+        for product in products:
             print(product)
             self.add_product_row(name=product["name"], sku=product["sku"], p_type=product.get("product_type"), price=product["price"])
 
@@ -452,7 +456,7 @@ class ProductsPage(QWidget):
             QStandardItem(name),
             QStandardItem(sku),
             QStandardItem(p_type),
-            QStandardItem(f"{price:.2f}"),
+            QStandardItem(f"{float(price):.2f}"),
             QStandardItem("")
         ])
 

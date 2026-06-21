@@ -133,6 +133,7 @@ class Warehouse(TimestampMixin, Base, StatusMixin):
     id                  : Mapped[int] = mapped_column(Integer, primary_key=True)
     address             : Mapped[str] = mapped_column(String(100), nullable=False)
     contact             : Mapped[str] = mapped_column(String, nullable=True)
+    capacity            : Mapped[int] = mapped_column(Integer, nullable=False)
     
     
 @dataclass

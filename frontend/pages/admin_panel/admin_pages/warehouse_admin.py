@@ -17,15 +17,10 @@ class WarehousePage(QWidget):
 
         self.services = services
 
+
+
         # TEMPORARY DATA !!
-        self.warehouses = [
-            {
-                "id": 1,
-                "name": "Warehouse 1",
-                "status": "Active",
-                "capacity": "50,000"
-            }
-        ]
+        self.warehouses = self.services.admin_panel.get_all_warehouses()
 
         self.next_warehouse_id = 2
 
@@ -103,7 +98,7 @@ class WarehousePage(QWidget):
         for warehouse in self.warehouses:
             self.append_table_rows(
                 warehouse["id"],
-                warehouse["name"],
+                warehouse["address"],
                 warehouse["status"],
                 warehouse["capacity"]
             )

@@ -128,7 +128,8 @@ async def create_default(args: list):
             
             warehouse = Warehouse(
                 address= "dummy address",
-                contact="09398239182"
+                contact="09398239182",
+                capacity=50_000
             )
             session.add(warehouse)
             

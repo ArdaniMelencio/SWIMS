@@ -95,6 +95,24 @@ class Session(requests.Session):
         self.employee_id = None
         self.role = None
 
+    def refresh_auth(self):
+                
+        try:
+            result = self.post(
+                url = self.base_url + "/system/employees/auth/refresh",
+                json = {
+                    "refresh_token": self.refresh_token
+                }
+            )
+
+            self.headers.update({
+                "Authorization":f"bearer {result.json()}",
+                'Content-Type': 'application/json',
+                'accept': 'application/json',})
+            return True
+        except:
+            return False
+
 session : requests.Session | None = None
 
 def start_session():
