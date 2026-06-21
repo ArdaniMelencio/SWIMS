@@ -3,7 +3,7 @@ from PySide6.QtWidgets import (
     QComboBox, QListView, QTableView, QHeaderView, QAbstractItemView
 )
 from PySide6.QtCore import Qt, QEvent, QSortFilterProxyModel, Signal
-from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem
+from PySide6.QtGui import QPixmap, QShowEvent, QStandardItemModel, QStandardItem
 
 
 ACTION_LABELS = {
@@ -66,7 +66,7 @@ class AuditLogsPage(QWidget):
         top_bar = QHBoxLayout()
 
         self.back_btn = QPushButton("← Back")
-        self.back_btn.setCursor(Qt.PointingHandCursor)
+        self.back_btn.setCursor(Qt.PointingHandCursor) # pyright: ignore[reportAttributeAccessIssue]
         self.back_btn.setStyleSheet("""
             QPushButton {
                 background-color: #1e1e1e; color: #E3E3E3; border: 1px solid #2a2a2a;
@@ -75,10 +75,10 @@ class AuditLogsPage(QWidget):
             QPushButton:hover { background-color: #242424; border-color: #fda528; }
         """)
         self.back_btn.clicked.connect(lambda: self.page_requested.emit("admin"))
-        top_bar.addWidget(self.back_btn, alignment=Qt.AlignLeft)
+        top_bar.addWidget(self.back_btn, alignment=Qt.AlignLeft) # pyright: ignore[reportAttributeAccessIssue]
 
         refresh_btn = QPushButton("↻ Refresh")
-        refresh_btn.setCursor(Qt.PointingHandCursor)
+        refresh_btn.setCursor(Qt.PointingHandCursor) # pyright: ignore[reportAttributeAccessIssue]
         refresh_btn.setStyleSheet("""
             QPushButton {
                 background-color: #fda528; color: #121212; border: none;
@@ -87,7 +87,7 @@ class AuditLogsPage(QWidget):
             QPushButton:hover { background-color: #FFB64F; }
         """)
         refresh_btn.clicked.connect(self.load_audit_logs)
-        top_bar.addWidget(refresh_btn, alignment=Qt.AlignRight)
+        top_bar.addWidget(refresh_btn, alignment=Qt.AlignRight) # pyright: ignore[reportAttributeAccessIssue]
 
         self.main_layout.addLayout(top_bar)
 
@@ -105,7 +105,7 @@ class AuditLogsPage(QWidget):
         search_icon.setFixedSize(16, 16)
         s_pix = QPixmap("frontend/assets/search_icon.svg")
         if not s_pix.isNull():
-            search_icon.setPixmap(s_pix.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            search_icon.setPixmap(s_pix.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation)) # pyright: ignore[reportAttributeAccessIssue]
         search_icon.setStyleSheet("border: none; background: transparent;")
 
         self.search_input = QLineEdit()
@@ -124,7 +124,7 @@ class AuditLogsPage(QWidget):
         self.action_dropdown.addItems(ACTION_FILTER_OPTIONS)
         self.action_dropdown.setFixedHeight(42)
         self.action_dropdown.setMinimumWidth(180)
-        self.action_dropdown.setCursor(Qt.PointingHandCursor)
+        self.action_dropdown.setCursor(Qt.PointingHandCursor) # pyright: ignore[reportAttributeAccessIssue]
         self.action_dropdown.setStyleSheet("""
             QComboBox {
                 background-color: #1e1e1e; border: 1px solid #2a2a2a; border-radius: 5px;
@@ -155,8 +155,8 @@ class AuditLogsPage(QWidget):
         self.table = QTableView()
         self.table.setModel(self.proxy_model)
 
-        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers) # pyright: ignore[reportAttributeAccessIssue]
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows) # pyright: ignore[reportAttributeAccessIssue]
         self.table.setShowGrid(True)
         self.table.verticalHeader().setDefaultSectionSize(48)
         self.table.verticalHeader().setVisible(False)
@@ -177,11 +177,11 @@ class AuditLogsPage(QWidget):
 
         header = self.table.horizontalHeader()
         header.setStretchLastSection(False)
-        header.setSectionResizeMode(0, QHeaderView.Interactive)
-        header.setSectionResizeMode(1, QHeaderView.Stretch)
-        header.setSectionResizeMode(2, QHeaderView.Interactive)
-        header.setSectionResizeMode(3, QHeaderView.Stretch)
-        header.setSectionResizeMode(4, QHeaderView.Interactive)
+        header.setSectionResizeMode(0, QHeaderView.Interactive) # pyright: ignore[reportAttributeAccessIssue]
+        header.setSectionResizeMode(1, QHeaderView.Stretch) # pyright: ignore[reportAttributeAccessIssue]
+        header.setSectionResizeMode(2, QHeaderView.Interactive) # pyright: ignore[reportAttributeAccessIssue]
+        header.setSectionResizeMode(3, QHeaderView.Stretch) # pyright: ignore[reportAttributeAccessIssue]
+        header.setSectionResizeMode(4, QHeaderView.Interactive) # pyright: ignore[reportAttributeAccessIssue]
 
         self.table.setColumnWidth(0, 140)
         self.table.setColumnWidth(2, 120)
@@ -195,7 +195,7 @@ class AuditLogsPage(QWidget):
     def _on_action_filter_changed(self, action):
         self.proxy_model.set_action_filter(action)
 
-    def showEvent(self, event: QEvent):
+    def showEvent(self, event: QShowEvent):
         super().showEvent(event)
         self.load_audit_logs()
 
@@ -214,7 +214,7 @@ class AuditLogsPage(QWidget):
                 self.table_model.appendRow([
                     QStandardItem(str(entry.get("employee_id", ""))),
                     QStandardItem(str(entry.get("employee_name", ""))),
-                    QStandardItem(action_label),
+                    QStandardItem(action_label), # type: ignore
                     QStandardItem(str(entry.get("sku", ""))),
                     QStandardItem(str(entry.get("quantity", ""))),
                 ])
