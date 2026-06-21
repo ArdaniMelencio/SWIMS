@@ -100,13 +100,13 @@ class WarehousePage(QWidget):
                 warehouse["id"],
                 warehouse["address"],
                 warehouse["status"],
-                warehouse["capacity"]
+                str(warehouse["capacity"])
             )
 
-    def append_table_rows(self, warehouse_ID, warehouse_name, status, capacity):
+    def append_table_rows(self, warehouse_ID, warehouse_address, status, capacity):
         row_items = [
             QStandardItem(str(warehouse_ID)),
-            QStandardItem(warehouse_name),
+            QStandardItem(warehouse_address),
             QStandardItem(status),
             QStandardItem(capacity),
             QStandardItem("")
@@ -215,7 +215,7 @@ class WarehousePage(QWidget):
 
         new_warehouse = {
             "id": self.next_warehouse_id,
-            "name": data["name"],
+            "address": data["address"],
             "status": data["status"],
             "capacity": data["capacity"]
         }
@@ -243,7 +243,7 @@ class WarehousePage(QWidget):
         if edit_data is None:
             return
 
-        warehouse["name"] = edit_data["name"]
+        warehouse["address"] = edit_data["address"]
         warehouse["status"] = edit_data["status"]
         warehouse["capacity"] = edit_data["capacity"]
 
@@ -348,7 +348,7 @@ class WarehousePage(QWidget):
             title_lbl.setText(title)
 
         if existing_data:
-            input_name.setText(existing_data["name"])
+            input_name.setText(existing_data["address"])
             input_status.setCurrentText(existing_data["status"])
             input_capacity.setText(
                 str(existing_data["capacity"]).replace(",", "")
@@ -365,7 +365,7 @@ class WarehousePage(QWidget):
                 QMessageBox.warning(
                     add_dialog,
                     "Warehouse Name Missing",
-                    "Enter warehouse name."
+                    "Enter warehouse address."
                 )
                 return
 
@@ -385,7 +385,7 @@ class WarehousePage(QWidget):
                 )
                 return
 
-            result_data["name"] = name
+            result_data["address"] = name
             result_data["status"] = status
             result_data["capacity"] = f"{int(capacity):,}"
 

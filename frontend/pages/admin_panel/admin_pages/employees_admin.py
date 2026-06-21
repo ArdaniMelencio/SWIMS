@@ -1,4 +1,5 @@
 import sys
+from typing import Dict, Optional
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QTableView, QHeaderView, QAbstractItemView, QDialog, QComboBox, 
@@ -6,8 +7,10 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QSortFilterProxyModel, Signal, QSize
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QColor, QIcon
+from requests import session
 
-from shared.schemas.employee_schema import CreateEmployee
+from frontend.services.service_container import ServiceContainer
+from shared.schemas.employee_schema import CreateEmployee, DeleteEmployee
 
 
 class EmployeeProxyModel(QSortFilterProxyModel):
@@ -46,7 +49,7 @@ class AddEmployeeDialog(QDialog):
     """
     Modal interface window managing user profiles and security access clearings.
     """
-    def __init__(self, parent=None, initial_data=None):
+    def __init__(self, parent=None, initial_data : Dict = {}):
         super().__init__(parent)
         self.initial_data = initial_data
         self.setup_window_properties()
@@ -62,8 +65,8 @@ class AddEmployeeDialog(QDialog):
         self.setModal(True)
         height = 450 if self.initial_data else 660
         self.setFixedSize(550, height)
-        self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
-        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint) # pyright: ignore[reportAttributeAccessIssue]
+        self.setAttribute(Qt.WA_TranslucentBackground) # pyright: ignore[reportAttributeAccessIssue]
 
     def get_warehouse_dialog_qss(self):
         return """
@@ -265,7 +268,7 @@ QFrame#frame_2{
 
         header_bar = QLabel(title_text)
         header_bar.setObjectName("title_2")
-        header_bar.setAlignment(Qt.AlignCenter)
+        header_bar.setAlignment(Qt.AlignCenter) # pyright: ignore[reportAttributeAccessIssue]
 
         header_layout.addWidget(header_bar)
 
@@ -345,7 +348,7 @@ QFrame#frame_2{
 
         save_btn = QPushButton(action_text)
         save_btn.setObjectName("save_btn")
-        save_btn.setCursor(Qt.PointingHandCursor)
+        save_btn.setCursor(Qt.PointingHandCursor) # pyright: ignore[reportAttributeAccessIssue]
         save_btn.clicked.connect(self.validate_and_accept)
 
         cancel_btn = QPushButton("CANCEL")
@@ -359,7 +362,7 @@ QFrame#frame_2{
         return btn_layout
 
     def prepopulate_fields(self):
-        self.name_input.setText(self.initial_data["name"])
+        self.name_input.setText(self.initial_data["name"] )
         self.email_input.setText(self.initial_data["email"])
         self.phone_input.setText(self.initial_data["phone"])
 
@@ -396,9 +399,9 @@ class EmployeesPage(QWidget):
     """
     page_requested = Signal(str)
 
-    def __init__(self, services=None, current_user="admin"):
+    def __init__(self, services : ServiceContainer, current_user="admin"):
         super().__init__()
-        self.services = services
+        self.services : ServiceContainer = services
         self.central_user_session = current_user
         
         self.setup_layouts()
@@ -406,10 +409,8 @@ class EmployeesPage(QWidget):
         self.load_debug_row()
 
         for employee in self.services.admin_panel.get_all_employees():
-            print(employee)
             self.add_employee_row(employee["name"], employee["email"], employee["contact"], employee["id"])
             
-
     def setup_layouts(self):
         self.main_layout = QVBoxLayout(self)
         self.main_layout.setContentsMargins(30, 20, 30, 20)
@@ -418,22 +419,22 @@ class EmployeesPage(QWidget):
         top_navigation_bar = QHBoxLayout()
         
         self.back_btn = QPushButton("← Back")
-        self.back_btn.setCursor(Qt.PointingHandCursor)
+        self.back_btn.setCursor(Qt.PointingHandCursor) # pyright: ignore[reportAttributeAccessIssue]
         self.back_btn.setStyleSheet("""
             QPushButton { background-color: #242424; color: #ffffff; border: 1px solid #3a3a3a; padding: 8px 16px; border-radius: 6px; font-weight: bold; }
             QPushButton:hover { background-color: #2e2e2e; border-color: #fda528; }
         """)
         self.back_btn.clicked.connect(lambda: self.page_requested.emit("admin"))
-        top_navigation_bar.addWidget(self.back_btn, alignment=Qt.AlignLeft)
+        top_navigation_bar.addWidget(self.back_btn, alignment=Qt.AlignLeft) # pyright: ignore[reportAttributeAccessIssue]
         
         add_emp_btn = QPushButton("+ Add Employee")
-        add_emp_btn.setCursor(Qt.PointingHandCursor)
+        add_emp_btn.setCursor(Qt.PointingHandCursor) # pyright: ignore[reportAttributeAccessIssue]
         add_emp_btn.setStyleSheet("""
             QPushButton { background-color: #fda528; color: #121212; border: none; padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: bold; }
             QPushButton:hover { background-color: #FFB64F; }
         """)
         add_emp_btn.clicked.connect(self.handle_add_employee_popup)
-        top_navigation_bar.addWidget(add_emp_btn, alignment=Qt.AlignRight)
+        top_navigation_bar.addWidget(add_emp_btn, alignment=Qt.AlignRight) # pyright: ignore[reportAttributeAccessIssue]
         
         self.main_layout.addLayout(top_navigation_bar)
 
@@ -597,9 +598,6 @@ class EmployeesPage(QWidget):
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
             
-            # TODO: Backend Database Integration Hooks for Employee Creation
-            # payload = {"name": data["name"], "email": data["email"], "phone": data["phone"], "id": data["id"], "permission": data["permission"], "password": data["password"]}
-            # requests.post("http://127.0.0.1:8000/system/employees/add", json=payload)
             self.services.admin_panel.add_employee(CreateEmployee(
                 id = data["id"],
                 name = data["name"],
@@ -608,6 +606,7 @@ class EmployeesPage(QWidget):
                 email=data["email"],
                 role_id=1 if data["permission"] == "Admin" else 2
             ).model_dump())
+            
             self.add_employee_row(data["name"], data["email"], data["phone"], data["id"])
 
     def handle_edit_row(self, employee_id):
@@ -632,16 +631,19 @@ class EmployeesPage(QWidget):
         if dialog.exec() == QDialog.Accepted:
             updated = dialog.get_form_data()
             
-            # TODO: Backend Database Integration Hooks for Updating Records
-            # payload = {"name": updated["name"], "email": updated["email"], "phone": updated["phone"]}
-            # requests.put(f"http://127.0.0.1:8000/system/employees/update/{employee_id}", json=payload)
+            self.services.admin_panel.edit_employee({
+                "id":current_data["id"],
+                "name":updated["name"],
+                "email":updated["email"],
+                "contact":updated["phone"]
+            })
             
             self.table_model.item(target_row, 0).setText(updated["name"])
             self.table_model.item(target_row, 1).setText(updated["email"])
             self.table_model.item(target_row, 2).setText(updated["phone"])
             self.rebind_all_action_widgets()
 
-    def handle_delete_row(self, employee_id):
+    def handle_delete_row(self, employee_id : str):
         confirm = QMessageBox(self)
         confirm.setIcon(QMessageBox.Question)
         confirm.setWindowTitle("Confirm Removal")
@@ -654,8 +656,9 @@ class EmployeesPage(QWidget):
         """)
         
         if confirm.exec() == QMessageBox.Yes:
-            # TODO: Backend Database Integration Hooks for Record Deletion
-            # requests.delete(f"http://127.0.0.1:8000/system/employees/delete/{employee_id}")
+            
+            self.services.admin_panel.delete_employee(DeleteEmployee(
+                id=employee_id).model_dump())
             
             for row in range(self.table_model.rowCount()):
                 if self.table_model.item(row, 3).text() == employee_id:

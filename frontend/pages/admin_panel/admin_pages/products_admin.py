@@ -9,7 +9,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSortFilterProxyModel, Signal, QSize
 from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QColor, QIcon
 
-from shared.schemas.product_schema import CreateProduct
+from frontend.services.service_container import ServiceContainer
+from shared.schemas.product_schema import CreateProduct, UpdateProduct
 
 PRODUCT_TYPE_CHOICES = ["Skincare", "Haircare"]
 
@@ -343,6 +344,7 @@ QFrame#frame_2{
 
     def get_form_data(self):
         data = {
+            "sku":self.sku_input.text().strip(),
             "name": self.name_input.text().strip(),
             "type": self.type_dropdown.currentText()
         }
@@ -358,9 +360,9 @@ class ProductsPage(QWidget):
     """
     page_requested = Signal(str)
 
-    def __init__(self, services=None):
+    def __init__(self, services : ServiceContainer):
         super().__init__()
-        self.services = services
+        self.services : ServiceContainer = services
         
         self.setup_layouts()
         self.setup_table()
@@ -562,7 +564,8 @@ class ProductsPage(QWidget):
         current_data = {
             "name": self.table_model.item(target_row, 0).text(),
             "sku": self.table_model.item(target_row, 1).text(),
-            "type": self.table_model.item(target_row, 2).text()
+            "type": self.table_model.item(target_row, 2).text(),
+            "price": self.table_model.item(target_row, 3).text()
         }
 
         dialog = AddProductDialog(self, initial_data=current_data)
@@ -572,6 +575,15 @@ class ProductsPage(QWidget):
             # #TODO: Backend Database Integration Hooks for Updating Existing Records
             # payload = {"name": updated["name"], "type": updated["type"]}
             # requests.put(f"http://127.0.0.1:8000/system/products/update/{sku_code}", json=payload)
+            
+            self.services.admin_panel.edit_product(
+                UpdateProduct(
+                    id=updated["sku"],
+                    name=updated["name"],
+                    product_type=updated["type"],
+                    price=float(updated["price"])
+                ).model_dump()
+            )
             
             self.table_model.item(target_row, 0).setText(updated["name"])
             self.table_model.item(target_row, 2).setText(updated["type"])
