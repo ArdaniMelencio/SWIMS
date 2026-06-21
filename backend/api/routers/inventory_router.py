@@ -16,7 +16,7 @@ inventory_router = APIRouter(prefix="/inventory", tags=["inventory"])
 @inventory_router.get("/read", response_model=List[ReadInventory])
 async def read_inventory(
     service: InventoryService = Depends(),
-    authorization = Depends(PermissionChecker("inventory.product.read"))) -> List[ReadInventory]:
+    authorization = Depends(PermissionChecker("inventory.product.read"))) -> Sequence[ReadInventory]:
     """
     Endpoint for reading inventory list
         
@@ -59,7 +59,8 @@ async def lowest_stock(
     
     try:
         return await service.lowest_stock()
-    except NoRecords:
+    except NoRecords as e:
+        LOG.warning(f"Products Record: {e}")
         raise HTTPException(
             status_code=404,
             detail="No low stock record found"
