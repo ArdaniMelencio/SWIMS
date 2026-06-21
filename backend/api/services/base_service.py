@@ -86,7 +86,7 @@ class BaseService(Generic[ModelType]):
                     )
             
             await self.session.execute(statement)
-            LOG.info(statement)
+            LOG.debug(statement)
             await self.session.flush()
             await self.session.commit()
             return await self.get(primary_key)
