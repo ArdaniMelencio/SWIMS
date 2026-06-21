@@ -9,7 +9,7 @@ class Session(requests.Session):
     
     def __init__(self) -> None:
         
-        self.base_url = asyncio.run(self.discover_swims_server())
+        self.base_url : str = asyncio.run(self.discover_swims_server()) or ""
 
         self.access_token: str | None = None
         self.refresh_token: str | None = None
@@ -99,7 +99,7 @@ class Session(requests.Session):
                 
         try:
             result = self.post(
-                url = self.base_url + "/system/employees/auth/refresh",
+                url = str(self.base_url) + "/system/employees/auth/refresh",
                 json = {
                     "refresh_token": self.refresh_token
                 }
@@ -113,7 +113,7 @@ class Session(requests.Session):
         except:
             return False
 
-session : requests.Session | None = None
+session : Session
 
 def start_session():
     global session
