@@ -1,6 +1,5 @@
 from PySide6.QtWidgets import QMessageBox
 from frontend.core.session import session
-
 class InventoryOperationService:
 
     def get_inventory(self):
@@ -45,19 +44,9 @@ class InventoryOperationService:
         )
 
         if result.status_code not in [200, 201]:
-            QMessageBox.critical(None, "Inventory Error", "Stock Out is too low!")
+            QMessageBox.critical(None, "Inventory Error", "In-process stock is too low!")
             return None
         return result.json()
-    
-    def get_stock_in(self):
-        response = session.get(
-            f"{session.base_url}/inventory/stockin/read",
-        )
-
-        if response.status_code != 200:
-            return []
-
-        return response.json()
     
     def get_stock_pulls(self):
         response = session.get(
@@ -69,7 +58,6 @@ class InventoryOperationService:
 
         return response.json()
 
-
     def stock_pull(self, payload):
 
         result = session.post(
@@ -78,6 +66,6 @@ class InventoryOperationService:
         )
 
         if result.status_code not in [200, 201]:
-            QMessageBox.critical(None, "Inventory Error", "Stock in is too low")
+            QMessageBox.critical(None, "Inventory Error", "Inventory stock is too low")
             return None
         return result.json()

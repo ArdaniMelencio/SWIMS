@@ -1,7 +1,7 @@
 import pyqtgraph as pg
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
+    QLayoutItem, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
     QGridLayout, QLabel, QFrame, QComboBox, QPushButton, QMenu
 )
 from PySide6.QtGui import QFontDatabase, QPixmap, QColor, QIcon
@@ -253,11 +253,11 @@ class InventoryPage(QMainWindow):
 
     def create_notifications_card(self):
         notif_card = DashboardCard()
-        notif_layout = QVBoxLayout(notif_card)
+        self.notif_layout = QVBoxLayout(notif_card)
         
         notif_title = QLabel("Notifications")
         notif_title.setObjectName("notif_title")
-        notif_layout.addWidget(notif_title)
+        self.notif_layout.addWidget(notif_title)
 
         ACTION_LABELS = {
             "stock_out": "stocked out",
@@ -268,9 +268,9 @@ class InventoryPage(QMainWindow):
         for empname, action, qty, product in self.action_done():
             label = ACTION_LABELS.get(action, action.replace("_", " "))
             message = f"<span style='font-weight:600'>{empname}</span> {label} {qty} of {product}"
-            notif_layout.addWidget(self.create_alert_bar(message))
+            self.notif_layout.addWidget(self.create_alert_bar(message))
         
-        notif_layout.addStretch()
+        self.notif_layout.addStretch()
 
         return notif_card
     
@@ -374,10 +374,10 @@ class InventoryPage(QMainWindow):
 
     def refresh_notifications(self):
         while self.notif_layout.count() > 1:
-            item = self.notif_layout.takeAt(1)
+            item : QLayoutItem = self.notif_layout.takeAt(1) or QLayoutItem()
 
             if item.widget():
-                item.widget().deleteLater()
+                item.widget().deleteLater() # pyright: ignore[reportOptionalMemberAccess]
 
         for empname, action, qty, sku in self.action_done():
             message = (
@@ -393,4 +393,4 @@ class InventoryPage(QMainWindow):
     def refresh_stock_pull(self):
         for card, item in zip(self.pull_cards, self.stock_pull_data):
             card.title_lbl.setText(item["name"])
-            card.count_lbl.setText(str(item["quantity_pulled"]))
+            card.count_lbl.setText(str(item["quantity"]))

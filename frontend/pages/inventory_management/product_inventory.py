@@ -41,16 +41,18 @@ class ProductInventoryFilterProxy(QSortFilterProxyModel):
 
          #search bar filter
         if self.text_search:
-             for column in range (model.columnCount()):
-                  row_index = model.index(row_source, column, parent_source)
-                  row_value = str(model.data(row_index)).lower()
+            
+            found = False
+            for column in range (model.columnCount()):
+                row_index = model.index(row_source, column, parent_source)
+                row_value = str(model.data(row_index)).lower()
 
-                  if self.text_search in row_value:
-                       found = True
-                       break
+                if self.text_search in row_value:
+                    found = True
+                    break
                   
-             if not found:
-                  return False
+            if not found:
+                 return False
     
         #stock filter dropdown
 
@@ -123,7 +125,7 @@ class ProductInventoryPage(QWidget):
 
         loader = QUiLoader()
         ui_combobox_file = QFile ("frontend/pages/inventory_management/ui/prodinv_combobox.ui") #get ui file
-        ui_combobox_file.open(QFile.ReadOnly) #to open the file in readonly state
+        ui_combobox_file.open(QFile.ReadOnly) # pyright: ignore[reportAttributeAccessIssue] #to open the file in readonly state
         self.ui_combobox = loader.load(ui_combobox_file, self) #to load the file
         ui_combobox_file.close()
 
@@ -145,7 +147,8 @@ class ProductInventoryPage(QWidget):
         control_layout.setSpacing(15)
 
         self.combobox = self.ui_combobox.findChild(QComboBox, "combobox_prodinv")
-        control_layout.addWidget(self.combobox)
+        if self.combobox != None:
+            control_layout.addWidget(self.combobox)
         
         search_container = QWidget()
         search_container.setStyleSheet("""
@@ -167,7 +170,7 @@ class ProductInventoryPage(QWidget):
         search_icon.setFixedSize(16, 16)
         pixmap = QPixmap("frontend/assets/search_icon.svg")
         if not pixmap.isNull():
-            search_icon.setPixmap(pixmap.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            search_icon.setPixmap(pixmap.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation)) # pyright: ignore[reportAttributeAccessIssue]
         search_icon.setStyleSheet("border: none; background: transparent;")
         
         self.search_input = QLineEdit()
@@ -186,27 +189,29 @@ class ProductInventoryPage(QWidget):
         loader = QUiLoader()
 
         prodinv_tableview_file = QFile("frontend/pages/inventory_management/ui/prod_inv_tableview.ui")
-        prodinv_tableview_file.open(QFile.ReadOnly)
+        prodinv_tableview_file.open(QFile.ReadOnly) # pyright: ignore[reportAttributeAccessIssue]
 
         self.prodinv_tableview =loader.load(prodinv_tableview_file, self)
         self.table_frame = self.prodinv_tableview.findChild(QFrame, "table_frame")
-        self.table_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        if self.table_frame is not None:
+            self.table_frame.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding) # type: ignore
         self.prodinv_tableview.setSizePolicy(
-            QSizePolicy.Expanding,
-            QSizePolicy.Expanding
+            QSizePolicy.Expanding, # pyright: ignore[reportAttributeAccessIssue]
+            QSizePolicy.Expanding # pyright: ignore[reportAttributeAccessIssue]
         )
 
         self.prodinv_table = self.prodinv_tableview.findChild(QTableView, "inv_table")
         prodinv_tableview_file.close()
 
-        self.prodinv_table.setSizePolicy(
-            QSizePolicy.Expanding,
-            QSizePolicy.Expanding
-        )
+        if self.prodinv_table is not None: 
+            self.prodinv_table.setSizePolicy(
+                QSizePolicy.Expanding, # pyright: ignore[reportAttributeAccessIssue]
+                QSizePolicy.Expanding # pyright: ignore[reportAttributeAccessIssue]
+            )
 
-        self.prodinv_table.verticalHeader().setDefaultSectionSize(48)
-        self.prodinv_table.horizontalHeader().setVisible(True)
-        self.prodinv_table.verticalHeader().setVisible(False)
+            self.prodinv_table.verticalHeader().setDefaultSectionSize(48)
+            self.prodinv_table.horizontalHeader().setVisible(True)
+            self.prodinv_table.verticalHeader().setVisible(False)
 
         if self.prodinv_tableview.layout() is None:
             ui_layout = QVBoxLayout(self.prodinv_tableview)
