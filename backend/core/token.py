@@ -89,7 +89,7 @@ async def decode_token(token: str) -> dict[str, Any]:
     try:
         return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
     except:
-        raise HTTPException(status_code=401, detail="Expired Signature")
+        raise HTTPException(status_code=511, detail="Expired Signature")
 
 async def new_jti() -> str:
     """Produces a unique UUID4 and returns as string"""
