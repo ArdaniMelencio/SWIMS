@@ -5,7 +5,7 @@ from fastapi import (
     Depends
     )
 
-from backend.core.exceptions import RecordDeleteError, RecordNotFound
+from backend.core.exceptions import NoRecords, RecordDeleteError, RecordNotFound
 from backend.core.token import PermissionChecker
 from backend.api.services import *
 
@@ -31,6 +31,9 @@ async def create_product(
 async def read_product(service : ProductService = Depends(), authorization = Depends(PermissionChecker("inventory.product.read"))) -> Sequence:
     try:
         return await service.list_range()
+    except NoRecords as e:
+        LOG.warning(f"Products Record: {e}")
+        raise HTTPException(status_code=404, detail="no product records")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     
