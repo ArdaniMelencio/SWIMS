@@ -374,7 +374,7 @@ border-radius: 12px;
           </rect>
          </property>
          <property name="text">
-          <string>Warehouse Name</string>
+          <string>Warehouse Address</string>
          </property>
         </widget>
         <widget class="QLineEdit" name="entercapacity">

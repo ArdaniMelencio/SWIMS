@@ -328,7 +328,7 @@ class WarehousePage(QWidget):
         input_name = add_dialog.findChild(QLineEdit, "nameenter")
         input_status = add_dialog.findChild(QComboBox, "status_combobox")
         input_capacity = add_dialog.findChild(QLineEdit, "entercapacity")
-        input_contact = add_dialog.findChild(QLineEdit, "entercontact")
+        input_contact = add_dialog.findChild(QLineEdit, "contactenter")
 
         save_btn = add_dialog.findChild(QPushButton, "save_btn")
         cancel_btn = add_dialog.findChild(QPushButton, "cancel_btn")
@@ -338,7 +338,7 @@ class WarehousePage(QWidget):
         if input_name is None:
             missing_widgets.append("nameenter")
         if input_contact is None:
-            missing_widgets.append("entercontact")
+            missing_widgets.append("contactenter")
         if input_status is None:
             missing_widgets.append("status_combobox")
         if input_capacity is None:
@@ -372,7 +372,7 @@ class WarehousePage(QWidget):
 
         def save_data():
             name = input_name.text().strip()
-            contact = input_capacity.text().strip()
+            contact = input_contact.text().strip()
             status = input_status.currentText()
             capacity = input_capacity.text().strip().replace(",", "")
 
