@@ -10,7 +10,7 @@ with setup() as auth:
             "name":"Product 1",
             "price":100  
         },
-        headers={"Authorization":f"Bearer {auth.json()["access_token"]}"}
+        headers=auth
     )
 
     print(result.json())

@@ -72,7 +72,7 @@ async def create_default(args: list):
             
             superuser = Role(
                 id=1,
-                name="root",
+                name="root admin",
                 description="Root Admin, main server control"
             )
             

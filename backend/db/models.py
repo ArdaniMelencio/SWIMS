@@ -28,7 +28,6 @@ class TimestampMixin:
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=func.now(),
-        server_onupdate=func.now(),
         nullable=True,
         index=True
         )

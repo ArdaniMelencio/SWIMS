@@ -7,10 +7,12 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QIcon
 from PySide6.QtCore import QTimer
 
-from frontend.core.session import start_session
+from frontend.core.session import Session, start_session
 session = start_session()
 
-
+    
+def test():
+    print("Hello")
 from frontend.components import Sidebar, Topbar
 from frontend.windows import LoginWindow
 from frontend.utilities import load_style
@@ -28,10 +30,13 @@ from frontend.pages.admin_panel.admin_pages import (
 )
 
 class MainWindow(QMainWindow):
-    def __init__(self, session):
+    def __init__(self, session: Session):
         super().__init__()
-        self.session = session        
-        
+        self.session  = session        
+        auth_refresher = QTimer(self)
+        auth_refresher.timeout.connect(session.refresh_auth)
+        auth_refresher.start(120_000)
+        print(auth_refresher)
         self.services = ServiceContainer()
 
         self.setup_window()
@@ -87,8 +92,8 @@ class MainWindow(QMainWindow):
             #"rts_report": RTSReportPage,
             "rts_status": RTSStatusPage,
         }
-
-        if self.session.role and "admin" in self.session.role.lower():
+        print(self.session.role)
+        if self.session.role: # type: ignore
             page_classes.update({
                 "admin": AdminPage,
                 "employees": EmployeesPage,
@@ -121,7 +126,7 @@ class MainWindow(QMainWindow):
             "rts_status": "RTS STATUS",
         }
 
-        if session.role and "admin" in session.role.lower():
+        if session.role:
             self.page_titles.update({
                 "admin": "ADMIN PANEL",
                 "employees": "ADMIN PANEL > EMPLOYEES",
@@ -199,9 +204,7 @@ if __name__ == "__main__":
     def open_dashboard():
         global main_win
         
-        auth_refresher = QTimer(None, interval=100_000)
-        auth_refresher.timeout.connect(session.refresh_auth)
-        auth_refresher.start()
+        
 
         dashboard_stylesheet = load_style("main_style.qss")
         app.setStyleSheet(dashboard_stylesheet)
@@ -215,3 +218,4 @@ if __name__ == "__main__":
     login_win.show()
 
     sys.exit(app.exec())
+    

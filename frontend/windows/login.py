@@ -40,7 +40,7 @@ class LoginWindow(QWidget):
 
         self.error_label = QLabel("")
         self.error_label.setStyleSheet("color: red; font-size: 12px;")
-        self.error_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.error_label.setAlignment(QtCore.Qt.AlignCenter) # pyright: ignore[reportAttributeAccessIssue]
 
         self.forgot_label = QLabel('Forgot Password? TENTATIVE')
         self.forgot_label.setOpenExternalLinks(True)
@@ -49,12 +49,12 @@ class LoginWindow(QWidget):
         self.empid_input = QLineEdit()
         self.empid_input.setObjectName("empidInput")
         self.emp_icon = QIcon("frontend/assets/emp_icon.svg")
-        self.empid_input.addAction(self.emp_icon, QLineEdit.LeadingPosition)
+        self.empid_input.addAction(self.emp_icon, QLineEdit.LeadingPosition) # pyright: ignore[reportAttributeAccessIssue]
 
         self.pw_input = QLineEdit()
-        self.pw_input.setEchoMode(QLineEdit.Password)
+        self.pw_input.setEchoMode(QLineEdit.Password) # pyright: ignore[reportAttributeAccessIssue]
         self.pw_icon = QIcon("frontend/assets/pw_icon.svg")
-        self.pw_input.addAction(self.pw_icon, QLineEdit.LeadingPosition)
+        self.pw_input.addAction(self.pw_icon, QLineEdit.LeadingPosition) # pyright: ignore[reportAttributeAccessIssue]
 
     def setup_buttons(self):
         self.login_button = QPushButton("Sign In")
@@ -63,12 +63,12 @@ class LoginWindow(QWidget):
         self.visible_action = QAction(QIcon("frontend/assets/eye_off.svg"), "", self)
         self.visible_action.setCheckable(True)
         self.visible_action.toggled.connect(self.toggle_password)
-        self.pw_input.addAction(self.visible_action, QLineEdit.TrailingPosition)
+        self.pw_input.addAction(self.visible_action, QLineEdit.TrailingPosition) # pyright: ignore[reportAttributeAccessIssue]
 
     def setup_layout(self):
         self.login_layout.setContentsMargins(40, 0, 40, 60)
 
-        self.login_layout.addWidget(self.logo, alignment=Qt.AlignCenter)
+        self.login_layout.addWidget(self.logo, alignment=Qt.AlignCenter) # pyright: ignore[reportAttributeAccessIssue]
         self.login_layout.addSpacing(25)
 
         self.empid_group.setSpacing(5)
@@ -100,10 +100,10 @@ class LoginWindow(QWidget):
 
     def toggle_password(self, checked):
         if checked:
-            self.pw_input.setEchoMode(QLineEdit.Normal)
+            self.pw_input.setEchoMode(QLineEdit.Normal) # pyright: ignore[reportAttributeAccessIssue]
             self.visible_action.setIcon(QIcon("frontend/assets/eye_on.svg"))
         else:
-            self.pw_input.setEchoMode(QLineEdit.Password)
+            self.pw_input.setEchoMode(QLineEdit.Password) # pyright: ignore[reportAttributeAccessIssue]
             self.visible_action.setIcon(QIcon("frontend/assets/eye_off.svg"))
 
     def handle_login(self):
@@ -114,6 +114,7 @@ class LoginWindow(QWidget):
         )
 
         if result.ok:
+            print(result.json())
             self.error_label.setText("")
             self.empid_input.setStyleSheet("")
             self.pw_input.setStyleSheet("")

@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, String, and_, cast, func, literal, select, text
+from sqlalchemy import Integer, String, and_, case, cast, func, literal, select, text
 from sqlalchemy.ext.asyncio     import AsyncSession
 from fastapi                    import Depends
 
@@ -113,7 +113,7 @@ class AuditLogService(BaseService[AuditLog]):
             ).join(Employee, Employee.id == AuditLog.employee_id)
 
             union_subq = stockins.union(stockouts, stockpulls, rts).subquery()
-            statement = select(union_subq).order_by(union_subq.c.created_at.desc())
+            statement = select(union_subq).order_by(union_subq.c.created_at.desc()).limit(100)
             result = await self.session.execute(statement)
 
             data_list = []
