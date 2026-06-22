@@ -141,11 +141,8 @@ class AddRecordDialog(QDialog):
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
-        self.sku_dropdown.addItems(
-        requests.get(
-                url="http://127.0.0.1:6700/system/product/read",
-                headers=session.get_headers()
-            ).json())
+        self.sku_dropdown.addItem("Choose Product SKU")
+        self.sku_dropdown.addItems(self.services.inventory_operation.get_inventory())
 
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
@@ -367,8 +364,8 @@ class RTSRecordPage(QWidget):
                 "quantity": int(data["qty"])
             }
 
-            result = self.services.rts_management.create_rts(payload)
-
+            #result = self.services.rts_management.add_record(payload)
+            result = None
             if result:
                 self.load_data()
 
