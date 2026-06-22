@@ -257,7 +257,7 @@ class UpdateStatusDialog(QDialog):
 
 class RTSStatusPage(QWidget):
     """Dashboard view layout monitoring current return states and logging process updates."""
-    def __init__(self, services):
+    def __init__(self, services : ServiceContainer):
         super().__init__()
         self.services = services
         self.setup_table_properties()
@@ -403,14 +403,13 @@ class RTSStatusPage(QWidget):
             data = dialog.get_form_data()
             
             payload = {
-                "waybill_number": data["waybill"],
-                "reason_of_return": data["reason"],
+                "order_id" : data["waybill"],
+                "reason": data["reason"],
                 "received_date": data["received"],
                 "call_date": data["call_date"],
                 "status": data["status"],
-                "employee_id": session.employee_id
             }
-
+            print(payload)
             self.services.rts_management.update_rts_status(payload)
 
             self.load_data()

@@ -10,7 +10,7 @@ from backend.core.exceptions import NoRecords, RecordDeleteError, RecordNotFound
 from backend.core.token import PermissionChecker
 from backend.api.services import *
 
-from shared.schemas.product_schema import CreateProduct, UpdateProduct
+from shared.schemas.product_schema import CreateProduct, DeleteProduct, UpdateProduct
 from shared.log_handler import LOG
 
 product_router = APIRouter(prefix="/product", tags=["inventory:product"])
@@ -50,11 +50,11 @@ async def update_warehouse(payload : UpdateProduct, service : ProductService = D
     
 @product_router.post("/delete")
 async def delete_product(
-    payload, service: ProductService = Depends(), 
+    payload : DeleteProduct, service: ProductService = Depends(), 
     authorization = Depends(PermissionChecker("inventory.product.delete"))):
     
     try:
-        return await service.delete(payload.get("id"))
+        return await service.delete(payload.id)
     except RecordNotFound:
         raise HTTPException(status_code=404, detail="Record ID not found")
     except RecordDeleteError:

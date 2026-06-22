@@ -35,7 +35,7 @@ async def rts_status(
     service: RTSService = Depends(),
     authorization=Depends(PermissionChecker("inventory.stocks.update"))):
     try:
-        return await service.status(payload.model_dump())
+        return await service.update_by_waybill(payload.order_id, payload.model_dump())
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
