@@ -64,7 +64,7 @@ class AddRecordDialog(QDialog):
     def setup_window_properties(self):
         self.setWindowTitle("Add Record")
         self.setModal(True)
-        self.setFixedSize(550, 520)
+        self.setFixedSize(550, 780)
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
 
@@ -157,6 +157,30 @@ class AddRecordDialog(QDialog):
         form_layout.addWidget(qty_label)
         form_layout.addWidget(self.qty_input)
 
+        customer_name_label = QLabel("Customer Name")
+        customer_name_label.setStyleSheet(label_css)
+        self.customer_name_input = QLineEdit()
+        self.customer_name_input.setPlaceholderText("Enter Customer Full Name")
+        self.customer_name_input.setStyleSheet(input_css)
+        form_layout.addWidget(customer_name_label)
+        form_layout.addWidget(self.customer_name_input)
+
+        customer_contact_label = QLabel("Customer Contact")
+        customer_contact_label.setStyleSheet(label_css)
+        self.customer_contact_input = QLineEdit()
+        self.customer_contact_input.setPlaceholderText("Enter Customer Contact Number")
+        self.customer_contact_input.setStyleSheet(input_css)
+        form_layout.addWidget(customer_contact_label)
+        form_layout.addWidget(self.customer_contact_input)
+
+        reason_label = QLabel("Reason")
+        reason_label.setStyleSheet(label_css)
+        self.reason_input = QLineEdit()
+        self.reason_input.setPlaceholderText("Enter Reason for Return (Optional)")
+        self.reason_input.setStyleSheet(input_css)
+        form_layout.addWidget(reason_label)
+        form_layout.addWidget(self.reason_input)
+
         return form_layout
 
     def build_action_controls(self):
@@ -213,10 +237,13 @@ class AddRecordDialog(QDialog):
 
     def get_form_data(self):
         return {
-            "waybill":  self.waybill_input.text().strip(),
-            "platform": self.platform_dropdown.currentText(),
-            "sku":      self.sku_dropdown.currentText(),
-            "qty":      self.qty_input.text().strip()
+            "waybill":          self.waybill_input.text().strip(),
+            "platform":         self.platform_dropdown.currentText(),
+            "sku":              self.sku_dropdown.currentText(),
+            "qty":              self.qty_input.text().strip(),
+            "customer_name":    self.customer_name_input.text().strip() or "N/A",
+            "customer_contact": self.customer_contact_input.text().strip() or "N/A",
+            "reason":           self.reason_input.text().strip()
         }
 
 
@@ -315,7 +342,7 @@ class RTSRecordPage(QWidget):
     def setup_data_table(self):
         """Constructs localized model spreadsheet matrix views linked behind combined filter proxy."""
         self.table_model = QStandardItemModel()
-        self.table_model.setHorizontalHeaderLabels(["Waybill Number", "Platform", "SKU", "Quantity", "Employee ID"])
+        self.table_model.setHorizontalHeaderLabels(["Waybill Number", "Platform", "SKU", "Quantity", "Customer Name", "Customer Contact", "Reason", "Employee ID"])
 
         # Use our custom class that coordinates search string + dropdown platform choice together
         self.proxy_model = RTSCombinedProxyModel()
@@ -334,7 +361,10 @@ class RTSRecordPage(QWidget):
             QHeaderView::section:horizontal:first { border-top-left-radius: 10px; }
             QHeaderView::section:horizontal:last { border-top-right-radius: 10px; }
         """)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive)
+        self.table.horizontalHeader().setMinimumSectionSize(140)
+        self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.table.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
 
     def _on_search_changed(self, text):
         """Triggers the proxy's multi-column evaluator."""
@@ -358,10 +388,13 @@ class RTSRecordPage(QWidget):
             data = dialog.get_form_data()
             
             payload = {
-                "waybill_number": data["waybill"],
-                "platform": data["platform"],
-                "inventory_id": data["sku"],
-                "quantity": int(data["qty"])
+                "waybill_number":   data["waybill"],
+                "platform":         data["platform"],
+                "inventory_id":     data["sku"],
+                "quantity":         int(data["qty"]),
+                "customer_name":    data["customer_name"],
+                "customer_contact": data["customer_contact"],
+                "reason":           data["reason"]
             }
 
             #result = self.services.rts_management.add_record(payload)
@@ -383,6 +416,9 @@ class RTSRecordPage(QWidget):
                 QStandardItem(str(item.get("platform", ""))),
                 QStandardItem(str(item.get("product_id", ""))),
                 QStandardItem(str(item.get("quantity", ""))),
+                QStandardItem(str(item.get("customer_name", ""))),
+                QStandardItem(str(item.get("customer_contact", ""))),
+                QStandardItem(str(item.get("reason", ""))),
                 QStandardItem(str(item.get("employee_id", "")))
             ])
 

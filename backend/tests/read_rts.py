@@ -18,4 +18,5 @@ with setup() as auth:
         headers=headers
     )
     
+    
     print(result.json())

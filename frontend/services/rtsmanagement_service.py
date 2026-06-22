@@ -2,11 +2,11 @@ from frontend.core.session import session
 
 class RTSManagementService:
 
-    def add_record(self, waybill: str, platform: str, sku: str, qty: int):
+    def add_record(self, waybill: str, platform: str, sku: str, qty: int, customer_name: str = "N/A", customer_contact: str = "N/A", reason: str = ""):
         payload = {
             "customer": {
-                "name": "N/A",
-                "contact": "N/A"
+                "name": customer_name,
+                "contact": customer_contact
             },
             "order": {
                 "waybill": waybill,
@@ -14,7 +14,7 @@ class RTSManagementService:
                 "platform": platform
             },
             "rts": {
-                "reason": f"SKU: {sku} | Qty: {qty}"
+                "reason": reason if reason else f"SKU: {sku} | Qty: {qty}"
             }
         }
         response = session.post(

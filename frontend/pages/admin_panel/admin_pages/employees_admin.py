@@ -556,11 +556,13 @@ class EmployeesPage(QWidget):
         self.rebind_all_action_widgets()
 
     def rebind_all_action_widgets(self):
-        icon_pixmap = QPixmap("frontend/assets/eye_off.svg")
-        icon_wrapper = QIcon(icon_pixmap) if not icon_pixmap.isNull() else QIcon()
+        edit_pixmap = QPixmap("frontend/assets/edit_icon.svg")
+        edit_icon = QIcon(edit_pixmap) if not edit_pixmap.isNull() else QIcon()
+        delete_pixmap = QPixmap("frontend/assets/delete_icon.svg")
+        delete_icon = QIcon(delete_pixmap) if not delete_pixmap.isNull() else QIcon()
 
         for row in range(self.table_model.rowCount()):
-            emp_id = self.table_model.item(row, 3).text()
+            emp_id = self.table_model.item(row, 0).text()
             source_index = self.table_model.index(row, 5)
             proxy_index = self.proxy_model.mapFromSource(source_index)
 
@@ -572,17 +574,19 @@ class EmployeesPage(QWidget):
                 actions_layout.setSpacing(15)
 
                 edit_btn = QPushButton()
-                edit_btn.setIcon(icon_wrapper)
+                edit_btn.setIcon(edit_icon)
                 edit_btn.setIconSize(QSize(18, 18))
+                edit_btn.setCursor(Qt.PointingHandCursor)
                 edit_btn.setStyleSheet("background: transparent; border: none;")
 
                 delete_btn = QPushButton()
-                delete_btn.setIcon(icon_wrapper)
+                delete_btn.setIcon(delete_icon)
                 delete_btn.setIconSize(QSize(18, 18))
+                delete_btn.setCursor(Qt.PointingHandCursor)
                 delete_btn.setStyleSheet("background: transparent; border: none;")
 
-                edit_btn.clicked.connect(lambda e=emp_id: self.handle_edit_row(e))
-                delete_btn.clicked.connect(lambda e=emp_id: self.handle_delete_row(e))
+                edit_btn.clicked.connect(lambda checked=False, e=emp_id: self.handle_edit_row(e))
+                delete_btn.clicked.connect(lambda checked=False, e=emp_id: self.handle_delete_row(e))
 
                 actions_layout.addWidget(edit_btn)
                 actions_layout.addWidget(delete_btn)
@@ -660,7 +664,7 @@ class EmployeesPage(QWidget):
                 id=employee_id).model_dump())
             
             for row in range(self.table_model.rowCount()):
-                if self.table_model.item(row, 3).text() == employee_id:
+                if self.table_model.item(row, 0).text() == employee_id:
                     self.table_model.removeRow(row)
                     break
             self.rebind_all_action_widgets()

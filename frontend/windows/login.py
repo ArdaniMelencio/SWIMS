@@ -108,10 +108,14 @@ class LoginWindow(QWidget):
 
     def handle_login(self):
 
-        result = session.login(
-            self.empid_input.text(),
-            self.pw_input.text()
-        )
+        try:
+            result = session.login(
+                self.empid_input.text(),
+                self.pw_input.text()
+            )
+        except Exception as e:
+            self.error_label.setText(str(e))
+            return
 
         if result.ok:
             print(result.json())

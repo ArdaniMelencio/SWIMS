@@ -8,7 +8,8 @@ from PySide6.QtWidgets import (
     QFrame
 )
 from PySide6.QtCore import Qt, QSortFilterProxyModel, Signal, QSize
-from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QColor, QIcon
+from PySide6.QtGui import QPixmap, QStandardItemModel, QStandardItem, QColor, QIcon, QCursor
+
 from frontend.services.service_container import ServiceContainer
 from shared.schemas.product_schema import CreateProduct, UpdateProduct
 
@@ -51,173 +52,173 @@ class AddProductDialog(QDialog):
 
     def get_warehouse_dialog_qss(self):
         return """
-QDialog#Dialog{
-    background-color: transparent;
-}
+            QDialog#Dialog{
+                background-color: transparent;
+            }
 
-QFrame#card{
-    background-color: #121212;
-    border: 1px solid rgb(55, 55, 55);
-    border-radius: 12px;
-}
+            QFrame#card{
+                background-color: #121212;
+                border: 1px solid rgb(55, 55, 55);
+                border-radius: 12px;
+            }
 
-QFrame#header_frame{
-    background-color: #A38A53;
+            QFrame#header_frame{
+                background-color: #A38A53;
 
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
+                border-top-left-radius: 12px;
+                border-top-right-radius: 12px;
 
-    border-bottom-left-radius: 0px;
-    border-bottom-right-radius: 0px;
-}
+                border-bottom-left-radius: 0px;
+                border-bottom-right-radius: 0px;
+            }
 
-QFrame#body {
-    background-color: #121212;
+            QFrame#body {
+                background-color: #121212;
 
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
-}
+                border-bottom-left-radius: 12px;
+                border-bottom-right-radius: 12px;
+            }
 
-QLabel#title_2 {
-    color: #F4F4F4;
-    font-size: 20px;
-    font-weight: 700;
-}
+            QLabel#title_2 {
+                color: #F4F4F4;
+                font-size: 20px;
+                font-weight: 700;
+            }
 
-QLabel {
-    color: #F4F4F4;
-    font-size: 14px;
-    font-weight: 700;
-}
+            QLabel {
+                color: #F4F4F4;
+                font-size: 14px;
+                font-weight: 700;
+            }
 
-QLineEdit {
-    min-height: 40px;
-    max-height: 40px;
+            QLineEdit {
+                min-height: 40px;
+                max-height: 40px;
 
-    background-color: #1E1E1E;
-    color: #F4F4F4;
+                background-color: #1E1E1E;
+                color: #F4F4F4;
 
-    border: 1px solid #2E2E2E;
-    border-left: 3px solid #fda528;
-    border-radius: 6px;
+                border: 1px solid #2E2E2E;
+                border-left: 3px solid #fda528;
+                border-radius: 6px;
 
-    padding-left: 12px;
-    padding-right: 12px;
+                padding-left: 12px;
+                padding-right: 12px;
 
-    font-size: 14px;
-}
+                font-size: 14px;
+            }
 
-QLineEdit:focus {
-    border: 1px solid #fda528;
-    border-left: 3px solid #fda528;
-}
+            QLineEdit:focus {
+                border: 1px solid #fda528;
+                border-left: 3px solid #fda528;
+            }
 
-QComboBox {
-    min-height: 40px;
-    max-height: 40px;
+            QComboBox {
+                min-height: 40px;
+                max-height: 40px;
 
-    background-color: #1E1E1E;
-    color: #F4F4F4;
+                background-color: #1E1E1E;
+                color: #F4F4F4;
 
-    border: 1px solid #2E2E2E;
-    border-left: 3px solid #fda528;
-    border-radius: 6px;
+                border: 1px solid #2E2E2E;
+                border-left: 3px solid #fda528;
+                border-radius: 6px;
 
-    padding-left: 12px;
-    padding-right: 32px;
+                padding-left: 12px;
+                padding-right: 32px;
 
-    font-size: 14px;
-}
+                font-size: 14px;
+            }
 
-QComboBox:hover {
-    border: 1px solid #fda528;
-    border-left: 3px solid #fda528;
-}
+            QComboBox:hover {
+                border: 1px solid #fda528;
+                border-left: 3px solid #fda528;
+            }
 
-QComboBox::drop-down {
-    border: none;
-    width: 32px;
-    background: transparent;
-}
+            QComboBox::drop-down {
+                border: none;
+                width: 32px;
+                background: transparent;
+            }
 
-QComboBox::down-arrow {
-    image: url(frontend/assets/dropdown.svg);
-    width: 12px;
-    height: 12px;
-}
+            QComboBox::down-arrow {
+                image: url(frontend/assets/dropdown.svg);
+                width: 12px;
+                height: 12px;
+            }
 
-QComboBox QAbstractItemView {
-    background-color: #1E1E1E;
-    color: #F4F4F4;
-    border: 1px solid #2E2E2E;
-    selection-background-color: #A38A53;
-    selection-color: white;
-    font-size: 14px;
-}
+            QComboBox QAbstractItemView {
+                background-color: #1E1E1E;
+                color: #F4F4F4;
+                border: 1px solid #2E2E2E;
+                selection-background-color: #A38A53;
+                selection-color: white;
+                font-size: 14px;
+            }
 
-QPushButton#save_btn {
-    min-width: 100px;
-    max-width: 100px;
+            QPushButton#save_btn {
+                min-width: 100px;
+                max-width: 100px;
 
-    min-height: 42px;
-    max-height: 42px;
+                min-height: 42px;
+                max-height: 42px;
 
-    background-color: #fda528;
-    color: #121212;
+                background-color: #fda528;
+                color: #121212;
 
-    border: 1px solid #fda528;
-    border-radius: 6px;
+                border: 1px solid #fda528;
+                border-radius: 6px;
 
-    font-size: 14px;
-    font-weight: 600;
-}
+                font-size: 14px;
+                font-weight: 600;
+            }
 
-QPushButton#save_btn:hover {
-    background-color: #ffb84d;
-    border: 1px solid #ffb84d;
-}
+            QPushButton#save_btn:hover {
+                background-color: #ffb84d;
+                border: 1px solid #ffb84d;
+            }
 
-QPushButton#save_btn:pressed {
-    background-color: #ffc978;
-    border: 1px solid #ffc978;
-}
+            QPushButton#save_btn:pressed {
+                background-color: #ffc978;
+                border: 1px solid #ffc978;
+            }
 
-QPushButton#cancel_btn {
-    min-width: 100px;
-    max-width: 100px;
+            QPushButton#cancel_btn {
+                min-width: 100px;
+                max-width: 100px;
 
-    min-height: 42px;
-    max-height: 42px;
+                min-height: 42px;
+                max-height: 42px;
 
-    background-color: rgb(157, 157, 157);
-    color: #121212;
+                background-color: rgb(157, 157, 157);
+                color: #121212;
 
-    border: 1px solid #3A3A3A;
-    border-radius: 6px;
+                border: 1px solid #3A3A3A;
+                border-radius: 6px;
 
-    font-size: 14px;
-    font-weight: 600;
-}
+                font-size: 14px;
+                font-weight: 600;
+            }
 
-QPushButton#cancel_btn:hover {
-    background-color: rgb(138, 138, 138);
-    color: #F4F4F4;
+            QPushButton#cancel_btn:hover {
+                background-color: rgb(138, 138, 138);
+                color: #F4F4F4;
 
-    border: 1px solid #5A5A5A;
-}
+                border: 1px solid #5A5A5A;
+            }
 
-QPushButton#cancel_btn:pressed {
-    background-color: rgb(113, 113, 113);
-    color: #F4F4F4;
+            QPushButton#cancel_btn:pressed {
+                background-color: rgb(113, 113, 113);
+                color: #F4F4F4;
 
-    border: 1px solid #5A5A5A;
-}
+                border: 1px solid #5A5A5A;
+            }
 
-QFrame#frame_2{
-    background-color: #A38A53; 
-    border-radius: 12px;
-}
-"""
+            QFrame#frame_2{
+                background-color: #A38A53; 
+                border-radius: 12px;
+            }
+            """
 
     def setup_ui(self):
         dialog_layout = QVBoxLayout(self)
@@ -351,6 +352,9 @@ QFrame#frame_2{
         if not self.initial_data:
             data["sku"] = self.sku_input.text().strip()
             data["price"] = self.price_input.text().strip()
+        else:
+            data["sku"] = self.initial_data["sku"]
+            data["price"] = self.price_input.text().strip()
         return data
 
 
@@ -367,14 +371,8 @@ class ProductsPage(QWidget):
         self.setup_layouts()
         self.setup_table()
         self.load_debug_rows()
-        products = self.services.admin_panel.get_all_products()
-
-        if isinstance(products, NoneType):
-            return
-        for product in products:
-            print(product)
-            self.add_product_row(name=product["name"], sku=product["sku"], p_type=product.get("product_type"), price=product["price"])
-
+        self.load_product_data()
+    
     def setup_layouts(self):
         self.main_layout = QVBoxLayout(self)
         self.main_layout.setContentsMargins(30, 20, 30, 20)
@@ -411,8 +409,8 @@ class ProductsPage(QWidget):
 
     def setup_table(self):
         self.table_model = QStandardItemModel()
-        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Type", "Price", "Actions"])
-        
+        self.table_model.setHorizontalHeaderLabels(["SKU", "Product Name", "Type", "Price", "Actions"])
+        #binago ko
         self.proxy_model = ProductProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
 
@@ -451,81 +449,90 @@ class ProductsPage(QWidget):
     def load_debug_rows(self):
         pass
 
-    def add_product_row(self, name, sku, p_type, price):
-        row_idx = self.table_model.rowCount()
+    def load_product_data(self):
+        """Standardized reader pipeline mimicking warehouse data refresh mechanics."""
+        self.table_model.removeRows(0, self.table_model.rowCount())
+        products = self.services.admin_panel.get_all_products()
         
-        self.table_model.appendRow([
+        if isinstance(products, NoneType):
+            return
+            
+        for product in products:
+            self.append_table_rows(
+                name=product["name"],
+                sku=product["sku"],
+                p_type=product.get("product_type"),
+                price=product["price"]
+            )
+
+    def append_table_rows(self, name, sku, p_type, price):
+        """Appends rows symmetrically and attaches inline action layouts per item row."""
+        row_items = [
+            QStandardItem(sku), 
             QStandardItem(name),
-            QStandardItem(sku),
             QStandardItem(p_type),
             QStandardItem(f"{float(price):.2f}"),
             QStandardItem("")
-        ])
+        ]
+        
+        self.table_model.appendRow(row_items)
+        current_row = self.table_model.rowCount() - 1
+        
+        self.button_actions(current_row, sku)
 
-        actions_container = QWidget()
-        actions_container.setAttribute(Qt.WA_TranslucentBackground)
-        actions_layout = QHBoxLayout(actions_container)
-        actions_layout.setContentsMargins(10, 0, 10, 0)
-        actions_layout.setSpacing(15)
+    def button_actions(self, row, sku_code):
+        """Assembles interactive widget controls within actions column boundary cells."""
+        action_widget = QWidget()
+        action_layout = QHBoxLayout(action_widget)
+        action_layout.setContentsMargins(10, 0, 10, 0)
+        action_layout.setSpacing(15)
+        action_layout.setAlignment(Qt.AlignCenter)
 
-        edit_pixmap = QPixmap("frontend/assets/edit_icon.svg")
-        edit_wrapper = QIcon(edit_pixmap) if not edit_pixmap.isNull() else QIcon()
-        delete_pixmap = QPixmap("frontend/assets/delete_icon.svg")
-        delete_wrapper = QIcon(delete_pixmap) if not delete_pixmap.isNull() else QIcon()
         edit_btn = QPushButton()
-        edit_btn.setIcon(edit_wrapper)
-        edit_btn.setIconSize(QSize(18, 18))
-        edit_btn.setCursor(Qt.PointingHandCursor)
-        edit_btn.setStyleSheet("background: transparent; border: none;")
-        
         delete_btn = QPushButton()
-        delete_btn.setIcon(delete_wrapper)
-        delete_btn.setIconSize(QSize(18, 18))
-        delete_btn.setCursor(Qt.PointingHandCursor)
-        delete_btn.setStyleSheet("background: transparent; border: none;")
 
-        edit_btn.clicked.connect(lambda: self.handle_edit_row(sku))
-        delete_btn.clicked.connect(lambda: self.handle_delete_row(sku))
+        edit_btn.setFixedSize(28, 28)
+        delete_btn.setFixedSize(28, 28)
 
-        actions_layout.addWidget(edit_btn)
-        actions_layout.addWidget(delete_btn)
-        
-        source_model_index = self.table_model.index(row_idx, 4)
-        proxy_index = self.proxy_model.mapFromSource(source_model_index)
-        self.table.setIndexWidget(proxy_index, actions_container)
+        edit_icon = QIcon("frontend/assets/edit_icon.svg")
+        delete_icon = QIcon("frontend/assets/delete_icon.svg")
 
-    def rebind_all_action_widgets(self):
-        icon_pixmap = QPixmap("frontend/assets/eye_off.svg")
-        icon_wrapper = QIcon(icon_pixmap) if not icon_pixmap.isNull() else QIcon()
+        if edit_icon.isNull():
+            edit_btn.setText("✎")
+        else:
+            edit_btn.setIcon(edit_icon)
 
-        for row in range(self.table_model.rowCount()):
-            sku = self.table_model.item(row, 1).text()
-            source_index = self.table_model.index(row, 4)
-            proxy_index = self.proxy_model.mapFromSource(source_index)
+        if delete_icon.isNull():
+            delete_btn.setText("🗑")
+        else:
+            delete_btn.setIcon(delete_icon)
 
-            if proxy_index.isValid():
-                actions_container = QWidget()
-                actions_container.setAttribute(Qt.WA_TranslucentBackground)
-                actions_layout = QHBoxLayout(actions_container)
-                actions_layout.setContentsMargins(10, 0, 10, 0)
-                actions_layout.setSpacing(15)
+        edit_btn.setToolTip("Edit Product")
+        delete_btn.setToolTip("Delete Product")
+        edit_btn.setCursor(QCursor(Qt.PointingHandCursor))
+        delete_btn.setCursor(QCursor(Qt.PointingHandCursor))
+        edit_btn.setIconSize(QSize(16, 16))
+        delete_btn.setIconSize(QSize(16, 16))
 
-                edit_btn = QPushButton()
-                edit_btn.setIcon(icon_wrapper)
-                edit_btn.setIconSize(QSize(18, 18))
-                edit_btn.setStyleSheet("background: transparent; border: none;")
+        icon_button_style = """
+            QPushButton { background-color: transparent; border: none; }
+            QPushButton:hover { background-color: #2A2A2A; border-radius: 6px; }
+            QPushButton:pressed { background-color: #333333; border-radius: 6px; }
+            """
+        edit_btn.setStyleSheet(icon_button_style)
+        delete_btn.setStyleSheet(icon_button_style)
 
-                delete_btn = QPushButton()
-                delete_btn.setIcon(icon_wrapper)
-                delete_btn.setIconSize(QSize(18, 18))
-                delete_btn.setStyleSheet("background: transparent; border: none;")
+        # Uses the clear unique SKU code binding paradigm to bypass table index shifts safely
+        edit_btn.clicked.connect(lambda checked=False, s=sku_code: self.handle_edit_row(s))
+        delete_btn.clicked.connect(lambda checked=False, s=sku_code: self.handle_delete_row(s))
 
-                edit_btn.clicked.connect(lambda s=sku: self.handle_edit_row(s))
-                delete_btn.clicked.connect(lambda s=sku: self.handle_delete_row(s))
+        action_layout.addWidget(edit_btn)
+        action_layout.addWidget(delete_btn)
 
-                actions_layout.addWidget(edit_btn)
-                actions_layout.addWidget(delete_btn)
-                self.table.setIndexWidget(proxy_index, actions_container)
+        # Map directly to column index 4 (Actions)
+        source_index = self.table_model.index(row, 4)
+        proxy_index = self.proxy_model.mapFromSource(source_index)
+        self.table.setIndexWidget(proxy_index, action_widget)
 
     def handle_add_product_popup(self):
         dialog = AddProductDialog(self)
@@ -536,20 +543,17 @@ class ProductsPage(QWidget):
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
             
-            # #TODO: Backend Database Integration Hooks for Product Creation
-            # payload = {"name": data["name"], "sku": data["sku"], "type": data["type"]}
-            # requests.post("http://127.0.0.1:8000/system/products/add", json=payload)
+            #TODO: payload = ()
             
             self.services.admin_panel.add_product(CreateProduct(
                 id=data["sku"],
                 name=data["name"],
                 description="",
                 product_type=data["type"],
-                price=data["price"]
-                
+                price=data["price"]      
             ).model_dump())
 
-            self.add_product_row(data["name"], data["sku"], data["type"], data["price"])
+            self.load_product_data()
 
     def handle_edit_row(self, sku_code):
         target_row = -1
@@ -560,10 +564,10 @@ class ProductsPage(QWidget):
 
         if target_row == -1:
             return
-        print(sku_code)
-        current_data = {
-            "name": self.table_model.item(target_row, 0).text(),
-            "sku": self.table_model.item(target_row, 1).text(),
+
+        current_data = { #binago ko(pinagbaliktad 1 at 0)
+            "sku": self.table_model.item(target_row, 0).text(),
+	        "name": self.table_model.item(target_row, 1).text(),
             "type": self.table_model.item(target_row, 2).text(),
             "price": self.table_model.item(target_row, 3).text()
         }
@@ -572,9 +576,7 @@ class ProductsPage(QWidget):
         if dialog.exec() == QDialog.Accepted:
             updated = dialog.get_form_data()
             
-            # #TODO: Backend Database Integration Hooks for Updating Existing Records
-            # payload = {"name": updated["name"], "type": updated["type"]}
-            # requests.put(f"http://127.0.0.1:8000/system/products/update/{sku_code}", json=payload)
+            # #TODO: payload = ()
             
             self.services.admin_panel.edit_product(
                 UpdateProduct(
@@ -582,12 +584,9 @@ class ProductsPage(QWidget):
                     name=updated["name"],
                     product_type=updated["type"],
                     price=float(updated["price"])
-                ).model_dump()
-            )
+                ).model_dump())
             
-            self.table_model.item(target_row, 0).setText(updated["name"])
-            self.table_model.item(target_row, 2).setText(updated["type"])
-            self.rebind_all_action_widgets()
+            self.load_product_data()
 
     def handle_delete_row(self, sku_code):
         confirm = QMessageBox(self)
@@ -602,14 +601,9 @@ class ProductsPage(QWidget):
         """)
         
         if confirm.exec() == QMessageBox.Yes:
-            # #TODO: Backend Database Integration Hooks for Record Deletion
-            # requests.delete(f"http://127.0.0.1:8000/system/products/delete/{sku_code}")
-            
-            for row in range(self.table_model.rowCount()):
-                if self.table_model.item(row, 1).text() == sku_code:
-                    self.table_model.removeRow(row)
-                    break
-            self.rebind_all_action_widgets()
+            # #TODO requests.delete(f"http://127.0.0.1:8000/system/products/delete/{sku_code}")
+            self.services.admin_panel.delete_product({"id": sku_code})
+            self.load_product_data()
 
 
 if __name__ == "__main__":

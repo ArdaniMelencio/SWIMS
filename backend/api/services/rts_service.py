@@ -51,19 +51,23 @@ class RTSService(BaseService[ReturnToSeller]):
         return result
     
     async def view_records(self):
-        try:            
+        try:
             statement = select(
                 Order.id,
                 Order.platform,
                 Order.sku,
                 Order.quantity,
+                Customer.name,
+                Customer.contact,
+                ReturnToSeller.reason,
                 select(AuditLog.employee_id).where(
                     and_(
                         AuditLog.target_table == "return_to_seller",
                         AuditLog.target_id == ReturnToSeller.id
-                    )).scalar_subquery().label("employee_id")                
+                    )).scalar_subquery().label("employee_id")
                 ).select_from(ReturnToSeller
-                    ).join(Order, Order.id == ReturnToSeller.order_id)
+                    ).join(Order, Order.id == ReturnToSeller.order_id
+                    ).join(Customer, Customer.id == ReturnToSeller.customer_id)
             result = await self.session.execute(statement)
             data_list = []
             for row in result:
@@ -72,7 +76,10 @@ class RTSService(BaseService[ReturnToSeller]):
                     "platform":row[1],
                     "product_id":row[2],
                     "quantity":row[3],
-                    "employee_id":row[4]
+                    "customer_name":row[4],
+                    "customer_contact":row[5],
+                    "reason":row[6],
+                    "employee_id":row[7]
                 })
             
             return data_list
