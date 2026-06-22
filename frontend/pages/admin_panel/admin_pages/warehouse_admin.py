@@ -92,7 +92,7 @@ class WarehousePage(QWidget):
         # TODO: replace with db query
         # handles read/select
 
-        self.table_model.removeRows(0, self.table_model.rowCount())
+        self.table_model.removeRows(0, self.table_model.rowCount()) 
         self.warehouses = []
         
         for warehouse in self.services.admin_panel.get_all_warehouses():
