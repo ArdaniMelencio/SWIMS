@@ -18,13 +18,13 @@ class LoginWindow(QWidget):
         self.setFixedSize(400, 450)
         self.setWindowIcon(QIcon("frontend/assets/logo.svg")) 
 
-        self.layout = QVBoxLayout()
+        self.login_layout = QVBoxLayout()
         self.empid_group = QVBoxLayout()
         self.pw_group = QVBoxLayout()
 
         self.setup_ui()
         self.connect_signals()
-        self.setLayout(self.layout)
+        self.setLayout(self.login_layout)
         self.placeholder()
     
     def setup_ui(self):
@@ -66,28 +66,28 @@ class LoginWindow(QWidget):
         self.pw_input.addAction(self.visible_action, QLineEdit.TrailingPosition)
 
     def setup_layout(self):
-        self.layout.setContentsMargins(40, 0, 40, 60)
+        self.login_layout.setContentsMargins(40, 0, 40, 60)
 
-        self.layout.addWidget(self.logo, alignment=Qt.AlignCenter)
-        self.layout.addSpacing(25)
+        self.login_layout.addWidget(self.logo, alignment=Qt.AlignCenter)
+        self.login_layout.addSpacing(25)
 
         self.empid_group.setSpacing(5)
         self.empid_group.setContentsMargins(0, 0, 0, 0)
         self.empid_group.addWidget(self.empid_input)
 
-        self.layout.addLayout(self.empid_group)
+        self.login_layout.addLayout(self.empid_group)
 
-        self.layout.addSpacing(15)
+        self.login_layout.addSpacing(15)
 
         self.pw_group.setContentsMargins(0, 0, 0, 0)
         self.pw_group.addWidget(self.pw_input)
 
-        self.layout.addLayout(self.pw_group)
+        self.login_layout.addLayout(self.pw_group)
 
-        self.layout.addWidget(self.forgot_label)
+        self.login_layout.addWidget(self.forgot_label)
 
-        self.layout.addWidget(self.error_label)
-        self.layout.addWidget(self.login_button)
+        self.login_layout.addWidget(self.error_label)
+        self.login_layout.addWidget(self.login_button)
         
     def connect_signals(self):
         self.empid_input.returnPressed.connect(self.pw_input.setFocus)

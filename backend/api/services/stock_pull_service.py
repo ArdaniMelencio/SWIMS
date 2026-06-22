@@ -1,6 +1,6 @@
 import datetime
 import json
-from typing import Dict, Sequence
+from typing import Any, Dict, Sequence
 
 from sqlalchemy.ext.asyncio     import AsyncSession
 from sqlalchemy.exc import IntegrityError
@@ -14,6 +14,7 @@ from backend.core.exceptions import InventoryStockLow, RecordException
 from backend.db.models          import AuditLog, StockIn, StockPull, Product
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
+from shared.log_handler import LOG
 
 class StockPullService(BaseService[StockPull]):
     
@@ -24,9 +25,12 @@ class StockPullService(BaseService[StockPull]):
         
         inventory_service = InventoryService(self.session)
         payload["inventory"] = await inventory_service.get(payload.get("inventory_id"))
-        if (payload.get("quantity_pulled") or 0) > (await self.get_all_stock_in_of_key(payload.get("inventory_id")) or 0):
+        current_stock = (await self.get_all_stock_in_of_key(payload.get("inventory_id")) or 0)
+        if payload.get("quantity_pulled", 0) > current_stock - (await self.get_all_of_key(payload.get("inventory_id")) or 0):
             raise InventoryStockLow
         stockpull = await super().create(payload)
+        
+        LOG.info(f"QP: {payload.get("quantity_pulled")}, QS")
         
         audit = AuditLogService(self.session)
         await audit.create({
@@ -142,7 +146,7 @@ class StockPullService(BaseService[StockPull]):
         except IntegrityError as e:
             raise RecordException
         
-    async def get_all_of_key(self, primary_key : any):
+    async def get_all_of_key(self, primary_key : Any):
         try:
             statement = select(func.sum(StockPull.quantity_pulled)).where(StockPull.inventory_id == primary_key)
 
@@ -150,7 +154,7 @@ class StockPullService(BaseService[StockPull]):
         except:
             raise
 
-    async def get_all_stock_in_of_key(self, primary_key : any):
+    async def get_all_stock_in_of_key(self, primary_key : Any):
         try:
             statement = select(func.sum(StockIn.quantity_received)).where(StockIn.inventory_id == primary_key)
 

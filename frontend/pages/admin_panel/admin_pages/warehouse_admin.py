@@ -7,20 +7,18 @@ from PySide6.QtWidgets import (
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtGui import QStandardItemModel, QStandardItem, QIcon, QCursor
 
+from frontend.services.service_container import ServiceContainer
+from shared.schemas.warehouse_schema import CreateWarehouse
+
 
 class WarehousePage(QWidget):
 
     page_requested = Signal(str)
 
-    def __init__(self, services=None):
+    def __init__(self, services : ServiceContainer):
         super().__init__()
 
         self.services = services
-
-
-
-        # TEMPORARY DATA !!
-        self.warehouses = self.services.admin_panel.get_all_warehouses()
 
         self.next_warehouse_id = 2
 
@@ -68,7 +66,8 @@ class WarehousePage(QWidget):
         self.table_model = QStandardItemModel()
         self.table_model.setHorizontalHeaderLabels([
             "Warehouse ID",
-            "Warehouse Name",
+            "Warehouse Address",
+            "Warehouse Contact",
             "Status",
             "Capacity",
             "Action",
@@ -94,19 +93,33 @@ class WarehousePage(QWidget):
         # handles read/select
 
         self.table_model.removeRows(0, self.table_model.rowCount())
-
-        for warehouse in self.warehouses:
+        self.warehouses = []
+        
+        for warehouse in self.services.admin_panel.get_all_warehouses():
             self.append_table_rows(
                 warehouse["id"],
                 warehouse["address"],
+                warehouse["contact"],
                 warehouse["status"],
                 str(warehouse["capacity"])
             )
+             
 
-    def append_table_rows(self, warehouse_ID, warehouse_address, status, capacity):
+    def append_table_rows(self, warehouse_ID, warehouse_address, contact, status, capacity):
+        
+        self.warehouses.append({
+            "id":warehouse_ID,
+            "address":warehouse_address,
+            "contact":contact,
+            "status":status,
+            "capacity":capacity
+        })
+        
+        
         row_items = [
             QStandardItem(str(warehouse_ID)),
             QStandardItem(warehouse_address),
+            QStandardItem(contact),
             QStandardItem(status),
             QStandardItem(capacity),
             QStandardItem("")
@@ -201,7 +214,7 @@ class WarehousePage(QWidget):
         action_layout.addWidget(edit_btn)
         action_layout.addWidget(delete_btn)
 
-        index = self.table_model.index(row, 4)
+        index = self.table_model.index(row, 5)
         self.warehouse_table.setIndexWidget(index, action_widget)
 
     def to_open_add_warehouse(self):
@@ -212,16 +225,17 @@ class WarehousePage(QWidget):
 
         if data is None:
             return
+        
+        # db interaction
+        print(data)
+        result = self.services.admin_panel.add_warehouse(CreateWarehouse(
+            address=data["address"],
+            contact=data["contact"], # TODO: Missing Contacts Field,
+            capacity=int(data["capacity"]),
+            status=data["status"]
+            ).model_dump())
 
-        new_warehouse = {
-            "id": self.next_warehouse_id,
-            "address": data["address"],
-            "status": data["status"],
-            "capacity": data["capacity"]
-        }
-
-        self.next_warehouse_id += 1
-        self.warehouses.append(new_warehouse)
+        print(result)
 
         self.load_warehouse_data()
 
@@ -239,14 +253,13 @@ class WarehousePage(QWidget):
             title="Edit Warehouse",
             existing_data=warehouse
         )
-
+        print(edit_data)
         if edit_data is None:
             return
 
-        warehouse["address"] = edit_data["address"]
-        warehouse["status"] = edit_data["status"]
-        warehouse["capacity"] = edit_data["capacity"]
-
+        edit_data["id"] = warehouse_ID
+        self.services.admin_panel.edit_warehouse(edit_data)
+        
         self.load_warehouse_data()
 
     def delete_warehouse(self, warehouse_ID):
@@ -263,10 +276,7 @@ class WarehousePage(QWidget):
         if delete_confirm != QMessageBox.StandardButton.Yes:
             return
 
-        self.warehouses = [
-            warehouse for warehouse in self.warehouses
-            if warehouse["id"] != warehouse_ID
-        ]
+        self.services.admin_panel.delete_warehouse({"id":warehouse_ID})
 
         QMessageBox.information(self, "Deletion Successful", "Warehouse Deleted")
 
@@ -318,6 +328,7 @@ class WarehousePage(QWidget):
         input_name = add_dialog.findChild(QLineEdit, "nameenter")
         input_status = add_dialog.findChild(QComboBox, "status_combobox")
         input_capacity = add_dialog.findChild(QLineEdit, "entercapacity")
+        input_contact = add_dialog.findChild(QLineEdit, "contactenter")
 
         save_btn = add_dialog.findChild(QPushButton, "save_btn")
         cancel_btn = add_dialog.findChild(QPushButton, "cancel_btn")
@@ -326,6 +337,8 @@ class WarehousePage(QWidget):
 
         if input_name is None:
             missing_widgets.append("nameenter")
+        if input_contact is None:
+            missing_widgets.append("contactenter")
         if input_status is None:
             missing_widgets.append("status_combobox")
         if input_capacity is None:
@@ -349,6 +362,7 @@ class WarehousePage(QWidget):
 
         if existing_data:
             input_name.setText(existing_data["address"])
+            input_contact.setText(existing_data["contact"])
             input_status.setCurrentText(existing_data["status"])
             input_capacity.setText(
                 str(existing_data["capacity"]).replace(",", "")
@@ -358,6 +372,7 @@ class WarehousePage(QWidget):
 
         def save_data():
             name = input_name.text().strip()
+            contact = input_contact.text().strip()
             status = input_status.currentText()
             capacity = input_capacity.text().strip().replace(",", "")
 
@@ -366,6 +381,14 @@ class WarehousePage(QWidget):
                     add_dialog,
                     "Warehouse Name Missing",
                     "Enter warehouse address."
+                )
+                return
+            
+            if contact == "":
+                QMessageBox.warning(
+                    add_dialog,
+                    "Warehouse Contact Missing",
+                    "Enter warehouse contact."
                 )
                 return
 
@@ -386,8 +409,9 @@ class WarehousePage(QWidget):
                 return
 
             result_data["address"] = name
+            result_data["contact"] = contact
             result_data["status"] = status
-            result_data["capacity"] = f"{int(capacity):,}"
+            result_data["capacity"] = int(capacity)
 
             add_dialog.accept()
 

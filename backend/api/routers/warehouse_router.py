@@ -22,8 +22,8 @@ async def create_warehouse(payload : CreateWarehouse, service : WarehouseService
     
     try:
         print(service.model)
-        await service.create(payload.model_dump())
-        return "Done"
+        result = await service.create(payload.model_dump())
+        return result
     except RecordExists:
         raise HTTPException(status_code=405, detail="Warehouse record already exists")
     except RecordCreateError:

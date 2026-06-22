@@ -57,7 +57,7 @@ class StockInProxyModel(QSortFilterProxyModel):
 
 class AddStockDialog(QDialog):
     """Modal Dialog form for recording new inventory allocations (Stock In)."""
-    def __init__(self, services, parent=None):
+    def __init__(self, services : ServiceContainer, parent=None):
         super().__init__(parent)
 
         self.services = services
@@ -70,8 +70,8 @@ class AddStockDialog(QDialog):
         self.setModal(True)
         # Reduced vertical size from 520 to 440 since Acknowledgement field is removed
         self.setFixedSize(550, 440)
-        self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
-        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint) # pyright: ignore[reportAttributeAccessIssue]
+        self.setAttribute(Qt.WA_TranslucentBackground) # pyright: ignore[reportAttributeAccessIssue]
 
     def setup_ui(self):
         dialog_layout = QVBoxLayout(self)
@@ -94,7 +94,7 @@ class AddStockDialog(QDialog):
         wrapper_layout.setSpacing(20)
 
         header_bar = QLabel("Add Stocks")
-        header_bar.setAlignment(Qt.AlignCenter)
+        header_bar.setAlignment(Qt.AlignCenter) # pyright: ignore[reportAttributeAccessIssue]
         header_bar.setStyleSheet("""
             QLabel {
                 background-color: #A38A53; color: #ffffff; font-size: 18px; font-weight: bold;
@@ -166,7 +166,7 @@ class AddStockDialog(QDialog):
         btn_layout.setSpacing(15)
 
         add_btn = QPushButton("ADD")
-        add_btn.setCursor(Qt.PointingHandCursor)
+        add_btn.setCursor(Qt.PointingHandCursor) # pyright: ignore[reportAttributeAccessIssue]
         add_btn.setStyleSheet("""
             QPushButton { background-color: #fda528; color: #121212; font-weight: bold; font-size: 14px; padding: 10px; border-radius: 6px; border: none; }
             QPushButton:hover { background-color: #FFB64F; }
@@ -174,7 +174,7 @@ class AddStockDialog(QDialog):
         add_btn.clicked.connect(self.validate_and_accept)
 
         cancel_btn = QPushButton("CANCEL")
-        cancel_btn.setCursor(Qt.PointingHandCursor)
+        cancel_btn.setCursor(Qt.PointingHandCursor) # pyright: ignore[reportAttributeAccessIssue]
         cancel_btn.setStyleSheet("""
             QPushButton { background-color: #e67e22; color: #ffffff; font-weight: bold; font-size: 14px; padding: 10px; border-radius: 6px; border: none; }
             QPushButton:hover { background-color: #f39c12; }
@@ -202,7 +202,7 @@ class AddStockDialog(QDialog):
 
     def show_validation_error(self, message):
         error_msg = QMessageBox(self)
-        error_msg.setIcon(QMessageBox.Warning)
+        error_msg.setIcon(QMessageBox.Warning) # pyright: ignore[reportAttributeAccessIssue]
         error_msg.setWindowTitle("Invalid Entry Data")
         error_msg.setText(message)
         error_msg.setStyleSheet("""
@@ -252,7 +252,7 @@ class StockInPage(QWidget):
         search_icon.setFixedSize(16, 16)
         pixmap = QPixmap("frontend/assets/search_icon.svg")
         if not pixmap.isNull():
-            search_icon.setPixmap(pixmap.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            search_icon.setPixmap(pixmap.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation)) # pyright: ignore[reportAttributeAccessIssue]
         search_icon.setStyleSheet("border: none; background: transparent;")
 
         self.mixed_text_search = QLineEdit()
@@ -297,7 +297,7 @@ class StockInPage(QWidget):
 
         # Add Stock Record Activation Control Button Trigger
         add_stock_btn = QPushButton("+ Add New Stock")
-        add_stock_btn.setCursor(Qt.PointingHandCursor)
+        add_stock_btn.setCursor(Qt.PointingHandCursor) # pyright: ignore[reportAttributeAccessIssue]
         add_stock_btn.setStyleSheet("""
             QPushButton { background-color: #fda528; color: #E3E3E3; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: bold; font-family: Verdana, sans-serif; }
             QPushButton:hover { background-color: #FFB64F; } QPushButton:pressed { background-color: #1f1f1f; }
@@ -319,8 +319,8 @@ class StockInPage(QWidget):
         self.table = QTableView()
         self.table.setModel(self.proxy_model)
         
-        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers) # pyright: ignore[reportAttributeAccessIssue]
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows) # pyright: ignore[reportAttributeAccessIssue]
         self.table.setShowGrid(True)
         self.table.verticalHeader().setDefaultSectionSize(48)
         self.table.verticalHeader().setVisible(False)
@@ -333,7 +333,7 @@ class StockInPage(QWidget):
         """)
 
         header = self.table.horizontalHeader()
-        header.setSectionResizeMode(QHeaderView.Stretch)
+        header.setSectionResizeMode(QHeaderView.Stretch) # pyright: ignore[reportAttributeAccessIssue]
         self.main_layout.addWidget(self.table)
 
     def _on_search_query_changed(self, text):
@@ -355,7 +355,7 @@ class StockInPage(QWidget):
                 main_geo.center().y() - (dialog.height() // 2)
             )
 
-        if dialog.exec() == QDialog.Accepted:
+        if dialog.exec() == QDialog.Accepted: # pyright: ignore[reportAttributeAccessIssue]
             data = dialog.get_form_data()
 
             payload = {
@@ -397,7 +397,7 @@ class StockInPage(QWidget):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setStyleSheet("QWidget { background-color: #121212; }")
-    services = ServiceContainer(session)
+    services = ServiceContainer()
     window = StockInPage(services)
     window.show()
     sys.exit(app.exec())
