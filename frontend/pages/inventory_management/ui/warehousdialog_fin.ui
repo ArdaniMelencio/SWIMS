@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>623</width>
-    <height>468</height>
+    <height>584</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -257,7 +257,7 @@ border-radius: 12px;
          <property name="geometry">
           <rect>
            <x>0</x>
-           <y>40</y>
+           <y>63</y>
            <width>599</width>
            <height>42</height>
           </rect>
@@ -270,7 +270,7 @@ border-radius: 12px;
          <property name="geometry">
           <rect>
            <x>0</x>
-           <y>80</y>
+           <y>200</y>
            <width>599</width>
            <height>51</height>
           </rect>
@@ -283,7 +283,7 @@ border-radius: 12px;
          <property name="geometry">
           <rect>
            <x>0</x>
-           <y>140</y>
+           <y>250</y>
            <width>599</width>
            <height>42</height>
           </rect>
@@ -303,7 +303,7 @@ border-radius: 12px;
          <property name="geometry">
           <rect>
            <x>0</x>
-           <y>300</y>
+           <y>410</y>
            <width>599</width>
            <height>66</height>
           </rect>
@@ -355,7 +355,7 @@ border-radius: 12px;
          <property name="geometry">
           <rect>
            <x>0</x>
-           <y>-3</y>
+           <y>10</y>
            <width>599</width>
            <height>50</height>
           </rect>
@@ -368,7 +368,7 @@ border-radius: 12px;
          <property name="geometry">
           <rect>
            <x>0</x>
-           <y>240</y>
+           <y>340</y>
            <width>599</width>
            <height>42</height>
           </rect>
@@ -381,13 +381,39 @@ border-radius: 12px;
          <property name="geometry">
           <rect>
            <x>0</x>
-           <y>190</y>
+           <y>290</y>
            <width>599</width>
            <height>50</height>
           </rect>
          </property>
          <property name="text">
           <string>Capacity</string>
+         </property>
+        </widget>
+        <widget class="QLineEdit" name="contactenter">
+         <property name="geometry">
+          <rect>
+           <x>0</x>
+           <y>160</y>
+           <width>599</width>
+           <height>42</height>
+          </rect>
+         </property>
+         <property name="placeholderText">
+          <string>Enter Warehouse's contact</string>
+         </property>
+        </widget>
+        <widget class="QLabel" name="contact">
+         <property name="geometry">
+          <rect>
+           <x>0</x>
+           <y>110</y>
+           <width>599</width>
+           <height>50</height>
+          </rect>
+         </property>
+         <property name="text">
+          <string>Contact</string>
          </property>
         </widget>
        </widget>
