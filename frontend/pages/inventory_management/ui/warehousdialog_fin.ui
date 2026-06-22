@@ -263,7 +263,7 @@ border-radius: 12px;
           </rect>
          </property>
          <property name="placeholderText">
-          <string>Enter warehouse name</string>
+          <string>Enter warehouse address</string>
          </property>
         </widget>
         <widget class="QLabel" name="status">
@@ -361,7 +361,7 @@ border-radius: 12px;
           </rect>
          </property>
          <property name="text">
-          <string>Warehouse Name</string>
+          <string>Warehouse Address</string>
          </property>
         </widget>
         <widget class="QLineEdit" name="entercapacity">
@@ -400,7 +400,7 @@ border-radius: 12px;
           </rect>
          </property>
          <property name="placeholderText">
-          <string>Enter Warehouse's contact</string>
+          <string>Enter contact number of warehouse</string>
          </property>
         </widget>
         <widget class="QLabel" name="contact">
@@ -413,7 +413,7 @@ border-radius: 12px;
           </rect>
          </property>
          <property name="text">
-          <string>Contact</string>
+          <string>Contact Number</string>
          </property>
         </widget>
        </widget>
