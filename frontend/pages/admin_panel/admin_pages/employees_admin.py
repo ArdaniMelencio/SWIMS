@@ -466,7 +466,7 @@ class EmployeesPage(QWidget):
 
     def setup_table(self):
         self.table_model = QStandardItemModel()
-        self.table_model.setHorizontalHeaderLabels(["Name", "Email", "Phone Number", "Employee ID", "Permission", "Actions"])
+        self.table_model.setHorizontalHeaderLabels(["Employee ID", "Name", "Email", "Phone Number", "Permission", "Actions"])
         
         self.proxy_model = EmployeeProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
@@ -490,19 +490,18 @@ class EmployeesPage(QWidget):
         header = self.table.horizontalHeader()
         header.setStretchLastSection(False)
         
-        header.setSectionResizeMode(0, QHeaderView.Stretch)
+        header.setSectionResizeMode(0, QHeaderView.Interactive)
         header.setSectionResizeMode(1, QHeaderView.Stretch)
-        header.setSectionResizeMode(2, QHeaderView.Interactive)
+        header.setSectionResizeMode(2, QHeaderView.Stretch)
         header.setSectionResizeMode(3, QHeaderView.Interactive)
         header.setSectionResizeMode(4, QHeaderView.Interactive)
         header.setSectionResizeMode(5, QHeaderView.ResizeToContents)
-
-        self.table.setColumnWidth(2, 140)
-        self.table.setColumnWidth(3, 120)
+        
+        self.table.setColumnWidth(0, 120)
+        self.table.setColumnWidth(3, 140)
         self.table.setColumnWidth(4, 120)
-
-        for col_idx, min_w in enumerate([200, 220, 130, 110, 110]):
-            header.setMinimumSectionSize(min_w)
+    
+        header.setMinimumSectionSize(110) 
 
         self.main_layout.addWidget(self.table)
 
@@ -513,10 +512,10 @@ class EmployeesPage(QWidget):
         row_idx = self.table_model.rowCount()
         
         self.table_model.appendRow([
+            QStandardItem(emp_id),
             QStandardItem(name),
             QStandardItem(email),
             QStandardItem(phone),
-            QStandardItem(emp_id),
             QStandardItem("") 
         ])
 

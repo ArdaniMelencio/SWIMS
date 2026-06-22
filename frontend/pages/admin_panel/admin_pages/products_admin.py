@@ -411,7 +411,9 @@ class ProductsPage(QWidget):
 
     def setup_table(self):
         self.table_model = QStandardItemModel()
-        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Type", "Price", "Actions"])
+        # Change this line inside setup_table():
+        
+        self.table_model.setHorizontalHeaderLabels(["SKU", "Product Name", "Type", "Price", "Actions"]) #binago ko
         
         self.proxy_model = ProductProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
@@ -454,13 +456,13 @@ class ProductsPage(QWidget):
     def add_product_row(self, name, sku, p_type, price):
         row_idx = self.table_model.rowCount()
         
-        self.table_model.appendRow([
-            QStandardItem(name),
-            QStandardItem(sku),
-            QStandardItem(p_type),
-            QStandardItem(f"{float(price):.2f}"),
-            QStandardItem("")
-        ])
+        self.table_model.appendRow([ #binago ko
+        QStandardItem(sku),          # Column 0: SKU
+        QStandardItem(name),         # Column 1: Product Name
+        QStandardItem(p_type),       # Column 2: Type
+        QStandardItem(f"{float(price):.2f}"), # Column 3: Price
+        QStandardItem("")            # Column 4: Actions
+    ])
 
         actions_container = QWidget()
         actions_container.setAttribute(Qt.WA_TranslucentBackground)
@@ -472,6 +474,7 @@ class ProductsPage(QWidget):
         edit_wrapper = QIcon(edit_pixmap) if not edit_pixmap.isNull() else QIcon()
         delete_pixmap = QPixmap("frontend/assets/delete_icon.svg")
         delete_wrapper = QIcon(delete_pixmap) if not delete_pixmap.isNull() else QIcon()
+
         edit_btn = QPushButton()
         edit_btn.setIcon(edit_wrapper)
         edit_btn.setIconSize(QSize(18, 18))
@@ -495,37 +498,47 @@ class ProductsPage(QWidget):
         self.table.setIndexWidget(proxy_index, actions_container)
 
     def rebind_all_action_widgets(self):
-        icon_pixmap = QPixmap("frontend/assets/eye_off.svg")
-        icon_wrapper = QIcon(icon_pixmap) if not icon_pixmap.isNull() else QIcon()
 
+        # binago ko(removed the icon_wrapper thingy singe temp lang yun)
+    
+        edit_pixmap = QPixmap("frontend/assets/edit_icon.svg")
+        
+        edit_wrapper = QIcon(edit_pixmap) if not edit_pixmap.isNull() else QIcon()
+
+        delete_pixmap = QPixmap("frontend/assets/delete_icon.svg")
+        
+ 
+        delete_wrapper = QIcon(delete_pixmap) if not delete_pixmap.isNull() else QIcon()
+
+        
         for row in range(self.table_model.rowCount()):
-            sku = self.table_model.item(row, 1).text()
-            source_index = self.table_model.index(row, 4)
-            proxy_index = self.proxy_model.mapFromSource(source_index)
+                sku = self.table_model.item(row, 0).text() #binago ko(from 1 to 0)
+                source_index = self.table_model.index(row, 4)
+                proxy_index = self.proxy_model.mapFromSource(source_index)
 
-            if proxy_index.isValid():
-                actions_container = QWidget()
-                actions_container.setAttribute(Qt.WA_TranslucentBackground)
-                actions_layout = QHBoxLayout(actions_container)
-                actions_layout.setContentsMargins(10, 0, 10, 0)
-                actions_layout.setSpacing(15)
+                if proxy_index.isValid():
+                    actions_container = QWidget()
+                    actions_container.setAttribute(Qt.WA_TranslucentBackground)
+                    actions_layout = QHBoxLayout(actions_container)
+                    actions_layout.setContentsMargins(10, 0, 10, 0)
+                    actions_layout.setSpacing(15)
 
-                edit_btn = QPushButton()
-                edit_btn.setIcon(icon_wrapper)
-                edit_btn.setIconSize(QSize(18, 18))
-                edit_btn.setStyleSheet("background: transparent; border: none;")
+                    edit_btn = QPushButton()
+                    edit_btn.setIcon(edit_wrapper) #binago ko(from icon_wrapper to edit_wrapper)
+                    edit_btn.setIconSize(QSize(18, 18))
+                    edit_btn.setStyleSheet("background: transparent; border: none;")
 
-                delete_btn = QPushButton()
-                delete_btn.setIcon(icon_wrapper)
-                delete_btn.setIconSize(QSize(18, 18))
-                delete_btn.setStyleSheet("background: transparent; border: none;")
+                    delete_btn = QPushButton()
+                    delete_btn.setIcon(delete_wrapper) #binago ko(from icon_wrapper to delete_wrapper)
+                    delete_btn.setIconSize(QSize(18, 18))
+                    delete_btn.setStyleSheet("background: transparent; border: none;")
 
-                edit_btn.clicked.connect(lambda s=sku: self.handle_edit_row(s))
-                delete_btn.clicked.connect(lambda s=sku: self.handle_delete_row(s))
+                    edit_btn.clicked.connect(lambda s=sku: self.handle_edit_row(s))
+                    delete_btn.clicked.connect(lambda s=sku: self.handle_delete_row(s))
 
-                actions_layout.addWidget(edit_btn)
-                actions_layout.addWidget(delete_btn)
-                self.table.setIndexWidget(proxy_index, actions_container)
+                    actions_layout.addWidget(edit_btn)
+                    actions_layout.addWidget(delete_btn)
+                    self.table.setIndexWidget(proxy_index, actions_container)
 
     def handle_add_product_popup(self):
         dialog = AddProductDialog(self)
@@ -554,16 +567,16 @@ class ProductsPage(QWidget):
     def handle_edit_row(self, sku_code):
         target_row = -1
         for row in range(self.table_model.rowCount()):
-            if self.table_model.item(row, 1).text() == sku_code:
+            if self.table_model.item(row, 0).text() == sku_code: #binago ko(ginawang 0 instead of 1)
                 target_row = row
                 break
 
         if target_row == -1:
             return
 
-        current_data = {
-            "name": self.table_model.item(target_row, 0).text(),
-            "sku": self.table_model.item(target_row, 1).text(),
+        current_data = { #binago ko(pinagbaliktad 1 at 0)
+            "sku": self.table_model.item(target_row, 0).text(),
+        "name": self.table_model.item(target_row, 1).text(),
             "type": self.table_model.item(target_row, 2).text(),
             "price": self.table_model.item(target_row, 3).text()
         }
@@ -585,7 +598,7 @@ class ProductsPage(QWidget):
                 ).model_dump()
             )
             
-            self.table_model.item(target_row, 0).setText(updated["name"])
+            self.table_model.item(target_row, 1).setText(updated["name"]) #binago ko(1 na siya since pangalawa na)
             self.table_model.item(target_row, 2).setText(updated["type"])
             self.rebind_all_action_widgets()
 
@@ -606,7 +619,7 @@ class ProductsPage(QWidget):
             # requests.delete(f"http://127.0.0.1:8000/system/products/delete/{sku_code}")
             
             for row in range(self.table_model.rowCount()):
-                if self.table_model.item(row, 1).text() == sku_code:
+                if self.table_model.item(row, 0).text() == sku_code: #binago ko(from 1 to 0)
                     self.table_model.removeRow(row)
                     break
             self.rebind_all_action_widgets()
