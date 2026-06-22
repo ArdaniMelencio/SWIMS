@@ -70,29 +70,29 @@ async def create_default(args: list):
         LOG.info("Initializing default role")
         async with get_session() as session:            
             
-            superadmin = Role(
+            superuser = Role(
                 id=1,
-                name="root admin",
+                name="root",
                 description="Root Admin, main server control"
             )
             
             permissions = (await session.execute(select(Permission))).scalars().all()
-            session.add(superadmin)                
+            session.add(superuser)                
             for permission in permissions:
-                session.add(RolePermission(role_id=superadmin.id, permission_code=permission.code))
+                session.add(RolePermission(role_id=superuser.id, permission_code=permission.code))
             
-            LOG.info(f"Generated role {superadmin.name}")
+            LOG.info(f"Generated role {superuser.name}")
 
-            employee_role = Role(
+            user = Role(
                 id=2,
                 name="employee",
                 description="Default Employee Role"
             )
 
             permissions = (await session.execute(select(Permission).where(Permission.category != "system"))).scalars().all()
-            session.add(employee_role)
+            session.add(user)
             for permission in permissions:
-                session.add(RolePermission(role_id=employee_role.id, permission_code=permission.code))
+                session.add(RolePermission(role_id=user.id, permission_code=permission.code))
     
     if args[2]:
         
