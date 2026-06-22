@@ -93,8 +93,8 @@ class WarehousePage(QWidget):
         # handles read/select
 
         self.table_model.removeRows(0, self.table_model.rowCount())
-        
         self.warehouses = []
+        
         for warehouse in self.services.admin_panel.get_all_warehouses():
             self.append_table_rows(
                 warehouse["id"],
@@ -103,8 +103,7 @@ class WarehousePage(QWidget):
                 warehouse["status"],
                 str(warehouse["capacity"])
             )
-            
-            
+             
 
     def append_table_rows(self, warehouse_ID, warehouse_address, contact, status, capacity):
         
