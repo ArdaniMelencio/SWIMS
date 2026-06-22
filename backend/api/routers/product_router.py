@@ -1,3 +1,4 @@
+import traceback
 from typing import Sequence
 from fastapi import (
     HTTPException,
@@ -9,7 +10,7 @@ from backend.core.exceptions import NoRecords, RecordDeleteError, RecordNotFound
 from backend.core.token import PermissionChecker
 from backend.api.services import *
 
-from shared.schemas.product_schema import CreateProduct
+from shared.schemas.product_schema import CreateProduct, UpdateProduct
 from shared.log_handler import LOG
 
 product_router = APIRouter(prefix="/product", tags=["inventory:product"])
@@ -36,6 +37,16 @@ async def read_product(service : ProductService = Depends(), authorization = Dep
         raise HTTPException(status_code=404, detail="no product records")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@product_router.post("/update")
+async def update_warehouse(payload : UpdateProduct, service : ProductService = Depends(), authorization = Depends(PermissionChecker("inventory.product.update"))):
+    
+    try:
+        LOG.info(payload.model_dump())
+        await service.update(payload.id, payload.model_dump())
+    except Exception as e:
+        LOG.debug(e)
+        raise HTTPException(status_code=400, detail=str(e))    
     
 @product_router.post("/delete")
 async def delete_product(
