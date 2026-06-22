@@ -55,8 +55,9 @@ class AddRecordDialog(QDialog):
     """
     Modal Dialog frame form layout for recording outbound return-to-seller requests (RTS).
     """
-    def __init__(self, services, parent=None):
+    def __init__(self, services : ServiceContainer, parent=None):
         super().__init__(parent)
+        self.services = services
         self.setup_window_properties()
         self.setup_ui()
 
@@ -226,7 +227,7 @@ class RTSRecordPage(QWidget):
     """Main dashboard presentation grid page layout tracking verified RTS return records."""
     record_added = Signal(str)
 
-    def __init__(self, services):
+    def __init__(self, services : ServiceContainer):
         super().__init__()
         self.services = services
         self.setup_data_table()
