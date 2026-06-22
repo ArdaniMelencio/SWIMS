@@ -54,6 +54,9 @@ class Session(requests.Session):
     def login(self, empid, password):
 
         if not self.base_url:
+            self.base_url = asyncio.run(self.discover_swims_server()) or ""
+
+        if not self.base_url:
             raise Exception("SWIMS server not found")
 
         result = self.post(
