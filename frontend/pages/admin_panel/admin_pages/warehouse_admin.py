@@ -66,7 +66,8 @@ class WarehousePage(QWidget):
         self.table_model = QStandardItemModel()
         self.table_model.setHorizontalHeaderLabels([
             "Warehouse ID",
-            "Warehouse Name",
+            "Warehouse Address",
+            "Warehouse Contact",
             "Status",
             "Capacity",
             "Action",
@@ -97,14 +98,16 @@ class WarehousePage(QWidget):
             self.append_table_rows(
                 warehouse["id"],
                 warehouse["address"],
+                warehouse["contact"],
                 warehouse["status"],
                 str(warehouse["capacity"])
             )
 
-    def append_table_rows(self, warehouse_ID, warehouse_address, status, capacity):
+    def append_table_rows(self, warehouse_ID, warehouse_address, contact, status, capacity):
         row_items = [
             QStandardItem(str(warehouse_ID)),
             QStandardItem(warehouse_address),
+            QStandardItem(contact),
             QStandardItem(status),
             QStandardItem(capacity),
             QStandardItem("")
@@ -199,7 +202,7 @@ class WarehousePage(QWidget):
         action_layout.addWidget(edit_btn)
         action_layout.addWidget(delete_btn)
 
-        index = self.table_model.index(row, 4)
+        index = self.table_model.index(row, 5)
         self.warehouse_table.setIndexWidget(index, action_widget)
 
     def to_open_add_warehouse(self):
@@ -325,6 +328,7 @@ class WarehousePage(QWidget):
         input_name = add_dialog.findChild(QLineEdit, "nameenter")
         input_status = add_dialog.findChild(QComboBox, "status_combobox")
         input_capacity = add_dialog.findChild(QLineEdit, "entercapacity")
+        input_contact = add_dialog.findChild(QLineEdit, "entercontact")
 
         save_btn = add_dialog.findChild(QPushButton, "save_btn")
         cancel_btn = add_dialog.findChild(QPushButton, "cancel_btn")
@@ -333,6 +337,8 @@ class WarehousePage(QWidget):
 
         if input_name is None:
             missing_widgets.append("nameenter")
+        if input_contact is None:
+            missing_widgets.append("entercontact")
         if input_status is None:
             missing_widgets.append("status_combobox")
         if input_capacity is None:
@@ -356,6 +362,7 @@ class WarehousePage(QWidget):
 
         if existing_data:
             input_name.setText(existing_data["address"])
+            input_contact.setText(existing_data["contact"])
             input_status.setCurrentText(existing_data["status"])
             input_capacity.setText(
                 str(existing_data["capacity"]).replace(",", "")
@@ -365,6 +372,7 @@ class WarehousePage(QWidget):
 
         def save_data():
             name = input_name.text().strip()
+            contact = input_capacity.text().strip()
             status = input_status.currentText()
             capacity = input_capacity.text().strip().replace(",", "")
 
@@ -373,6 +381,14 @@ class WarehousePage(QWidget):
                     add_dialog,
                     "Warehouse Name Missing",
                     "Enter warehouse address."
+                )
+                return
+            
+            if contact == "":
+                QMessageBox.warning(
+                    add_dialog,
+                    "Warehouse Contact Missing",
+                    "Enter warehouse contact."
                 )
                 return
 
