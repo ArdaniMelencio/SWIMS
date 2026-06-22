@@ -7,20 +7,18 @@ from PySide6.QtWidgets import (
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtGui import QStandardItemModel, QStandardItem, QIcon, QCursor
 
+from frontend.services.service_container import ServiceContainer
+from shared.schemas.warehouse_schema import CreateWarehouse
+
 
 class WarehousePage(QWidget):
 
     page_requested = Signal(str)
 
-    def __init__(self, services=None):
+    def __init__(self, services : ServiceContainer):
         super().__init__()
 
         self.services = services
-
-
-
-        # TEMPORARY DATA !!
-        self.warehouses = self.services.admin_panel.get_all_warehouses()
 
         self.next_warehouse_id = 2
 
@@ -95,7 +93,7 @@ class WarehousePage(QWidget):
 
         self.table_model.removeRows(0, self.table_model.rowCount())
 
-        for warehouse in self.warehouses:
+        for warehouse in self.services.admin_panel.get_all_warehouses():
             self.append_table_rows(
                 warehouse["id"],
                 warehouse["address"],
@@ -214,13 +212,22 @@ class WarehousePage(QWidget):
             return
 
         new_warehouse = {
-            "id": self.next_warehouse_id,
             "address": data["address"],
             "status": data["status"],
             "capacity": data["capacity"]
         }
+        
+        # db interaction
+        
+        result = self.services.admin_panel.add_warehouse(CreateWarehouse(
+            address=data["address"],
+            contact="000", # TODO: Missing Contacts Field,
+            capacity=data["capacity"],
+            status=data["status"]
+            ).model_dump())
 
-        self.next_warehouse_id += 1
+    
+
         self.warehouses.append(new_warehouse)
 
         self.load_warehouse_data()
