@@ -7,6 +7,8 @@ from enum import Enum
 class CreateWarehouse(BaseModel):
     address     : str | None = None
     contact     : str | None = None
+    capacity    : int | None = None
+    status      : str = "Active"
 
 class UpdateWarehouse(BaseModel):
     id          : int
