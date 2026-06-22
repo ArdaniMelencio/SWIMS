@@ -558,7 +558,7 @@ class ProductsPage(QWidget):
     def handle_edit_row(self, sku_code):
         target_row = -1
         for row in range(self.table_model.rowCount()):
-            if self.table_model.item(row, 1).text() == sku_code:
+            if self.table_model.item(row, 0).text() == sku_code:
                 target_row = row
                 break
 
