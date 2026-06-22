@@ -14,6 +14,7 @@ class UpdateWarehouse(BaseModel):
     id          : int
     address     : Optional[str] = Field(None)
     contact     : Optional[str] = Field(None)
+    capacity    : int | None = None
 
 class FindWarehouse(BaseModel):
     id          : int

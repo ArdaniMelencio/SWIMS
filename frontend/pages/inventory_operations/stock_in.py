@@ -57,7 +57,7 @@ class StockInProxyModel(QSortFilterProxyModel):
 
 class AddStockDialog(QDialog):
     """Modal Dialog form for recording new inventory allocations (Stock In)."""
-    def __init__(self, services, parent=None):
+    def __init__(self, services : ServiceContainer, parent=None):
         super().__init__(parent)
 
         self.services = services

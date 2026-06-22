@@ -92,8 +92,9 @@ class WarehousePage(QWidget):
         # TODO: replace with db query
         # handles read/select
 
-        self.table_model.removeRows(0, self.table_model.rowCount()) #clears all rows in the table before loading all data again
-
+        self.table_model.removeRows(0, self.table_model.rowCount())
+        self.warehouses = []
+        
         for warehouse in self.services.admin_panel.get_all_warehouses():
             self.append_table_rows(
                 warehouse["id"],
@@ -102,8 +103,19 @@ class WarehousePage(QWidget):
                 warehouse["status"],
                 str(warehouse["capacity"])
             )
+             
 
     def append_table_rows(self, warehouse_ID, warehouse_address, contact, status, capacity):
+        
+        self.warehouses.append({
+            "id":warehouse_ID,
+            "address":warehouse_address,
+            "contact":contact,
+            "status":status,
+            "capacity":capacity
+        })
+        
+        
         row_items = [
             QStandardItem(str(warehouse_ID)),
             QStandardItem(warehouse_address),
@@ -213,25 +225,17 @@ class WarehousePage(QWidget):
 
         if data is None:
             return
-
-        new_warehouse = {
-            "address": data["address"],
-            "status": data["status"],
-            "capacity": data["capacity"]
-        }
         
         # db interaction
-        
+        print(data)
         result = self.services.admin_panel.add_warehouse(CreateWarehouse(
             address=data["address"],
-            contact="000", # TODO: Missing Contacts Field,
-            capacity=data["capacity"],
+            contact=data["contact"], # TODO: Missing Contacts Field,
+            capacity=int(data["capacity"]),
             status=data["status"]
             ).model_dump())
 
-    
-
-        self.warehouses.append(new_warehouse)
+        print(result)
 
         self.load_warehouse_data()
 
@@ -249,14 +253,13 @@ class WarehousePage(QWidget):
             title="Edit Warehouse",
             existing_data=warehouse
         )
-
+        print(edit_data)
         if edit_data is None:
             return
 
-        warehouse["address"] = edit_data["address"]
-        warehouse["status"] = edit_data["status"]
-        warehouse["capacity"] = edit_data["capacity"]
-
+        edit_data["id"] = warehouse_ID
+        self.services.admin_panel.edit_warehouse(edit_data)
+        
         self.load_warehouse_data()
 
     def delete_warehouse(self, warehouse_ID):
@@ -273,10 +276,7 @@ class WarehousePage(QWidget):
         if delete_confirm != QMessageBox.StandardButton.Yes:
             return
 
-        self.warehouses = [
-            warehouse for warehouse in self.warehouses
-            if warehouse["id"] != warehouse_ID
-        ]
+        self.services.admin_panel.delete_warehouse({"id":warehouse_ID})
 
         QMessageBox.information(self, "Deletion Successful", "Warehouse Deleted")
 
@@ -409,8 +409,9 @@ class WarehousePage(QWidget):
                 return
 
             result_data["address"] = name
+            result_data["contact"] = contact
             result_data["status"] = status
-            result_data["capacity"] = f"{int(capacity):,}"
+            result_data["capacity"] = int(capacity)
 
             add_dialog.accept()
 

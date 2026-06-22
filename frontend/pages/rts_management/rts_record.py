@@ -55,8 +55,9 @@ class AddRecordDialog(QDialog):
     """
     Modal Dialog frame form layout for recording outbound return-to-seller requests (RTS).
     """
-    def __init__(self, services, parent=None):
+    def __init__(self, services : ServiceContainer, parent=None):
         super().__init__(parent)
+        self.services = services
         self.setup_window_properties()
         self.setup_ui()
 
@@ -140,11 +141,8 @@ class AddRecordDialog(QDialog):
         sku_label = QLabel("SKU")
         sku_label.setStyleSheet(label_css)
         self.sku_dropdown = QComboBox()
-        self.sku_dropdown.addItems(
-        requests.get(
-                url="http://127.0.0.1:6700/system/product/read",
-                headers=session.get_headers()
-            ).json())
+        self.sku_dropdown.addItem("Choose Product SKU")
+        self.sku_dropdown.addItems(self.services.inventory_operation.get_inventory())
 
         self.sku_dropdown.setStyleSheet(input_css)
         form_layout.addWidget(sku_label)
@@ -226,7 +224,7 @@ class RTSRecordPage(QWidget):
     """Main dashboard presentation grid page layout tracking verified RTS return records."""
     record_added = Signal(str)
 
-    def __init__(self, services):
+    def __init__(self, services : ServiceContainer):
         super().__init__()
         self.services = services
         self.setup_data_table()
@@ -366,8 +364,8 @@ class RTSRecordPage(QWidget):
                 "quantity": int(data["qty"])
             }
 
-            result = self.services.rts_management.create_rts(payload)
-
+            #result = self.services.rts_management.add_record(payload)
+            result = None
             if result:
                 self.load_data()
 
