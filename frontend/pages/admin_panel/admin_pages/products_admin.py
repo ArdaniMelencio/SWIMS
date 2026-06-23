@@ -1,5 +1,6 @@
 import sys
 from types import NoneType
+from typing import Dict, Optional
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QTableView, QHeaderView, QAbstractItemView, QDialog, QComboBox, 
@@ -30,7 +31,7 @@ class AddProductDialog(QDialog):
     """
     Modal interface window managing product profile insertions and attributes cataloging.
     """
-    def __init__(self, parent=None, initial_data=None):
+    def __init__(self, parent : None = None, initial_data : Optional[Dict] = None):
         super().__init__(parent)
         self.initial_data = initial_data
         self.setup_window_properties()
@@ -350,7 +351,8 @@ class AddProductDialog(QDialog):
     def get_form_data(self):
         data = {
             "name": self.name_input.text().strip(),
-            "type": self.type_dropdown.currentText()
+            "type": self.type_dropdown.currentText(),
+            "price":self.price_input.text().strip()
         }
         if not self.initial_data:
             data["sku"] = self.sku_input.text().strip()
@@ -560,7 +562,7 @@ class ProductsPage(QWidget):
     def handle_edit_row(self, sku_code):
         target_row = -1
         for row in range(self.table_model.rowCount()):
-            if self.table_model.item(row, 0).text() == sku_code: #binago ko(ginawang 0 instead of 1)
+            if self.table_model.item(row, 0).text() == sku_code:
                 target_row = row
                 break
 
@@ -580,7 +582,7 @@ class ProductsPage(QWidget):
                         
             self.services.admin_panel.edit_product(
                 UpdateProduct(
-                    id=updated["sku"],
+                    id=sku_code,
                     name=updated["name"],
                     product_type=updated["type"],
                     price=float(updated["price"])
@@ -601,6 +603,11 @@ class ProductsPage(QWidget):
         """)
         
         if confirm.exec() == QMessageBox.Yes:
+<<<<<<< HEAD
+=======
+            # #TODO requests.delete(f"http://127.0.0.1:8000/system/products/delete/{sku_code}")
+            print(sku_code)
+>>>>>>> 856172fcd250750fe898e87cd11c2ce4337bbbb8
             self.services.admin_panel.delete_product({"id": sku_code})
             self.load_product_data()
 

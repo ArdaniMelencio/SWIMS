@@ -615,7 +615,7 @@ class EmployeesPage(QWidget):
     def handle_edit_row(self, employee_id):
         target_row = -1
         for row in range(self.table_model.rowCount()):
-            if self.table_model.item(row, 3).text() == employee_id:
+            if self.table_model.item(row, 0).text() == employee_id:
                 target_row = row
                 break
 
@@ -623,10 +623,10 @@ class EmployeesPage(QWidget):
             return
 
         current_data = {
-            "name": self.table_model.item(target_row, 0).text(),
+            "id": self.table_model.item(target_row, 0).text(),
             "email": self.table_model.item(target_row, 1).text(),
             "phone": self.table_model.item(target_row, 2).text(),
-            "id": self.table_model.item(target_row, 3).text(),
+            "name": self.table_model.item(target_row, 3).text(),
             "permission": self.table_model.item(target_row, 4).text()
         }
 
@@ -641,9 +641,9 @@ class EmployeesPage(QWidget):
                 "contact":updated["phone"]
             })
             
-            self.table_model.item(target_row, 0).setText(updated["name"])
-            self.table_model.item(target_row, 1).setText(updated["email"])
-            self.table_model.item(target_row, 2).setText(updated["phone"])
+            self.table_model.item(target_row, 1).setText(updated["name"])
+            self.table_model.item(target_row, 2).setText(updated["email"])
+            self.table_model.item(target_row, 3).setText(updated["phone"])
             self.rebind_all_action_widgets()
 
     def handle_delete_row(self, employee_id : str):

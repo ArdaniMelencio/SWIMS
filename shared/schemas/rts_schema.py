@@ -22,7 +22,8 @@ class CreateRTS(BaseModel):
     rts : RTSSchema
     
 class UpdateRTS(BaseModel):
-    id : int 
+    order_id : str 
     received_date : Optional[str] = None
     call_date : Optional[str] = None
     reason : Optional[str] = None
+    status : Optional[str] = None

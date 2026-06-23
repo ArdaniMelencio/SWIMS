@@ -28,8 +28,8 @@ class RecordNotFound(RecordException):
         self.username = id # <---- CHANGE, STOLEN FROM EMPLOYEENOTFOUND ERROR
 
 class NoRecords(RecordException):
-    def __init__(self):
-        super().__init__(f"No entries in table")
+    def __init__(self, entry = ""):
+        super().__init__(f"No entries {entry} in table")
         
 class RecordCreateError(RecordException):
     def __init__(self, exc = None):

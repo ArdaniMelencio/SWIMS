@@ -1,6 +1,8 @@
 from datetime import datetime
 import json
-from sqlalchemy import and_, select
+from typing import Any, Optional
+from shiboken6 import Object
+from sqlalchemy import and_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio     import AsyncSession
 from fastapi                    import Depends
@@ -9,10 +11,10 @@ from sqlalchemy.orm import selectinload, state
 from backend.api.services.audit_service import AuditLogService
 from backend.api.services.customer_service import CustomerService
 from backend.api.services.order_service import OrderService
-from backend.core.exceptions import RecordException
+from backend.core.exceptions import NoRecords, RecordException, RecordUpdateError
 from backend.db.models          import AuditLog, Customer, Order, ReturnToSeller
 from backend.db.session_helper  import as_session
-from backend.api.services.base_service import BaseService
+from backend.api.services.base_service import BaseService, ModelType
 from shared.log_handler import LOG
 from shared.schemas.rts_schema import CreateRTS
 
@@ -101,6 +103,7 @@ class RTSService(BaseService[ReturnToSeller]):
     async def view_status(self):
         try:            
             statement = select(
+                ReturnToSeller.id,
                 Order.id,
                 ReturnToSeller.reason,
                 ReturnToSeller.received_date,
@@ -117,15 +120,44 @@ class RTSService(BaseService[ReturnToSeller]):
             data_list = []
             for row in result:
                 data_list.append({
-                    "waybill":row[0],
-                    "reason":row[1],
-                    "received_date":row[2],
-                    "call_date":row[3],
-                    "status":row[4],
-                    "employee_id":row[5]
+                    "id":row[0],
+                    "waybill":row[1],
+                    "reason":row[2],
+                    "received_date":row[3],
+                    "call_date":row[4],
+                    "status":row[5],
+                    "employee_id":row[6]
                 })
             
             return data_list
             
         except IntegrityError:
             raise RecordException      
+
+
+    async def update_by_waybill(self, primary_key : Any, payload : dict) -> Optional[Object]:
+        
+        if not (await self.session.execute(select(self.model).where(self.model.order_id == primary_key))).scalar_one_or_none():
+            raise NoRecords(primary_key)
+        
+        payload["received_date"] = datetime.strptime(payload["received_date"],  "%Y-%m-%d")
+        payload["call_date"] = datetime.strptime(payload["call_date"],  "%Y-%m-%d" )
+        
+        try:
+            statement = (update(self.model)
+                            .where(self.model.order_id == primary_key) # type: ignore[misc]
+                            .values(**payload)
+                    )
+            
+            await self.session.execute(statement)
+            await self.session.flush()
+            await self.session.commit()
+            return (await self.session.execute(select(self.model).where(self.model.order_id == primary_key))).scalar_one_or_none()
+        except NoRecords as e:
+            
+            LOG.critical("NOREC", e)
+        except Exception as e:
+            
+            LOG.critical(e)
+            await self.session.rollback()
+            raise RecordUpdateError

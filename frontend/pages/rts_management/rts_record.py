@@ -10,6 +10,8 @@ from frontend.services.service_container import ServiceContainer
 from frontend.core.session import session
 
 import requests
+
+from shared.schemas.rts_schema import CreateRTS, CustomerSchema, OrderSchema, RTSSchema
 PLATFORMS = ["Shopee", "Shopify", "Lazada", "TikTok Shop"]
 
 
@@ -387,18 +389,24 @@ class RTSRecordPage(QWidget):
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
             
-            payload = {
-                "waybill_number":   data["waybill"],
-                "platform":         data["platform"],
-                "inventory_id":     data["sku"],
-                "quantity":         int(data["qty"]),
-                "customer_name":    data["customer_name"],
-                "customer_contact": data["customer_contact"],
-                "reason":           data["reason"]
-            }
+            payload = CreateRTS(
+                customer=CustomerSchema(
+                    name = data["customer_name"],
+                    contact = data["customer_contact"],
+                ),
+                order=OrderSchema(
+                    waybill =   data["waybill"],
+                    courier =          "NaN",
+                    platform =         data["platform"],
+                    sku =              data["sku"],
+                    quantity =         int(data["qty"])),
+                rts= RTSSchema(
+                    reason=data["reason"]
+                )
+            )
 
-            #result = self.services.rts_management.add_record(payload)
-            result = None
+            result = self.services.rts_management.add_record(payload.model_dump())
+
             if result:
                 self.load_data()
 

@@ -76,8 +76,9 @@ class BaseService(Generic[ModelType]):
             raise RecordCreateError(e)
 
     async def update(self, primary_key : Any, payload : dict) -> Optional[ModelType]:
-        if not await self.get(payload["id"]):
-            raise NoRecords
+        
+        if not await self.get(primary_key):
+            raise NoRecords(primary_key)
         
         try:
             statement = (update(self.model)
@@ -86,7 +87,6 @@ class BaseService(Generic[ModelType]):
                     )
             
             await self.session.execute(statement)
-            LOG.debug(statement)
             await self.session.flush()
             await self.session.commit()
             return await self.get(primary_key)
