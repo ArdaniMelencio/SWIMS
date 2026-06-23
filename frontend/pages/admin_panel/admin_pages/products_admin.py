@@ -35,7 +35,7 @@ class AddProductDialog(QDialog):
         self.initial_data = initial_data
         self.setup_window_properties()
         self.setup_ui()
-        self.setStyleSheet(self.get_warehouse_dialog_qss())
+        self.setStyleSheet(self.get_product_dialog_qss())
 
         if self.initial_data:
             self.prepopulate_fields()
@@ -49,7 +49,7 @@ class AddProductDialog(QDialog):
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
 
-    def get_warehouse_dialog_qss(self):
+    def get_product_dialog_qss(self):
         return """
             QDialog#Dialog{
                 background-color: transparent;
@@ -273,13 +273,7 @@ class AddProductDialog(QDialog):
         form_layout.setContentsMargins(0, 0, 0, 0)
         form_layout.setSpacing(15)
 
-        name_label = QLabel("Product Name")
-        self.name_input = QLineEdit()
-        self.name_input.setPlaceholderText("Enter official product name")
-
-        form_layout.addWidget(name_label)
-        form_layout.addWidget(self.name_input)
-
+        #una na sha
         if not self.initial_data:
             sku_label = QLabel("SKU")
             self.sku_input = QLineEdit()
@@ -288,6 +282,15 @@ class AddProductDialog(QDialog):
             form_layout.addWidget(sku_label)
             form_layout.addWidget(self.sku_input)
 
+        #pangalawa na sha
+        name_label = QLabel("Product Name")
+        self.name_input = QLineEdit()
+        self.name_input.setPlaceholderText("Enter official product name")
+
+        form_layout.addWidget(name_label)
+        form_layout.addWidget(self.name_input)
+
+        #3rd
         type_label = QLabel("Product Type / Category")
         self.type_dropdown = QComboBox()
         self.type_dropdown.setView(QListView())
@@ -296,6 +299,7 @@ class AddProductDialog(QDialog):
         form_layout.addWidget(type_label)
         form_layout.addWidget(self.type_dropdown)
 
+        #4th
         price_label = QLabel("Price")
         self.price_input = QLineEdit()
         self.price_input.setPlaceholderText("Enter price of product")
@@ -330,6 +334,7 @@ class AddProductDialog(QDialog):
     def prepopulate_fields(self):
         self.name_input.setText(self.initial_data["name"])
         self.type_dropdown.setCurrentText(self.initial_data["type"])
+        self.price_input.setText(self.initial_data["price"])
 
     def validate_and_accept(self):
         if not self.name_input.text().strip() or self.type_dropdown.currentText() == "Choose Product Category":
@@ -408,7 +413,7 @@ class ProductsPage(QWidget):
     def setup_table(self):
         self.table_model = QStandardItemModel()
         self.table_model.setHorizontalHeaderLabels(["SKU", "Product Name", "Type", "Price", "Actions"])
-        #binago ko
+
         self.proxy_model = ProductProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
 
@@ -435,6 +440,7 @@ class ProductsPage(QWidget):
         header.setSectionResizeMode(1, QHeaderView.Stretch)
         header.setSectionResizeMode(2, QHeaderView.Stretch)
         header.setSectionResizeMode(3, QHeaderView.Interactive)
+        header.setSectionResizeMode(4, QHeaderView.ResizeToContents)
 
         self.table.setColumnWidth(2, 140)
         self.table.setColumnWidth(3, 120)
@@ -541,8 +547,6 @@ class ProductsPage(QWidget):
         if dialog.exec() == QDialog.Accepted:
             data = dialog.get_form_data()
             
-            #TODO: payload = ()
-            
             self.services.admin_panel.add_product(CreateProduct(
                 id=data["sku"],
                 name=data["name"],
@@ -573,9 +577,7 @@ class ProductsPage(QWidget):
         dialog = AddProductDialog(self, initial_data=current_data)
         if dialog.exec() == QDialog.Accepted:
             updated = dialog.get_form_data()
-            
-            # #TODO: payload = ()
-            
+                        
             self.services.admin_panel.edit_product(
                 UpdateProduct(
                     id=updated["sku"],
@@ -599,7 +601,6 @@ class ProductsPage(QWidget):
         """)
         
         if confirm.exec() == QMessageBox.Yes:
-            # #TODO requests.delete(f"http://127.0.0.1:8000/system/products/delete/{sku_code}")
             self.services.admin_panel.delete_product({"id": sku_code})
             self.load_product_data()
 
