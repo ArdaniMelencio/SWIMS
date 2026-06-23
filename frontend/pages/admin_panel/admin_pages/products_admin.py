@@ -603,11 +603,8 @@ class ProductsPage(QWidget):
         """)
         
         if confirm.exec() == QMessageBox.Yes:
-<<<<<<< HEAD
-=======
             # #TODO requests.delete(f"http://127.0.0.1:8000/system/products/delete/{sku_code}")
             print(sku_code)
->>>>>>> 856172fcd250750fe898e87cd11c2ce4337bbbb8
             self.services.admin_panel.delete_product({"id": sku_code})
             self.load_product_data()
 

@@ -60,23 +60,6 @@ class AdminPage(QWidget):
         main_layout.setContentsMargins(35, 30, 35, 30)
         main_layout.setSpacing(25)
 
-        # Header
-        header_layout = QVBoxLayout()
-        header_layout.setSpacing(6)
-
-        title = QLabel("Admin Panel")
-        title.setObjectName("pageTitle")
-        title.setAlignment(Qt.AlignLeft)
-
-        subtitle = QLabel("Manage system records, products, warehouses, and audit logs.")
-        subtitle.setObjectName("pageSubtitle")
-        subtitle.setAlignment(Qt.AlignLeft)
-
-        header_layout.addWidget(title)
-        header_layout.addWidget(subtitle)
-
-        main_layout.addLayout(header_layout)
-
         # Main panel
         panel = QFrame()
         panel.setObjectName("adminPanel")
