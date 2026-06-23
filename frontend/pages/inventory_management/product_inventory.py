@@ -24,7 +24,7 @@ class ProductInventoryFilterProxy(QSortFilterProxyModel):
 
         product_column = 0
         sku_column = 1
-        qty_column = 5
+        qty_column = 6
 
         product_index = model.index(row_source, product_column, parent_source)
         sku_index = model.index(row_source, sku_column, parent_source)
