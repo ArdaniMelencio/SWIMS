@@ -37,14 +37,18 @@ class InventoryReportPage(QWidget):
 
         return self.report_dashboard
     
+    def reload_tables(self):
+        self.load_report_cards_data()
+
     def set_controls (self):
         self.report_filter = self.report_dashboard.findChild(QComboBox, "combobox_report")
         self.export_button = self.report_dashboard.findChild(QPushButton, "export_button")
+        self.refresh_button = self.report_dashboard.findChild(QPushButton, "refresh_button")
 
         self.report_filter.currentTextChanged.connect(self.load_report_cards_data) #to connect combobox choice with data in cards
 
         self.export_button.clicked.connect(self.export_report)
-
+        self.refresh_button.clicked.connect(self.reload_tables)
     
     #to set up 4 tables in each card
     def report_tables(self):

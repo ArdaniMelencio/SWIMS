@@ -184,6 +184,58 @@ QPushButton:pressed {
            </widget>
           </item>
           <item>
+           <widget class="QPushButton" name="refresh_button">
+            <property name="font">
+             <font>
+              <pointsize>-1</pointsize>
+              <weight>75</weight>
+              <bold>true</bold>
+             </font>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QPushButton {
+    min-height: 42px;
+    max-height: 42px;
+	min-width: 100px;
+	max-width: 100px;
+
+    background-color: rgb(253, 165, 40);
+    color: #F4F4F4;
+
+    border: 1px solid #2E2E2E;
+    border-left: 3px solid #fda528;
+    border-radius: 6px;
+
+    padding-left: 12px;
+    padding-right: 12px;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+QPushButton:hover {
+    background-color: #fda528;
+    color: #121212;
+
+    border: 1px solid #fda528;
+    border-left: 3px solid #fda528;
+}
+
+QPushButton:pressed {
+    background-color: #ffbc5c;
+    color: #121212;
+
+    border: 1px solid #ffbc5c;
+    border-left: 3px solid #fda528;
+}</string>
+            </property>
+            <property name="text">
+             <string>↻ Refresh</string>
+            </property>
+           </widget>
+           </item>
+          <item>
            <spacer name="horizontalSpacer">
             <property name="orientation">
              <enum>Qt::Horizontal</enum>

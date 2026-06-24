@@ -379,7 +379,7 @@ class WarehousePage(QWidget):
             if name == "":
                 QMessageBox.warning(
                     add_dialog,
-                    "Warehouse Name Missing",
+                    "Warehouse Address Missing",
                     "Enter warehouse address."
                 )
                 return

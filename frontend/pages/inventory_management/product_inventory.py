@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QComboBox, QHeaderView, QTableView, QSizePolicy, QFrame, QHBoxLayout, QLineEdit
+from PySide6.QtWidgets import QPushButton, QWidget, QLabel, QVBoxLayout, QComboBox, QHeaderView, QTableView, QSizePolicy, QFrame, QHBoxLayout, QLineEdit
 from PySide6.QtCore import Qt, QSortFilterProxyModel
 from PySide6.QtCore import QFile
 from PySide6.QtUiTools import QUiLoader 
@@ -91,34 +91,45 @@ class ProductInventoryPage(QWidget):
         search_bar = self.load_searchbar()
         layout.addWidget(search_bar)
 
+        refresh_btn = QPushButton("↻ Refresh")
+        refresh_btn.setCursor(Qt.PointingHandCursor) # pyright: ignore[reportAttributeAccessIssue]
+        refresh_btn.setStyleSheet("""
+            QPushButton {
+                background-color: #fda528; color: #121212; border: none;
+                padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: bold;
+            }
+            QPushButton:hover { background-color: #FFB64F; }
+        """)
+        refresh_btn.clicked.connect(self.get_product_inventory)
+
+        layout.addWidget(refresh_btn, alignment=Qt.AlignRight)        
+
         table_inventory = self.inventory_table()
         layout.addWidget(table_inventory,1)
       
     def get_product_inventory(self):
+        
         products = self.services.inventory_management.product_inventory()
-        rows = []
+        
+        self.product_inventory_model.removeRows(0, self.product_inventory_model.rowCount())
 
-        for item in products:
-            in_process = (
-                (item.get("stock_pull") or 0)
-                - (item.get("stock_out") or 0)
-            )
-            stock_count = (
-                (item.get("stock_in") or 0)
-                - (item.get("stock_out") or 0)
-            )
-            rows.append([
-                item.get("product_name", ""),
-                item.get("inventory_id", ""),
-                item.get("stock_in", 0),
-                item.get("stock_pull", 0),
-                item.get("stock_out", 0),
-                in_process,
-                stock_count
-            ])
+        
+        #          QStandardItem(str(row.get(value)))
+         #         for value in row]
 
-        return rows
-    
+
+        for row in products:
+            inproc = (row.get("stock_in") or 0) - (row.get("stock_pull") or 0)
+            stockcount = (row.get("stock_pull") or 0) - (row.get("stock_out") or 0)
+            self.product_inventory_model.appendRow([
+                  QStandardItem(str(row.get("product_name"))),
+                  QStandardItem(str(row.get("inventory_id"))),
+                  QStandardItem(str(row.get("stock_in"))),
+                  QStandardItem(str(row.get("stock_pull"))),
+                  QStandardItem(str(row.get("stock_out"))),
+                  QStandardItem(str(inproc)),
+                  QStandardItem(str(stockcount)),
+            ])    
 
         #Load dropdown menu
     def dropdown_menu(self):
@@ -247,16 +258,11 @@ class ProductInventoryPage(QWidget):
         ])
 
         #for loop to fetch row data (dummmy) using def get_product_inventory
-        for row in self.get_product_inventory():
-             product_inventory_model.appendRow([
-                  QStandardItem(str(value))
-                  for value in row
-             ])
-        
-        
-      
-
+    
         self.product_inventory_model = product_inventory_model
+
+        self.get_product_inventory()  
+
         self.proxy_model = ProductInventoryFilterProxy()
         self.proxy_model.setSourceModel(product_inventory_model)
 

@@ -380,12 +380,12 @@ class StockOutPage(QWidget):
 
         if not stock_outs:
             return
-
+        
         for item in stock_outs:
             self.table_model.appendRow([
                 QStandardItem(str(item.get("product_name", ""))),
                 QStandardItem(str(item.get("inventory_id", ""))),
-                QStandardItem(str(item.get("quantity_out", ""))),
+                QStandardItem(str(item.get("quantity", ""))),
                 QStandardItem(str(item.get("employee_id", "")))
             ])
 
