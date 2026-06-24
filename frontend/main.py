@@ -126,7 +126,7 @@ class MainWindow(QMainWindow):
             "rts_status": "RTS STATUS",
         }
 
-        if session.role and :
+        if session.role:
             self.page_titles.update({
                 "admin": "ADMIN PANEL",
                 "employees": "ADMIN PANEL > EMPLOYEES",
