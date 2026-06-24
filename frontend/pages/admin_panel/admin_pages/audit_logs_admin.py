@@ -146,7 +146,7 @@ class AuditLogsPage(QWidget):
     def setup_table(self):
         self.table_model = QStandardItemModel()
         self.table_model.setHorizontalHeaderLabels([
-            "Employee ID", "Employee Name", "Action", "SKU / Waybill", "Quantity"
+            "Employee ID", "Employee Name", "Action", "SKU / Waybill", "Quantity", "Date & Time"
         ])
 
         self.proxy_model = AuditProxyModel()
@@ -182,6 +182,7 @@ class AuditLogsPage(QWidget):
         header.setSectionResizeMode(2, QHeaderView.Interactive) # pyright: ignore[reportAttributeAccessIssue]
         header.setSectionResizeMode(3, QHeaderView.Stretch) # pyright: ignore[reportAttributeAccessIssue]
         header.setSectionResizeMode(4, QHeaderView.Interactive) # pyright: ignore[reportAttributeAccessIssue]
+        header.setSectionResizeMode(5, QHeaderView.Stretch) # pyright: ignore[reportAttributeAccessIssue]
 
         self.table.setColumnWidth(0, 140)
         self.table.setColumnWidth(2, 120)
@@ -217,6 +218,7 @@ class AuditLogsPage(QWidget):
                     QStandardItem(action_label), # type: ignore
                     QStandardItem(str(entry.get("sku", ""))),
                     QStandardItem(str(entry.get("quantity", ""))),
+                    QStandardItem(str(entry.get("created_at", ""))),
                 ])
         except Exception as e:
             print(f"[AUDIT] load_audit_logs error: {e}")
