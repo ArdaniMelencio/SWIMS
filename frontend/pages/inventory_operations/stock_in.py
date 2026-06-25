@@ -311,7 +311,7 @@ class StockInPage(QWidget):
         """Constructs localized table attributes mapped down into our proxy routing layer rules."""
         self.table_model = QStandardItemModel()
         # Removed "Acknowledgement" column header
-        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Quantity (per Product)", "Employee ID"])
+        self.table_model.setHorizontalHeaderLabels(["Product Name", "SKU", "Quantity (per Product)", "Employee ID", "Date & Time"])
         
         self.proxy_model = StockInProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
@@ -390,7 +390,8 @@ class StockInPage(QWidget):
                 QStandardItem(str(item.get("product_name", ""))),
                 QStandardItem(str(item.get("inventory_id", ""))),
                 QStandardItem(str(item.get("quantity", ""))),
-                QStandardItem(str(item.get("employee_id", "")))
+                QStandardItem(str(item.get("employee_id", ""))),
+                QStandardItem(str(item.get("created_at", "")))
             ])
 
 

@@ -62,7 +62,7 @@ class InventoryManagementService():
                     "emp_id":row[2],
                     "type":row[3],
                     "product_name":row[4],
-                    "created_at":row[5]
+                    "created_at":str(row[5])
                 }
                 data_list.append(row_dict)
                 

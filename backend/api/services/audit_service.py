@@ -140,7 +140,7 @@ class AuditLogService(BaseService[AuditLog]):
             ).join(Employee, Employee.id == AuditLog.employee_id)
 
             union_subq = stockins.union(stockouts, stockpulls, rts).subquery()
-            statement = select(union_subq).order_by(union_subq.c.created_at.desc()).limit(100)
+            statement = select(union_subq).order_by(union_subq.c.created_at.desc())
             result = await self.session.execute(statement)
 
             data_list = []

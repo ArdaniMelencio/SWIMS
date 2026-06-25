@@ -289,7 +289,7 @@ class Ui_Dialog(object):
     def retranslateUi(self, Dialog):
         Dialog.setWindowTitle(QCoreApplication.translate("Dialog", u"Dialog", None))
         self.title_2.setText(QCoreApplication.translate("Dialog", u"Add Warehouse", None))
-        self.nameenter.setPlaceholderText(QCoreApplication.translate("Dialog", u"Enter warehouse name", None))
+        self.nameenter.setPlaceholderText(QCoreApplication.translate("Dialog", u"Enter warehouse address", None))
         self.status.setText(QCoreApplication.translate("Dialog", u"Status", None))
         self.status_combobox.setItemText(0, QCoreApplication.translate("Dialog", u"Active", None))
         self.status_combobox.setItemText(1, QCoreApplication.translate("Dialog", u"Inactive", None))

@@ -1,12 +1,14 @@
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHeaderView, QTableView, QSizePolicy, QHBoxLayout, QLineEdit, QFrame
+from PySide6.QtWidgets import QPushButton, QWidget, QLabel, QVBoxLayout, QHeaderView, QTableView, QSizePolicy, QHBoxLayout, QLineEdit, QFrame
 from PySide6.QtCore import Qt, QSortFilterProxyModel
 from PySide6.QtCore import QFile
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtGui import QStandardItemModel, QStandardItem, QFont, QPixmap
 
+from frontend.services.service_container import ServiceContainer
+
 
 class StockMovementPage(QWidget):
-    def __init__(self, services):
+    def __init__(self, services : ServiceContainer):
         super().__init__()
 
         self.services = services
@@ -16,24 +18,39 @@ class StockMovementPage(QWidget):
         layout_top.setSpacing(20)
 
         layout_top.addWidget(self.search_bar())
+
+        refresh_btn = QPushButton("↻ Refresh")
+        refresh_btn.setCursor(Qt.PointingHandCursor) # pyright: ignore[reportAttributeAccessIssue]
+        refresh_btn.setStyleSheet("""
+            QPushButton {
+                background-color: #fda528; color: #121212; border: none;
+                padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: bold;
+            }
+            QPushButton:hover { background-color: #FFB64F; }
+        """)
+        refresh_btn.clicked.connect(self.get_stock_movements)
+
+        layout_top.addWidget(refresh_btn, alignment=Qt.AlignRight) # pyright: ignore[reportAttributeAccessIssue]
+
+
         layout_top.addWidget(self.stock_movement_table(),1)
     
     def get_stock_movements (self):
         movements = self.services.inventory_management.stock_movement()
 
-        rows = []
-       
-        for item in movements:
-            rows.append([
-                item["product_name"],
-                item["sku"],
-                item["type"],
-                item["quantity"],
-                item["emp_id"],
-                item["created_at"]
-            ])
+        self.stock_movement_model.removeRows(0, self.stock_movement_model.rowCount())
+            
+        for row in movements:
+            self.stock_movement_model.appendRow([
+                  QStandardItem(str(row.get("product_name"))),
+                  QStandardItem(str(row.get("inventory_id"))),
+                  QStandardItem(str(row.get("type"))),
+                  QStandardItem(str(row.get("quantity"))),
+                  QStandardItem(str(row.get("emp_id"))),
+                  QStandardItem(str(row.get("created_at"))),
+            ])    
 
-        return rows
+        return movements
     
     def search_bar (self):
         #Search Bar
@@ -107,10 +124,10 @@ class StockMovementPage(QWidget):
             frame_layout.addWidget(self.table)
         
 
-        stock_movement_model = QStandardItemModel()
+        self.stock_movement_model = QStandardItemModel()
 
         #Headers
-        stock_movement_model.setHorizontalHeaderLabels([
+        self.stock_movement_model.setHorizontalHeaderLabels([
         "Product Name",
         "SKU",
         "Type",
@@ -120,18 +137,14 @@ class StockMovementPage(QWidget):
         ])
 
         #for loop to fetch row data (dummmy) using def get_stock_movements
-        for row in self.get_stock_movements():
-            stock_movement_model.appendRow([
-                QStandardItem(str(value))
-                for value in row
-            ])
+        self.get_stock_movements()
 
-        self.table.setModel(stock_movement_model)
+        self.table.setModel(self.stock_movement_model)
         
         table_file.close()
 
         self.proxy_model = QSortFilterProxyModel()
-        self.proxy_model.setSourceModel(stock_movement_model)
+        self.proxy_model.setSourceModel(self.stock_movement_model)
         self.proxy_model.setFilterCaseSensitivity(Qt.CaseInsensitive)
         self.proxy_model.setFilterKeyColumn(-1) #to search all possible columns
         

@@ -466,7 +466,7 @@ class EmployeesPage(QWidget):
 
     def setup_table(self):
         self.table_model = QStandardItemModel()
-        self.table_model.setHorizontalHeaderLabels(["Employee ID", "Name", "Email", "Phone Number", "Permission", "Actions"])
+        self.table_model.setHorizontalHeaderLabels(["Employee ID", "Name", "Email", "Phone Number", "Actions"])
         
         self.proxy_model = EmployeeProxyModel()
         self.proxy_model.setSourceModel(self.table_model)
@@ -547,7 +547,7 @@ class EmployeesPage(QWidget):
         actions_layout.addWidget(edit_btn)
         actions_layout.addWidget(delete_btn)
         
-        source_model_index = self.table_model.index(row_idx, 5)
+        source_model_index = self.table_model.index(row_idx, 4)
         proxy_index = self.proxy_model.mapFromSource(source_model_index)
         self.table.setIndexWidget(proxy_index, actions_container)
 
@@ -624,10 +624,9 @@ class EmployeesPage(QWidget):
 
         current_data = {
             "id": self.table_model.item(target_row, 0).text(),
-            "email": self.table_model.item(target_row, 1).text(),
-            "phone": self.table_model.item(target_row, 2).text(),
-            "name": self.table_model.item(target_row, 3).text(),
-            "permission": self.table_model.item(target_row, 4).text()
+            "email": self.table_model.item(target_row, 2).text(),
+            "phone": self.table_model.item(target_row, 3).text(),
+            "name": self.table_model.item(target_row, 1).text(),
         }
 
         dialog = AddEmployeeDialog(self, initial_data=current_data)
