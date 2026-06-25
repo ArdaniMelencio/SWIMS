@@ -1,6 +1,7 @@
 from datetime import timedelta
 import datetime
 import json
+from typing import Any
 
 from sqlalchemy import String, and_, cast, func, select
 from sqlalchemy.exc import IntegrityError
@@ -55,32 +56,6 @@ class StockInService(BaseService[StockIn]):
         
         return stockin
     
-    # async def read_stockin(self):
-        
-    #     try:
-    #         subquery = select(AuditLog.employee_id).where(and_(
-    #             AuditLog.target_id == StockIn.id,
-    #             AuditLog.target_table == "stock_in"
-    #         )).scalar_subquery()
-            
-    #         statement = select(Product.name, Product.sku, StockIn.quantity_received, subquery.label("emp_id")
-    #             ).select_from(StockIn
-    #                 ).where(StockIn.inventory_id == Product.id)
-    #         result = (await self.session.execute(statement))
-    #         data_list = []
-    #         for row in result:
-    #             data_list.append({
-    #                 "product_name":row[0],
-    #                 "inventory_id":row[1],
-    #                 "quantity_in":row[2], 
-    #                 "employee_id":row[3],                                                        
-    #                 "created_at":str(row[4])                                                        
-    #             })
-            
-    #         return data_list
-    #     except IntegrityError:
-    #         raise RecordException
-    
     async def read_stockin(self):
         try:
             emp_subquery = select(AuditLog.employee_id).where(
@@ -100,13 +75,14 @@ class StockInService(BaseService[StockIn]):
             result = await self.session.execute(statement)
             data_list = []
             for row in result:
-                data_list.append({
-                    "product_name":  row[0],
-                    "inventory_id":  row[1],
-                    "quantity": row[2],
-                    "employee_id":   row[3],
-                    "created_at":   str(row[4]),
-                })
+                if row[0] != None:
+                    data_list.append({
+                        "product_name":  row[0],
+                        "inventory_id":  row[1],
+                        "quantity": row[2],
+                        "employee_id":   row[3],
+                        "created_at":   str(row[4]),
+                    })
             return data_list
         except IntegrityError as e:
             LOG.critical(e)
@@ -190,7 +166,7 @@ class StockInService(BaseService[StockIn]):
             LOG.critical(e)
             raise RecordException
         
-    async def get_all_of_key(self, primary_key : any):
+    async def get_all_of_key(self, primary_key : Any):
         try:
             statement = select(func.sum(StockIn.quantity_received)).where(StockIn.inventory_id == primary_key)
 

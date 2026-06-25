@@ -97,14 +97,14 @@ class InventoryManagementService():
             
             
             for row in result:
-                print(row)
-                data_list.append({
-                    "product_name":row[0],
-                    "inventory_id":row[1],
-                    "stock_in":row[2],
-                    "stock_out":row[3],
-                    "stock_pull":row[4]
-                })
+                if row[0] != None:
+                    data_list.append({
+                        "product_name":row[0],
+                        "inventory_id":row[1],
+                        "stock_in":row[2],
+                        "stock_out":row[3],
+                        "stock_pull":row[4]
+                    })
                 
             return data_list 
 

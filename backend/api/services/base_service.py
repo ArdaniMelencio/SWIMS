@@ -56,7 +56,7 @@ class BaseService(Generic[ModelType]):
         
         return result
 
-    async def create(self, payload : dict) -> Optional[ModelType]:
+    async def create(self, payload : dict):
         """
         Creates a new record of the given model
         

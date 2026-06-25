@@ -63,12 +63,13 @@ class StockPullService(BaseService[StockPull]):
             result = await self.session.execute(statement)
             data_list = []
             for row in result:
-                data_list.append({
-                    "product_name":row[0],
-                    "inventory_id":row[1],
-                    "quantity_pulled":row[2],
-                    "employee_id":row[3]
-                })
+                if row[0] != None:
+                    data_list.append({
+                        "product_name":row[0],
+                        "inventory_id":row[1],
+                        "quantity_pulled":row[2],
+                        "employee_id":row[3]
+                    })
                 
             return data_list
             
@@ -86,11 +87,11 @@ class StockPullService(BaseService[StockPull]):
             data_list = []
             
             for row in result:
-                data_dict = {
-                    "quantity":row[0],
-                    "product_name":row[1]
-                }
-                data_list.append(data_dict)
+                if row[1] != None:
+                    data_list.append({
+                        "quantity":row[0],
+                        "product_name":row[1]
+                    })
             
             return data_list
         except IntegrityError as e:
@@ -107,11 +108,11 @@ class StockPullService(BaseService[StockPull]):
             data_list = []
             
             for row in result:
-                data_dict = {
-                    "quantity":row[0],
-                    "product_id":row[1]
-                }
-                data_list.append(data_dict)
+                if row[1] != None:
+                    data_list.append({
+                        "quantity":row[0],
+                        "product_id":row[1]
+                    })
             
             return data_list
         except IntegrityError as e:
@@ -136,13 +137,18 @@ class StockPullService(BaseService[StockPull]):
 
             result = await self.session.execute(statement)
 
-            return [
-                {
-                    "name": row.name,
-                    "quantity": row.quantity_pulled
-                }
-                for row in result
-            ]
+            
+            
+            data_list = []
+            for row in result:
+                if row.name != None:
+                    data_list.append({
+                        "name": row.name,
+                        "quantity":row.quantity_pulled
+                    })
+                    
+            return data_list
+
         except IntegrityError as e:
             raise RecordException
         

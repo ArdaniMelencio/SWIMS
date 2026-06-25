@@ -104,11 +104,12 @@ class StockOutService(BaseService[StockOut]):
             data_list = []
             
             for row in result:
-                data_dict = {
-                    "quantity":row[0],
-                    "product_id":row[1]
-                }
-                data_list.append(data_dict)
+                
+                if row[1] != None:
+                    data_list.append({
+                        "quantity":row[0],
+                        "product_id":row[1]
+                    })
             
             return data_list
         except IntegrityError as e:

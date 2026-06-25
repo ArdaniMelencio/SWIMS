@@ -45,7 +45,7 @@ class MainWindow(QMainWindow):
         self.setup_connections()
         self.refresh_timer = QTimer(self)
         self.refresh_timer.timeout.connect(self.refresh_current_page)
-        self.refresh_timer.start(30000)
+        self.refresh_timer.start(7500)
 
     def setup_window(self):
         self.setWindowTitle("SWIMS - Zenith™")
