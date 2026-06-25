@@ -1,7 +1,7 @@
 from PySide6.QtCore import Signal, Qt, QFile, QSize
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QDialog, QLineEdit, QComboBox,
-    QMessageBox, QHBoxLayout, QPushButton, QLabel,
+    QMessageBox, QHBoxLayout, QPushButton, QLabel, QFrame,
     QHeaderView, QTableView, QAbstractItemView
 )
 from PySide6.QtUiTools import QUiLoader
@@ -73,7 +73,9 @@ class WarehousePage(QWidget):
             "Action",
         ])
 
+
         self.warehouse_table.setModel(self.table_model)
+        
 
         self.warehouse_table.verticalHeader().setVisible(False)
         self.warehouse_table.verticalHeader().setDefaultSectionSize(48)
