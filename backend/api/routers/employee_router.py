@@ -1,12 +1,11 @@
 from typing import Any, Optional, Sequence
+
 from fastapi import (
     HTTPException,
     APIRouter, 
     Depends
     )
 
-from shared.log_handler import LOG
-from shared.schemas import CreateEmployee, DeleteEmployee, UpdateEmployee
 from backend.core.exceptions import ( 
     ActiveUserError,
     DomainException,
@@ -18,6 +17,9 @@ from backend.core.exceptions import (
 from backend.core.token import PermissionChecker
 from backend.core.hashing import get_hashed
 from backend.api.services import *
+
+from shared.log_handler import LOG
+from shared.schemas import CreateEmployee, DeleteEmployee, UpdateEmployee
 
 employee_router = APIRouter(prefix="/employees", tags=["system:employees"])
 """Router for all employee-related endpoints."""
@@ -48,12 +50,15 @@ async def create_employee(
     try:
         payload.pwd_hash = get_hashed(payload.pwd_hash)
         await service.create(payload.model_dump())
-        return {"details":"employee created successfully"}
+        return {"details":"Employee created successfully"}
     except RecordExists as e:
+        LOG.warning(e)
         raise HTTPException(status_code=405, detail="Employee record already exists")
-    except RecordCreateError:
+    except RecordCreateError as e:
+        LOG.critical(e)
         raise HTTPException(status_code=405, detail="Attempt to create employee failed")
-    except DomainException:
+    except DomainException as e:
+        LOG.critical(e)
         raise HTTPException(status_code=406, detail="Incorrect Entries")
     
 @employee_router.get("/read")
@@ -96,15 +101,14 @@ async def update_employee(
     ------
      - HTTPException
          - 403 -- selected employee does not exist
-         - 405
+         - 405 -- failed to update employee record
     """
-    
     try:
         return await service.update(employee.id, employee.model_dump())
     except NoRecords:
-        raise HTTPException(status_code=403, detail="selected employee does not exist")
+        raise HTTPException(status_code=403, detail="Selected employee does not exist")
     except RecordUpdateError:
-        raise HTTPException(status_code=405)
+        raise HTTPException(status_code=500, detail="Failed to update employee record")
 
 @employee_router.post("/delete")
 async def delete_employee(
@@ -130,9 +134,6 @@ async def delete_employee(
     except ActiveUserError:
         raise HTTPException(status_code=405, detail="Selected employee is current user")
     except RecordNotFound as e:
-        raise HTTPException(status_code=403, detail=str(e))
+        raise HTTPException(status_code=403, detail="Selected employee does not exist")
     except Exception as e:
-        raise HTTPException(status_code=404, detail=str(e))
-    
-    
-# Recovery email sending
+        raise HTTPException(status_code=500, detail="Failed to delete employee")

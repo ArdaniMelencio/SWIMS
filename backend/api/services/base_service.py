@@ -1,5 +1,6 @@
 from typing import Any, Generic, Optional, Sequence, Type, TypeVar
 
+from shiboken6 import Object
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -55,9 +56,21 @@ class BaseService(Generic[ModelType]):
         
         return result
 
-    async def create(self, payload : dict):
+    async def create(self, payload : dict) -> Optional[ModelType]:
         """
+        Creates a new record of the given model
         
+        Parameters
+        ----------
+         - payload = dict containing required keys
+         
+        Returns
+        -------
+         - Optional[ModelType]
+         
+        Raises
+        ------
+         - RecordCreateError
         """
         try:
             if payload.get("id"):
@@ -72,11 +85,25 @@ class BaseService(Generic[ModelType]):
             return obj
         except IntegrityError as e:
             await self.session.rollback()
-            print(e)
+            LOG.warning(e)
             raise RecordCreateError(e)
 
     async def update(self, primary_key : Any, payload : dict) -> Optional[ModelType]:
+        """
+        Updates a given record of the given model
         
+        Parameters
+        ----------
+         - payload = dict containing required keys
+         
+        Returns
+        -------
+         - Optional[ModelType]
+         
+        Raises
+        ------
+         - RecordUpdateError
+        """
         if not await self.get(primary_key):
             raise NoRecords(primary_key)
         
@@ -95,7 +122,6 @@ class BaseService(Generic[ModelType]):
             LOG.critical(e)
             await self.session.rollback()
             raise RecordUpdateError
-    
     
     async def delete(self, primary_key : Any) -> None:
         if not await self.get(primary_key):

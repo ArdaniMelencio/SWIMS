@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QFontDatabase, QPixmap, QColor, QIcon
 from PySide6.QtSvgWidgets import QSvgWidget
+from frontend.services.service_container import ServiceContainer
 from frontend.utilities.style_loader import load_style
 
 class DashboardCard(QFrame):
@@ -40,7 +41,7 @@ class PullStatCard(QFrame):
         layout.addWidget(self.unit_lbl)
 
 class InventoryPage(QMainWindow):
-    def __init__(self, services):
+    def __init__(self, services : ServiceContainer):
         super().__init__()
 
         self.services = services
@@ -308,7 +309,7 @@ class InventoryPage(QMainWindow):
                 item.get("quantity", 0),
                 item.get("sku", "")
             )
-            for item in self.notifications_data
+            for item in self.notifications_data[:5]
         ]
 
     def create_alert_bar(self, text):
@@ -368,9 +369,10 @@ class InventoryPage(QMainWindow):
     def refresh_low_stock(self):
         product, qty = self.get_lowest_stock()
 
-        self.low_stock_label.setText(
-            f"{product} has {qty} pieces remaining"
-        )
+        if qty > 0:
+            self.low_stock_label.setText(
+                f"{product} has {qty} pieces remaining"
+            )
 
     def refresh_notifications(self):
         while self.notif_layout.count() > 1:

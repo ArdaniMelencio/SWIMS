@@ -1,8 +1,12 @@
+from ast import Dict
+from typing import List
+
 from sqlalchemy import Integer, String, and_, case, cast, func, literal, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio     import AsyncSession
 from fastapi                    import Depends
 
-from backend.core.exceptions import NoRecords
+from backend.core.exceptions import DomainException, NoRecords
 from backend.db.models          import AuditLog, Employee, ReturnToSeller, StockIn, StockOut, StockPull
 from backend.db.session_helper  import as_session
 from backend.api.services.base_service import BaseService
@@ -13,20 +17,31 @@ class AuditLogService(BaseService[AuditLog]):
     def __init__(self, session : AsyncSession = Depends(as_session)):
         super().__init__(AuditLog, session)
 
-    async def get_audits_by_order(self):
-        statement = select(AuditLog).order_by(AuditLog.created_at.desc()).limit(2)
-        try:
+    async def get_audits_by_order(self) -> List[Dict]:
+        """
+        Audit log by orders function
+
+        Returns
+        -------
+         - List[Audits]
+
+        Raises
+        ------
+         - NoRecords
+         - DomainException
+        """   
+        try: 
             statement = select(AuditLog.employee_id, AuditLog.event_type, AuditLog.target_table, AuditLog.target_id, case(
                 (AuditLog.target_table == "stock_in", select(StockIn.quantity_received).where(StockIn.id==AuditLog.target_id).scalar_subquery()), 
                 (AuditLog.target_table == "stock_out", select(StockOut.quantity_out).where(StockOut.id==AuditLog.target_id).scalar_subquery()), 
-                (AuditLog.target_table == "stock_pull",select(StockPull.quantity_pulled).where(StockPull.id==AuditLog.target_id).scalar_subquery()), 
+                (AuditLog.target_table == "stock_pull",select(StockPull.uantity_pulled).where(StockPull.id==AuditLog.target_id).scalar_subquery()), 
                 else_=0).label("quantity"),
                 case(
                 (AuditLog.target_table == "stock_in", select(StockIn.inventory_id).where(StockIn.id==AuditLog.target_id).scalar_subquery()), 
                 (AuditLog.target_table == "stock_out", select(StockOut.inventory_id).where(StockOut.id==AuditLog.target_id).scalar_subquery()), 
                 (AuditLog.target_table == "stock_pull",select(StockPull.inventory_id).where(StockPull.id==AuditLog.target_id).scalar_subquery()), 
                 else_=0).label("inventory_id"),
-                               ).order_by(AuditLog.created_at.desc()).limit(2)
+                    ).order_by(AuditLog.created_at.desc()).limit(15)
             
             result = (await self.session.execute(statement))
             data_list = []
@@ -44,7 +59,19 @@ class AuditLogService(BaseService[AuditLog]):
             LOG.critical(e)
             raise NoRecords
 
-    async def get_full_audit_logs(self):
+    async def get_full_audit_logs(self) -> List:
+        """
+        Audit log full-report function
+
+        Returns
+        -------
+         - List[Audits]
+
+        Raises
+        ------
+         - NoRecords
+         - DomainException
+        """   
         try:
             common = [
                 AuditLog.employee_id,
@@ -129,7 +156,8 @@ class AuditLogService(BaseService[AuditLog]):
                 })
             LOG.debug(f"[AUDIT] total rows returned: {len(data_list)}")
             return data_list
-
+        except IntegrityError as e:
+            raise NoRecords
         except Exception as e:
             LOG.critical(e)
-            raise NoRecords
+            raise DomainException

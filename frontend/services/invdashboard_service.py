@@ -1,8 +1,10 @@
+from typing import Dict, List, Optional
+
 from frontend.core.session import session
 
 class InventoryDashboardService:
 
-    def lowest_stock(self):
+    def lowest_stock(self) -> Optional[List[Dict]]:
         result = session.get(
             f"{session.base_url}/inventory/lowest_stock",
         )
@@ -20,7 +22,7 @@ class InventoryDashboardService:
         if result.status_code != 200:
             return None
 
-        return result.json()[:2]
+        return result.json()
 
     def stock_pull(self):
         result = session.get(

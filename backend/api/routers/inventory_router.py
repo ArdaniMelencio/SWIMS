@@ -56,7 +56,6 @@ async def lowest_stock(
      - HTTPException
          - 404 -- No low stock record found
     """  
-    
     try:
         return await service.lowest_stock()
     except NoRecords as e:
@@ -69,8 +68,21 @@ async def lowest_stock(
 @inventory_router.get("/audit")
 async def audit_logs(
     service: AuditLogService = Depends(),
-    authorization = Depends(PermissionChecker("inventory.stocks.read"))):
-
+    authorization = Depends(PermissionChecker("inventory.stocks.read"))) -> List[Dict]:
+    """
+    Endpoint for getting audit logs
+        
+    Returns
+    -------
+     - dict
+         - status code and details
+        
+    Raises
+    ------
+     - HTTPException
+         - 405 -- Failed create attempt
+         - 406 -- Incorrect entries
+    """
     try:
         return await service.get_full_audit_logs()
     except NoRecords:

@@ -1,5 +1,7 @@
 from typing import Optional
+
 from fastapi import APIRouter, HTTPException, Depends
+
 from backend.core.exceptions import RecordNotFound, InvalidCredentials, IncorrectToken
 from backend.core.token import bearer_scheme, HTTPAuthorizationCredentials
 from backend.api.services import EmployeeService
@@ -11,7 +13,9 @@ auth_router = APIRouter(prefix="/auth", tags=["system:employees:auth"])
 """Router for all employee authentication-related endpoints."""
 
 @auth_router.post("/login")
-async def login_employee(payload : Login, service : EmployeeService = Depends()) -> dict:
+async def login_employee(
+    payload : Login, 
+    service : EmployeeService = Depends()) -> dict:
     """
     Endpoint for employee log-in
     
@@ -35,13 +39,16 @@ async def login_employee(payload : Login, service : EmployeeService = Depends())
         value = await service.login(payload)
         return value
     except RecordNotFound as e:
-        LOG.critical(e)
+        LOG.warning(e)
         raise HTTPException(status_code=404, detail="Employee Not Found")
-    except InvalidCredentials:
+    except InvalidCredentials as e:
+        LOG.critical(e)
         raise HTTPException(status_code=403, detail="Invalid Credentials")
 
 @auth_router.post("/refresh")
-async def refresh_token(payload : dict, service : EmployeeService = Depends()) -> Optional[str]:
+async def refresh_token(
+    payload : dict, 
+    service : EmployeeService = Depends()) -> Optional[str]:
     """
     Endpoint for authentication refresh
     
@@ -57,11 +64,14 @@ async def refresh_token(payload : dict, service : EmployeeService = Depends()) -
     """
     try:
         return await service.refresh(payload["refresh_token"])
-    except IncorrectToken:
+    except IncorrectToken as e:
+        LOG.critical(e)
         raise HTTPException(status_code=400, detail="Invalid Refresh Token")
     
 @auth_router.get("/logout")
-async def logout_employee(service : EmployeeService = Depends(), authorization : HTTPAuthorizationCredentials = Depends(bearer_scheme)):
+async def logout_employee(
+    service : EmployeeService = Depends(), 
+    authorization : HTTPAuthorizationCredentials = Depends(bearer_scheme)):
     """
     Endpoint for employee logout
     
@@ -69,6 +79,7 @@ async def logout_employee(service : EmployeeService = Depends(), authorization :
     """
     try:
         await service.logout(authorization)
+        return {"detail":"successfully logged out"}
     except Exception as e:
         LOG.critical(e)
-        raise HTTPException(status_code=400)
+        raise HTTPException(status_code=403, detail="Failed to logout")
