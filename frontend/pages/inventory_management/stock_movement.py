@@ -43,7 +43,7 @@ class StockMovementPage(QWidget):
         for row in movements:
             self.stock_movement_model.appendRow([
                   QStandardItem(str(row.get("product_name"))),
-                  QStandardItem(str(row.get("inventory_id"))),
+                  QStandardItem(str(row.get("sku"))),
                   QStandardItem(str(row.get("type"))),
                   QStandardItem(str(row.get("quantity"))),
                   QStandardItem(str(row.get("emp_id"))),
